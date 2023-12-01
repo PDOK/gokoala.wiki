@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (69.2%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (76.9%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (74.7%)</option>
 				
@@ -394,14 +394,14 @@ type OgcAPIFeatures struct {
         Collections GeoSpatialCollections `yaml:"collections" validate:"required"`
 }
 
-func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string <span class="cov0" title="0">{
+func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string <span class="cov8" title="1">{
         uniqueSRSs := make(map[string]struct{})
-        if oaf.Datasources != nil </span><span class="cov0" title="0">{
+        if oaf.Datasources != nil </span><span class="cov8" title="1">{
                 for _, a := range oaf.Datasources.Additional </span><span class="cov0" title="0">{
                         uniqueSRSs[a.Srs] = struct{}{}
                 }</span>
         }
-        <span class="cov0" title="0">for _, coll := range oaf.Collections </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
                 if coll.ID == collectionID &amp;&amp; coll.Features.Datasources != nil </span><span class="cov0" title="0">{
                         for _, a := range coll.Features.Datasources.Additional </span><span class="cov0" title="0">{
                                 uniqueSRSs[a.Srs] = struct{}{}
@@ -409,7 +409,7 @@ func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string
                         <span class="cov0" title="0">break</span>
                 }
         }
-        <span class="cov0" title="0">return util.Keys(uniqueSRSs)</span>
+        <span class="cov8" title="1">return util.Keys(uniqueSRSs)</span>
 }
 
 type OgcAPIMaps struct {
