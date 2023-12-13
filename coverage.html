@@ -55,11 +55,11 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (76.9%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (83.5%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (74.7%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (55.0%)</option>
+				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (58.5%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -67,43 +67,47 @@
 				
 				<option value="file5">github.com/PDOK/gokoala/engine/resources_endpoint.go (0.0%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/engine/template.go (73.7%)</option>
+				<option value="file6">github.com/PDOK/gokoala/engine/template.go (75.8%)</option>
 				
 				<option value="file7">github.com/PDOK/gokoala/engine/util/json.go (43.2%)</option>
 				
 				<option value="file8">github.com/PDOK/gokoala/engine/util/maps.go (100.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/ogc/common/core/main.go (46.9%)</option>
+				<option value="file9">github.com/PDOK/gokoala/main.go (48.9%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
+				<option value="file10">github.com/PDOK/gokoala/ogc/common/core/main.go (48.4%)</option>
 				
-				<option value="file11">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
+				<option value="file11">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
-				<option value="file12">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
+				<option value="file12">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
-				<option value="file13">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.3%)</option>
+				<option value="file13">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (0.0%)</option>
+				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.3%)</option>
 				
-				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (33.3%)</option>
+				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (0.0%)</option>
 				
-				<option value="file16">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
+				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (33.3%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/domain/features.go (80.0%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
+				<option value="file18">github.com/PDOK/gokoala/ogc/features/domain/features.go (80.0%)</option>
 				
-				<option value="file19">github.com/PDOK/gokoala/ogc/features/json.go (87.5%)</option>
+				<option value="file19">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file20">github.com/PDOK/gokoala/ogc/features/main.go (69.7%)</option>
+				<option value="file20">github.com/PDOK/gokoala/ogc/features/json.go (87.5%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/ogc/features/url.go (97.0%)</option>
+				<option value="file21">github.com/PDOK/gokoala/ogc/features/main.go (68.7%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
+				<option value="file22">github.com/PDOK/gokoala/ogc/features/url.go (97.9%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
+				<option value="file24">github.com/PDOK/gokoala/ogc/processes/main.go (0.0%)</option>
+				
+				<option value="file25">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				
+				<option value="file26">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -124,10 +128,12 @@ import (
         "log"
         "net/url"
         "os"
+        "slices"
         "sort"
         "strings"
         "time"
 
+        "dario.cat/mergo"
         "github.com/PDOK/gokoala/engine/util"
         "github.com/creasty/defaults"
         "github.com/go-playground/validator/v10"
@@ -301,9 +307,18 @@ func (g GeoSpatialCollections) ContainsID(id string) bool <span class="cov8" tit
 
 func (g GeoSpatialCollections) toMap() map[string]GeoSpatialCollection <span class="cov8" title="1">{
         collectionsByID := make(map[string]GeoSpatialCollection)
-        for _, v := range g </span><span class="cov8" title="1">{
-                collectionsByID[v.ID] = v
-        }</span>
+        for _, current := range g </span><span class="cov8" title="1">{
+                existing, ok := collectionsByID[current.ID]
+                if ok </span><span class="cov8" title="1">{
+                        err := mergo.Merge(&amp;existing, current)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Fatalf("failed to merge 2 collections with the same name '%s': %v", current.ID, err)
+                        }</span>
+                        <span class="cov8" title="1">collectionsByID[current.ID] = existing</span>
+                } else<span class="cov8" title="1"> {
+                        collectionsByID[current.ID] = current
+                }</span>
+        }
         <span class="cov8" title="1">return collectionsByID</span>
 }
 
@@ -395,22 +410,33 @@ type OgcAPIFeatures struct {
         Collections GeoSpatialCollections `yaml:"collections" validate:"required"`
 }
 
+func (oaf OgcAPIFeatures) ProjectionsForCollections() []string <span class="cov8" title="1">{
+        var result []string
+        for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
+                projs := oaf.ProjectionsForCollection(coll.ID)
+                result = append(result, projs...)
+        }</span>
+        <span class="cov8" title="1">return result</span>
+}
+
 func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string <span class="cov8" title="1">{
         uniqueSRSs := make(map[string]struct{})
         if oaf.Datasources != nil </span><span class="cov8" title="1">{
-                for _, a := range oaf.Datasources.Additional </span><span class="cov0" title="0">{
+                for _, a := range oaf.Datasources.Additional </span><span class="cov8" title="1">{
                         uniqueSRSs[a.Srs] = struct{}{}
                 }</span>
         }
         <span class="cov8" title="1">for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
-                if coll.ID == collectionID &amp;&amp; coll.Features.Datasources != nil </span><span class="cov0" title="0">{
-                        for _, a := range coll.Features.Datasources.Additional </span><span class="cov0" title="0">{
+                if coll.ID == collectionID &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Datasources != nil </span><span class="cov8" title="1">{
+                        for _, a := range coll.Features.Datasources.Additional </span><span class="cov8" title="1">{
                                 uniqueSRSs[a.Srs] = struct{}{}
                         }</span>
-                        <span class="cov0" title="0">break</span>
+                        <span class="cov8" title="1">break</span>
                 }
         }
-        <span class="cov8" title="1">return util.Keys(uniqueSRSs)</span>
+        <span class="cov8" title="1">result := util.Keys(uniqueSRSs)
+        slices.Sort(result)
+        return result</span>
 }
 
 type OgcAPIMaps struct {
@@ -620,6 +646,12 @@ const (
         FormatJSONFG      = "jsonfg"
 )
 
+var (
+        MediaTypeJSONFamily  = []string{MediaTypeTileJSON, MediaTypeMapboxStyle, MediaTypeGeoJSON, MediaTypeJSONFG}
+        OutputFormatDefault  = map[string]string{FormatJSON: "JSON"}
+        OutputFormatFeatures = map[string]string{FormatJSON: "GeoJSON", FormatJSONFG: "JSON-FG"}
+)
+
 type ContentNegotiation struct {
         availableMediaTypes []contenttype.MediaType
         availableLanguages  []language.Tag
@@ -787,8 +819,8 @@ func (cn *ContentNegotiation) getLanguageFromCookie(req *http.Request) language.
 
 func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.Tag <span class="cov8" title="1">{
         var requestedLanguage = language.Und
-        if req.Header.Get("Accept-Language") != "" </span><span class="cov8" title="1">{
-                accepted, _, err := language.ParseAcceptLanguage(req.Header.Get("Accept-Language"))
+        if req.Header.Get(HeaderAcceptLanguage) != "" </span><span class="cov8" title="1">{
+                accepted, _, err := language.ParseAcceptLanguage(req.Header.Get(HeaderAcceptLanguage))
                 if err != nil </span><span class="cov0" title="0">{
                         log.Printf("Failed to parse Accept-Language header: %v. Continuing\n", err)
                         return requestedLanguage
@@ -827,6 +859,15 @@ import (
 const (
         templatesDir    = "engine/templates/"
         shutdownTimeout = 5 * time.Second
+
+        HeaderLink           = "Link"
+        HeaderAccept         = "Accept"
+        HeaderAcceptLanguage = "Accept-Language"
+        HeaderContentType    = "Content-Type"
+        HeaderContentLength  = "Content-Length"
+        HeaderContentCrs     = "Content-Crs"
+        HeaderBaseURL        = "X-BaseUrl"
+        HeaderRequestedWith  = "X-Requested-With"
 )
 
 // Engine encapsulates shared non-OGC API specific logic
@@ -966,7 +1007,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
         params interface{}, breadcrumbs []Breadcrumb) <span class="cov8" title="1">{
 
         // validate request
-        if err := e.OpenAPI.validateRequest(r); err != nil </span><span class="cov0" title="0">{
+        if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
                 log.Printf("%v", err.Error())
                 http.Error(w, err.Error(), http.StatusBadRequest)
                 return
@@ -983,7 +1024,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
         <span class="cov8" title="1">var output []byte
         if key.Format == FormatHTML </span><span class="cov8" title="1">{
                 htmlTmpl := parsedTemplate.(*htmltemplate.Template)
-                output = e.Templates.renderHTMLTemplate(htmlTmpl, params, breadcrumbs, "")
+                output = e.Templates.renderHTMLTemplate(htmlTmpl, r.URL, params, breadcrumbs, "")
         }</span> else<span class="cov0" title="0"> {
                 jsonTmpl := parsedTemplate.(*texttemplate.Template)
                 output = e.Templates.renderNonHTMLTemplate(jsonTmpl, params, key, "")
@@ -999,7 +1040,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
 
         // return response output to client
         <span class="cov8" title="1">if contentType != "" </span><span class="cov8" title="1">{
-                w.Header().Set("Content-Type", contentType)
+                w.Header().Set(HeaderContentType, contentType)
         }</span>
         <span class="cov8" title="1">SafeWrite(w.Write, output)</span>
 }
@@ -1007,7 +1048,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
 // ServePage validates incoming HTTP request against OpenAPI spec and serve a pre-rendered template as HTTP response
 func (e *Engine) ServePage(w http.ResponseWriter, r *http.Request, templateKey TemplateKey) <span class="cov8" title="1">{
         // validate request
-        if err := e.OpenAPI.validateRequest(r); err != nil </span><span class="cov8" title="1">{
+        if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov8" title="1">{
                 log.Printf("%v", err.Error())
                 http.Error(w, err.Error(), http.StatusBadRequest)
                 return
@@ -1030,9 +1071,34 @@ func (e *Engine) ServePage(w http.ResponseWriter, r *http.Request, templateKey T
 
         // return response output to client
         <span class="cov8" title="1">if contentType != "" </span><span class="cov8" title="1">{
-                w.Header().Set("Content-Type", contentType)
+                w.Header().Set(HeaderContentType, contentType)
         }</span>
         <span class="cov8" title="1">SafeWrite(w.Write, output)</span>
+}
+
+// ServeResponse validates incoming HTTP request against OpenAPI spec and serve the given response (bytes)
+func (e *Engine) ServeResponse(w http.ResponseWriter, r *http.Request, validateRequest bool, contentType string, response []byte) <span class="cov8" title="1">{
+        // validate request
+        if validateRequest </span><span class="cov0" title="0">{
+                if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("%v", err.Error())
+                        http.Error(w, err.Error(), http.StatusBadRequest)
+                        return
+                }</span>
+        }
+
+        // validate response
+        <span class="cov8" title="1">if err := e.OpenAPI.validateResponse(contentType, response, r); err != nil </span><span class="cov0" title="0">{
+                log.Printf("%v", err.Error())
+                http.Error(w, err.Error(), http.StatusInternalServerError)
+                return
+        }</span>
+
+        // return response output to client
+        <span class="cov8" title="1">if contentType != "" </span><span class="cov8" title="1">{
+                w.Header().Set(HeaderContentType, contentType)
+        }</span>
+        <span class="cov8" title="1">SafeWrite(w.Write, response)</span>
 }
 
 // ReverseProxy forwards given HTTP request to given target server, and optionally tweaks response
@@ -1043,7 +1109,7 @@ func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *ur
                 r.Out.URL = target
                 r.Out.Host = ""   // Don't pass Host header (similar to Traefik's passHostHeader=false)
                 r.SetXForwarded() // Set X-Forwarded-* headers.
-                r.Out.Header.Set("X-BaseUrl", e.Config.BaseURL.String())
+                r.Out.Header.Set(HeaderBaseURL, e.Config.BaseURL.String())
         }</span>
 
         <span class="cov8" title="1">modifyResponse := func(proxyRes *http.Response) error </span><span class="cov8" title="1">{
@@ -1051,14 +1117,14 @@ func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *ur
                         // OGC spec: If the tile has no content due to lack of data in the area, but is within the data
                         // resource its tile matrix sets and tile matrix sets limits, the HTTP response will use the status
                         // code either 204 (indicating an empty tile with no content) or a 200
-                        if proxyRes.StatusCode == http.StatusNotFound </span><span class="cov0" title="0">{
+                        if proxyRes.StatusCode == http.StatusNotFound </span><span class="cov8" title="1">{
                                 proxyRes.StatusCode = http.StatusNoContent
                                 removeBody(proxyRes)
                         }</span>
-                        <span class="cov8" title="1">if contentTypeOverwrite != "" </span><span class="cov8" title="1">{
-                                proxyRes.Header.Set("Content-Type", contentTypeOverwrite)
-                        }</span>
                 }
+                <span class="cov8" title="1">if contentTypeOverwrite != "" </span><span class="cov8" title="1">{
+                        proxyRes.Header.Set(HeaderContentType, contentTypeOverwrite)
+                }</span>
                 <span class="cov8" title="1">return nil</span>
         }
 
@@ -1066,11 +1132,11 @@ func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *ur
         reverseProxy.ServeHTTP(w, r)</span>
 }
 
-func removeBody(proxyRes *http.Response) <span class="cov0" title="0">{
+func removeBody(proxyRes *http.Response) <span class="cov8" title="1">{
         buf := bytes.NewBuffer(make([]byte, 0))
         proxyRes.Body = io.NopCloser(buf)
-        proxyRes.Header["Content-Length"] = []string{"0"}
-        proxyRes.Header["Content-Type"] = []string{}
+        proxyRes.Header[HeaderContentLength] = []string{"0"}
+        proxyRes.Header[HeaderContentType] = []string{}
 }</span>
 
 func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) <span class="cov8" title="1">{
@@ -1222,17 +1288,19 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
                         <span class="cov8" title="1">return string(data), nil</span>
                 })
 
-        <span class="cov8" title="1">openapi3filter.RegisterBodyDecoder(MediaTypeTileJSON,
-                func(body io.Reader, header http.Header, schema *openapi3.SchemaRef,
-                        fn openapi3filter.EncodingFn) (interface{}, error) </span><span class="cov8" title="1">{
-                        var value interface{}
-                        dec := json.NewDecoder(body)
-                        dec.UseNumber()
-                        if err := dec.Decode(&amp;value); err != nil </span><span class="cov0" title="0">{
-                                return nil, errors.New("response doesn't contain valid JSON")
-                        }</span>
-                        <span class="cov8" title="1">return value, nil</span>
-                })
+        <span class="cov8" title="1">for _, mediaType := range MediaTypeJSONFamily </span><span class="cov8" title="1">{
+                openapi3filter.RegisterBodyDecoder(mediaType,
+                        func(body io.Reader, header http.Header, schema *openapi3.SchemaRef,
+                                fn openapi3filter.EncodingFn) (interface{}, error) </span><span class="cov8" title="1">{
+                                var value interface{}
+                                dec := json.NewDecoder(body)
+                                dec.UseNumber()
+                                if err := dec.Decode(&amp;value); err != nil </span><span class="cov0" title="0">{
+                                        return nil, errors.New("response doesn't contain valid JSON")
+                                }</span>
+                                <span class="cov8" title="1">return value, nil</span>
+                        })
+        }
 }
 
 // mergeSpecs merges the given OpenAPI specs.
@@ -1254,7 +1322,6 @@ func mergeSpecs(ctx context.Context, config *Config, files []string) (*openapi3.
 
         for _, file := range files </span><span class="cov8" title="1">{
                 specJSON := renderOpenAPITemplate(config, file)
-                _ = loadSpec(loader, specJSON)
                 var mergedJSON []byte
                 if resultSpecJSON == nil </span><span class="cov8" title="1">{
                         mergedJSON = specJSON
@@ -1309,7 +1376,7 @@ func renderOpenAPITemplate(config *Config, fileName string) []byte <span class="
         <span class="cov8" title="1">return rendered.Bytes()</span>
 }
 
-func (o *OpenAPI) validateRequest(r *http.Request) error <span class="cov8" title="1">{
+func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov8" title="1">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
         if requestValidationInput != nil </span><span class="cov8" title="1">{
                 err := openapi3filter.ValidateRequest(context.Background(), requestValidationInput)
@@ -1323,7 +1390,7 @@ func (o *OpenAPI) validateRequest(r *http.Request) error <span class="cov8" titl
 func (o *OpenAPI) validateResponse(contentType string, body []byte, r *http.Request) error <span class="cov8" title="1">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
         if requestValidationInput != nil </span><span class="cov8" title="1">{
-                responseHeaders := http.Header{"Content-Type": []string{contentType}}
+                responseHeaders := http.Header{HeaderContentType: []string{contentType}}
                 responseCode := 200
 
                 responseValidationInput := &amp;openapi3filter.ResponseValidationInput{
@@ -1351,6 +1418,9 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
                 Request:    r,
                 PathParams: pathParams,
                 Route:      route,
+                Options: &amp;openapi3filter.Options{
+                        SkipSettingDefaults: true,
+                },
         }, nil</span>
 }
 
@@ -1425,6 +1495,7 @@ import (
         "io"
         "io/fs"
         "log"
+        "net/url"
         "os"
         "path/filepath"
         "strings"
@@ -1469,14 +1540,43 @@ type TemplateKey struct {
 
 // TemplateData the data/variables passed as an argument into the template.
 type TemplateData struct {
+        // Config set during startup based on the given config file
         Config *Config
 
-        // Params optional parameters not part of GoKoala's configfile. You can use
+        // Params optional parameters not part of GoKoala's config file. You can use
         // this to provide extra data to a template at rendering time.
         Params interface{}
 
-        // Crumb path to the page, in key-value pairs of name, path
+        // Breadcrumb path to the page, in key-value pairs of name-&gt;path
         Breadcrumbs []Breadcrumb
+
+        // Request URL
+        url *url.URL
+}
+
+// AvailableFormats returns the output formats available for the current page
+func (td *TemplateData) AvailableFormats() map[string]string <span class="cov8" title="1">{
+        if td.url != nil &amp;&amp; strings.Contains(td.url.Path, "/items") </span><span class="cov8" title="1">{
+                return td.AvailableFormatsFeatures()
+        }</span>
+        <span class="cov8" title="1">return OutputFormatDefault</span>
+}
+
+// AvailableFormatsFeatures convenience function
+func (td *TemplateData) AvailableFormatsFeatures() map[string]string <span class="cov8" title="1">{
+        return OutputFormatFeatures
+}</span>
+
+// QueryString returns ?=foo=a&amp;bar=b style query string of the current page
+func (td *TemplateData) QueryString(format string) string <span class="cov8" title="1">{
+        if td.url != nil </span><span class="cov8" title="1">{
+                q := td.url.Query()
+                if format != "" </span><span class="cov8" title="1">{
+                        q.Set(FormatParam, format)
+                }</span>
+                <span class="cov8" title="1">return "?" + q.Encode()</span>
+        }
+        <span class="cov8" title="1">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
 }
 
 type Breadcrumb struct {
@@ -1577,7 +1677,7 @@ func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcr
                 var result []byte
                 if key.Format == FormatHTML </span><span class="cov8" title="1">{
                         file, parsed := t.parseHTMLTemplate(key, lang)
-                        result = t.renderHTMLTemplate(parsed, params, breadcrumbs, file)
+                        result = t.renderHTMLTemplate(parsed, nil, params, breadcrumbs, file)
                 }</span> else<span class="cov8" title="1"> {
                         file, parsed := t.parseNonHTMLTemplate(key, lang)
                         result = t.renderNonHTMLTemplate(parsed, params, key, file)
@@ -1597,12 +1697,15 @@ func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (strin
         return file, parsed
 }</span>
 
-func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, params interface{}, breadcrumbs []Breadcrumb, file string) []byte <span class="cov8" title="1">{
+func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.URL,
+        params interface{}, breadcrumbs []Breadcrumb, file string) []byte <span class="cov8" title="1">{
+
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
                 Config:      t.config,
                 Params:      params,
                 Breadcrumbs: breadcrumbs,
+                url:         url,
         }); err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to execute HTML template %s, error: %v", file, err)
         }</span>
@@ -1867,7 +1970,179 @@ func ReverseMap(input map[string]string) map[string]string <span class="cov8" ti
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package core
+		<pre class="file" id="file9" style="display: none">package main
+
+import (
+        "log"
+        "net"
+        "net/http"
+        "os"
+        "strconv"
+        "time"
+
+        gokoalaEngine "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/ogc/common/core"
+        "github.com/PDOK/gokoala/ogc/common/geospatial"
+        "github.com/PDOK/gokoala/ogc/features"
+        "github.com/PDOK/gokoala/ogc/geovolumes"
+        "github.com/PDOK/gokoala/ogc/processes"
+        "github.com/PDOK/gokoala/ogc/styles"
+        "github.com/PDOK/gokoala/ogc/tiles"
+        "github.com/go-chi/chi/v5"
+        "github.com/go-chi/chi/v5/middleware"
+        "github.com/go-chi/cors"
+        "github.com/urfave/cli/v2"
+)
+
+func main() <span class="cov0" title="0">{
+        app := cli.NewApp()
+        app.Name = "GoKoala"
+        app.Usage = "Cloud Native OGC APIs server, written in Go"
+
+        app.Flags = []cli.Flag{
+                &amp;cli.StringFlag{
+                        Name:     "host",
+                        Usage:    "bind host for OGC server",
+                        Value:    "0.0.0.0",
+                        Required: false,
+                        EnvVars:  []string{"HOST"},
+                },
+                &amp;cli.IntFlag{
+                        Name:     "port",
+                        Usage:    "bind port for OGC server",
+                        Value:    8080,
+                        Required: false,
+                        EnvVars:  []string{"PORT"},
+                },
+                &amp;cli.IntFlag{
+                        Name:     "debug-port",
+                        Usage:    "bind port for debug server (disabled by default), do not expose this port publicly",
+                        Value:    -1,
+                        Required: false,
+                        EnvVars:  []string{"DEBUG_PORT"},
+                },
+                &amp;cli.IntFlag{
+                        Name:     "shutdown-delay",
+                        Usage:    "delay (in seconds) before initiating graceful shutdown (e.g. useful in k8s to allow ingress controller to update their endpoints list)",
+                        Value:    0,
+                        Required: false,
+                        EnvVars:  []string{"SHUTDOWN_DELAY"},
+                },
+                &amp;cli.StringFlag{
+                        Name:     "config-file",
+                        Usage:    "reference to YAML configuration file",
+                        Required: true,
+                        EnvVars:  []string{"CONFIG_FILE"},
+                },
+                &amp;cli.StringFlag{
+                        Name:     "openapi-file",
+                        Usage:    "reference to a (customized) OGC OpenAPI spec for the dynamic parts of your OGC API",
+                        Required: false,
+                        EnvVars:  []string{"OPENAPI_FILE"},
+                },
+                &amp;cli.BoolFlag{
+                        Name:     "allow-trailing-slash",
+                        Usage:    "support API calls to URLs with a trailing slash",
+                        Value:    false, // to satisfy https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-48
+                        Required: false,
+                        EnvVars:  []string{"ALLOW_TRAILING_SLASH"},
+                },
+                &amp;cli.BoolFlag{
+                        Name:     "enable-cors",
+                        Usage:    "enable Cross-Origin Resource Sharing (CORS) as required by OGC API specs. Disable if you handle CORS elsewhere.",
+                        Value:    false,
+                        Required: false,
+                        EnvVars:  []string{"ENABLE_CORS"},
+                },
+        }
+
+        app.Action = func(c *cli.Context) error </span><span class="cov0" title="0">{
+                log.Printf("%s - %s\n", app.Name, app.Usage)
+
+                address := net.JoinHostPort(c.String("host"), strconv.Itoa(c.Int("port")))
+                debugPort := c.Int("debug-port")
+                shutdownDelay := c.Int("shutdown-delay")
+                configFile := c.String("config-file")
+                openAPIFile := c.String("openapi-file")
+
+                // Engine encapsulates shared non-OGC API specific logic
+                engine := gokoalaEngine.NewEngine(configFile, openAPIFile)
+
+                router := newRouter(engine, c.Bool("allow-trailing-slash"), c.Bool("enable-cors"))
+
+                return engine.Start(address, router, debugPort, shutdownDelay)
+        }</span>
+
+        <span class="cov0" title="0">err := app.Run(os.Args)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
+}
+
+func newRouter(engine *gokoalaEngine.Engine, allowTrailingSlash bool, enableCORS bool) *chi.Mux <span class="cov8" title="1">{
+        router := chi.NewRouter()
+        router.Use(middleware.Logger)
+        router.Use(middleware.Recoverer)
+        router.Use(middleware.RealIP)
+        if allowTrailingSlash </span><span class="cov0" title="0">{
+                router.Use(middleware.StripSlashes)
+        }</span>
+        <span class="cov8" title="1">if enableCORS </span><span class="cov8" title="1">{
+                router.Use(cors.Handler(cors.Options{
+                        AllowedOrigins:   []string{"*"},
+                        AllowedMethods:   []string{"GET", "HEAD", "OPTIONS"},
+                        AllowedHeaders:   []string{gokoalaEngine.HeaderRequestedWith},
+                        ExposedHeaders:   []string{gokoalaEngine.HeaderContentCrs, gokoalaEngine.HeaderLink},
+                        AllowCredentials: false,
+                        MaxAge:           int((time.Hour * 24).Seconds()),
+                }))
+        }</span>
+        // implements https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-57
+        <span class="cov8" title="1">router.Use(middleware.SetHeader("API-Version", engine.Config.Version))
+        router.Use(middleware.Compress(5)) // enable gzip responses
+
+        // OGC Common Part 1, will always be started
+        core.NewCommonCore(engine, router)
+
+        // OGC Common part 2
+        if engine.Config.HasCollections() </span><span class="cov8" title="1">{
+                geospatial.NewCollections(engine, router)
+        }</span>
+        // OGC 3D GeoVolumes API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
+                geovolumes.NewThreeDimensionalGeoVolumes(engine, router)
+        }</span>
+        // OGC Tiles API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Tiles != nil </span><span class="cov0" title="0">{
+                tiles.NewTiles(engine, router)
+        }</span>
+        // OGC Styles API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Styles != nil </span><span class="cov0" title="0">{
+                styles.NewStyles(engine, router)
+        }</span>
+        // OGC Features API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
+                features.NewFeatures(engine, router)
+        }</span>
+        // OGC Processes API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Processes != nil </span><span class="cov0" title="0">{
+                processes.NewProcesses(engine, router)
+        }</span>
+
+        // Resources endpoint to serve static assets
+        <span class="cov8" title="1">if engine.Config.Resources != nil </span><span class="cov0" title="0">{
+                gokoalaEngine.NewResourcesEndpoint(engine, router)
+        }</span>
+        // Health endpoint
+        <span class="cov8" title="1">router.Get("/health", func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+                gokoalaEngine.SafeWrite(w.Write, []byte("OK"))
+        }</span>)
+
+        <span class="cov8" title="1">return router</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package core
 
 import (
         "net/http"
@@ -1920,7 +2195,7 @@ func NewCommonCore(e *engine.Engine, router *chi.Mux) *CommonCore <span class="c
         router.Get(rootPath, core.LandingPage())
         router.Get(apiPath, core.API())
         // implements https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-17
-        router.Get(alternativeAPIPath, func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{ core.apiAsJSON(w) }</span>)
+        router.Get(alternativeAPIPath, func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{ core.apiAsJSON(w, r) }</span>)
         <span class="cov8" title="1">router.Get(conformancePath, core.Conformance())
         router.Handle("/*", http.FileServer(http.Dir("assets")))
 
@@ -1941,7 +2216,7 @@ func (c *CommonCore) API() http.HandlerFunc <span class="cov8" title="1">{
                         c.apiAsHTML(w, r)
                         return
                 }</span> else<span class="cov0" title="0"> if format == engine.FormatJSON </span><span class="cov0" title="0">{
-                        c.apiAsJSON(w)
+                        c.apiAsJSON(w, r)
                         return
                 }</span>
                 <span class="cov0" title="0">http.NotFound(w, r)</span>
@@ -1953,9 +2228,8 @@ func (c *CommonCore) apiAsHTML(w http.ResponseWriter, r *http.Request) <span cla
         c.engine.ServePage(w, r, key)
 }</span>
 
-func (c *CommonCore) apiAsJSON(w http.ResponseWriter) <span class="cov0" title="0">{
-        w.Header().Set("Content-Type", engine.MediaTypeOpenAPI)
-        engine.SafeWrite(w.Write, c.engine.OpenAPI.SpecJSON)
+func (c *CommonCore) apiAsJSON(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        c.engine.ServeResponse(w, r, true, engine.MediaTypeOpenAPI, c.engine.OpenAPI.SpecJSON)
 }</span>
 
 func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov8" title="1">{
@@ -1966,7 +2240,7 @@ func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov8" title="1"
 }
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package geospatial
+		<pre class="file" id="file11" style="display: none">package geospatial
 
 import (
         "net/http"
@@ -1997,7 +2271,7 @@ func NewCollections(e *engine.Engine, router *chi.Mux) *Collections <span class=
                         engine.NewTemplateKey(templatesDir+"collections.go.json"),
                         engine.NewTemplateKey(templatesDir+"collections.go.html"))
 
-                for _, coll := range e.Config.AllCollections() </span><span class="cov8" title="1">{
+                for _, coll := range e.Config.AllCollections().Unique() </span><span class="cov8" title="1">{
                         title := coll.ID
                         if coll.Metadata != nil &amp;&amp; coll.Metadata.Title != nil </span><span class="cov0" title="0">{
                                 title = *coll.Metadata.Title
@@ -2062,7 +2336,7 @@ type CollectionSupport interface {
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">//go:build cgo &amp;&amp; !darwin &amp;&amp; !windows
+		<pre class="file" id="file12" style="display: none">//go:build cgo &amp;&amp; !darwin &amp;&amp; !windows
 
 package geopackage
 
@@ -2135,7 +2409,7 @@ func (g *cloudGeoPackage) close() <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package geopackage
+		<pre class="file" id="file13" style="display: none">package geopackage
 
 import (
         "log"
@@ -2171,7 +2445,7 @@ func (g *localGeoPackage) close() <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package geopackage
+		<pre class="file" id="file14" style="display: none">package geopackage
 
 import (
         "context"
@@ -2639,7 +2913,7 @@ func readGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" 
 }
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package postgis
+		<pre class="file" id="file15" style="display: none">package postgis
 
 import (
         "context"
@@ -2682,7 +2956,7 @@ func (pg PostGIS) GetFeature(_ context.Context, _ string, _ int64) (*domain.Feat
 }</span>
 </pre>
 		
-		<pre class="file" id="file15" style="display: none">package datasources
+		<pre class="file" id="file16" style="display: none">package datasources
 
 import (
         "context"
@@ -2728,7 +3002,7 @@ func replaceBindVars(query string, args []interface{}) string <span class="cov0"
 }
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">package domain
+		<pre class="file" id="file17" style="display: none">package domain
 
 import (
         "bytes"
@@ -2828,7 +3102,7 @@ func (c EncodedCursor) String() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">package domain
+		<pre class="file" id="file18" style="display: none">package domain
 
 import (
         "fmt"
@@ -3007,7 +3281,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file18" style="display: none">package features
+		<pre class="file" id="file19" style="display: none">package features
 
 import (
         "net/http"
@@ -3137,7 +3411,7 @@ func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package features
+		<pre class="file" id="file20" style="display: none">package features
 
 import (
         "bytes"
@@ -3158,7 +3432,7 @@ func newJSONFeatures(e *engine.Engine) *jsonFeatures <span class="cov8" title="1
         }
 }</span>
 
-func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, collectionID string,
+func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
         fc.Links = jf.createFeatureCollectionLinks(collectionID, cursor, featuresURL)
@@ -3167,17 +3441,19 @@ func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, collectionID st
                 http.Error(w, "Failed to marshal FeatureCollection to JSON", http.StatusInternalServerError)
                 return
         }</span>
-        <span class="cov8" title="1">engine.SafeWrite(w.Write, fcJSON)</span>
+        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeGeoJSON, fcJSON)</span>
 }
 
-func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, collectionID string, feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
+func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
+        feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
+
         feat.Links = jf.createFeatureLinks(url, collectionID, feat.ID)
         featJSON, err := toJSON(feat)
         if err != nil </span><span class="cov0" title="0">{
                 http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
                 return
         }</span>
-        <span class="cov8" title="1">engine.SafeWrite(w.Write, featJSON)</span>
+        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeGeoJSON, featJSON)</span>
 }
 
 func (jf *jsonFeatures) featuresAsJSONFG() {<span class="cov0" title="0">
@@ -3256,7 +3532,7 @@ func toJSON(input interface{}) ([]byte, error) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package features
+		<pre class="file" id="file21" style="display: none">package features
 
 import (
         "fmt"
@@ -3276,10 +3552,12 @@ import (
 )
 
 const (
-        templatesDir = "ogc/features/templates/"
-        wgs84SRID    = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time we may need to read this value dynamically from the geopackage.
-        wgs84CodeOGC = "CRS84"
-        crsURLPrefix = "http://www.opengis.net/def/crs/"
+        templatesDir  = "ogc/features/templates/"
+        crsURIPrefix  = "http://www.opengis.net/def/crs/"
+        undefinedSRID = 0
+        wgs84SRID     = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time we may need to read this value dynamically from the geopackage.
+        wgs84CodeOGC  = "CRS84"
+        wgs84CrsURI   = crsURIPrefix + "OGC/1.3/" + wgs84CodeOGC
 )
 
 var (
@@ -3318,10 +3596,14 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
         cfg := f.engine.Config
 
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                collectionID := chi.URLParam(r, "collectionId")
+                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, err.Error(), http.StatusBadRequest)
+                        return
+                }</span>
 
+                <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
                 url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit}
-                encodedCursor, limit, inputSRID, outputSRID, bbox, err := url.parseParams()
+                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
                         http.Error(w, err.Error(), http.StatusBadRequest)
                         return
@@ -3335,8 +3617,9 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                         http.NotFound(w, r)
                         return
                 }</span>
+                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs)
 
-                <span class="cov8" title="1">var newCursor domain.Cursors
+                var newCursor domain.Cursors
                 var fc *domain.FeatureCollection
                 if querySingleDatasource(inputSRID, outputSRID, bbox) </span><span class="cov8" title="1">{
                         // fast path
@@ -3379,14 +3662,16 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                 <span class="cov8" title="1">if fc == nil </span><span class="cov0" title="0">{
                         log.Printf("no results found for collection '%s' with params: %s",
                                 collectionID, r.URL.Query().Encode())
-                        fc = &amp;domain.FeatureCollection{}
+                        fc = &amp;domain.FeatureCollection{
+                                Features: make([]*domain.Feature, 0),
+                        }
                 }</span>
 
                 <span class="cov8" title="1">switch f.engine.CN.NegotiateFormat(r) </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
                         f.html.features(w, r, collectionID, newCursor, url, limit, fc)</span>
                 case engine.FormatJSON:<span class="cov8" title="1">
-                        f.json.featuresAsGeoJSON(w, collectionID, newCursor, url, fc)</span>
+                        f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
                 case engine.FormatJSONFG:<span class="cov0" title="0">
                         f.json.featuresAsJSONFG()</span>
                 default:<span class="cov0" title="0">
@@ -3399,7 +3684,12 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
 // Feature serves a single Feature
 func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                collectionID := chi.URLParam(r, "collectionId")
+                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, err.Error(), http.StatusBadRequest)
+                        return
+                }</span>
+
+                <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
                 featureID, err := strconv.Atoi(chi.URLParam(r, "featureId"))
                 if err != nil </span><span class="cov0" title="0">{
                         http.Error(w, "feature ID must be a number", http.StatusBadRequest)
@@ -3407,7 +3697,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 }</span>
 
                 <span class="cov8" title="1">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
-                outputSRID, err := url.parseParams()
+                outputSRID, contentCrs, err := url.parse()
                 if err != nil </span><span class="cov0" title="0">{
                         http.Error(w, err.Error(), http.StatusBadRequest)
                         return
@@ -3421,8 +3711,9 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         http.NotFound(w, r)
                         return
                 }</span>
+                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs)
 
-                <span class="cov8" title="1">datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                 feat, err := datasource.GetFeature(r.Context(), collectionID, int64(featureID))
                 if err != nil </span><span class="cov0" title="0">{
                         // log error, but sent generic message to client to prevent possible information leakage from datasource
@@ -3442,7 +3733,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 case engine.FormatHTML:<span class="cov8" title="1">
                         f.html.feature(w, r, collectionID, feat)</span>
                 case engine.FormatJSON:<span class="cov8" title="1">
-                        f.json.featureAsGeoJSON(w, collectionID, feat, url)</span>
+                        f.json.featureAsGeoJSON(w, r, collectionID, feat, url)</span>
                 case engine.FormatJSONFG:<span class="cov0" title="0">
                         f.json.featureAsJSONFG()</span>
                 default:<span class="cov0" title="0">
@@ -3564,7 +3855,7 @@ func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <spa
 }</span>
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package features
+		<pre class="file" id="file22" style="display: none">package features
 
 import (
         "bytes"
@@ -3591,12 +3882,23 @@ const (
         bboxCrsParam   = "bbox-crs"
         filterParam    = "filter"
         filterCrsParam = "filter-crs"
-        undefinedSRID  = 0
 )
 
 var (
         checksumExcludedParams = []string{engine.FormatParam, cursorParam} // don't include these in checksum
 )
+
+// SRID Spatial Reference System Identifier: a unique value to unambiguously identify a spatial coordinate system.
+// For example '28992' in https://www.opengis.net/def/crs/EPSG/0/28992
+type SRID int
+
+func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
+        val := int(s)
+        if val &lt;= 0 </span><span class="cov8" title="1">{
+                return wgs84SRID
+        }</span>
+        <span class="cov8" title="1">return val</span>
+}
 
 type URL interface {
         validateNoUnknownParams() error
@@ -3609,28 +3911,14 @@ type featureCollectionURL struct {
         limit   engine.Limit
 }
 
-type SRID int
-
-func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
-        val := int(s)
-        if val &lt;= 0 </span><span class="cov8" title="1">{
-                return wgs84SRID
-        }</span>
-        <span class="cov8" title="1">return val</span>
-}
-
-func (s SRID) IsSameAs(other SRID) bool <span class="cov0" title="0">{
-        return int(s) == int(other) ||
-                (int(s) == undefinedSRID &amp;&amp; int(other) == wgs84SRID) ||
-                (int(s) == wgs84SRID &amp;&amp; int(other) == undefinedSRID)
-}</span>
-
-func (fc featureCollectionURL) parseParams() (encodedCursor domain.EncodedCursor, limit int,
-        inputSRID SRID, outputSRID SRID, bbox *geom.Extent, err error) <span class="cov8" title="1">{
+// parse the given URL to values required to delivery a set of Features
+func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int,
+        inputSRID SRID, outputSRID SRID, contentCrs string, bbox *geom.Extent, err error) <span class="cov8" title="1">{
 
         encodedCursor = domain.EncodedCursor(fc.params.Get(cursorParam))
         limit, limitErr := parseLimit(fc.params, fc.limit)
-        outputSRID, outputSRIDErr := parseSRID(fc.params, crsParam)
+        outputSRID, outputSRIDErr := parseCrsToSRID(fc.params, crsParam)
+        contentCrs = parseCrsToContentCrs(fc.params)
         bbox, bboxSRID, bboxErr := parseBbox(fc.params)
         dateTimeErr := parseDateTime(fc.params)
         _, filterSRID, filterErr := parseFilter(fc.params)
@@ -3720,8 +4008,11 @@ type featureURL struct {
         params  url.Values
 }
 
-func (f featureURL) parseParams() (srid SRID, err error) <span class="cov8" title="1">{
-        return parseSRID(f.params, crsParam)
+// parse the given URL to values required to delivery a specific Feature
+func (f featureURL) parse() (srid SRID, contentCrs string, err error) <span class="cov8" title="1">{
+        srid, err = parseCrsToSRID(f.params, crsParam)
+        contentCrs = parseCrsToContentCrs(f.params)
+        return
 }</span>
 
 func (f featureURL) toSelfURL(collectionID string, featureID int64, format string) string <span class="cov8" title="1">{
@@ -3792,7 +4083,7 @@ func parseLimit(params url.Values, limitCfg engine.Limit) (int, error) <span cla
 }
 
 func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8" title="1">{
-        bboxSRID, err := parseSRID(params, bboxCrsParam)
+        bboxSRID, err := parseCrsToSRID(params, bboxCrsParam)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, undefinedSRID, err
         }</span>
@@ -3817,14 +4108,22 @@ func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8"
         <span class="cov8" title="1">return &amp;extent, bboxSRID, nil</span>
 }
 
-func parseSRID(params url.Values, paramName string) (SRID, error) <span class="cov8" title="1">{
+func parseCrsToContentCrs(params url.Values) string <span class="cov8" title="1">{
+        param := params.Get(crsParam)
+        if param == "" </span><span class="cov8" title="1">{
+                return fmt.Sprintf("&lt;%s&gt;", wgs84CrsURI)
+        }</span>
+        <span class="cov8" title="1">return fmt.Sprintf("&lt;%s&gt;", param)</span>
+}
+
+func parseCrsToSRID(params url.Values, paramName string) (SRID, error) <span class="cov8" title="1">{
         param := params.Get(paramName)
         if param == "" </span><span class="cov8" title="1">{
                 return undefinedSRID, nil
         }</span>
         <span class="cov8" title="1">param = strings.TrimSpace(param)
-        if !strings.HasPrefix(param, crsURLPrefix) </span><span class="cov8" title="1">{
-                return undefinedSRID, fmt.Errorf("%s param should start with %s, got: %s", paramName, crsURLPrefix, param)
+        if !strings.HasPrefix(param, crsURIPrefix) </span><span class="cov8" title="1">{
+                return undefinedSRID, fmt.Errorf("%s param should start with %s, got: %s", paramName, crsURIPrefix, param)
         }</span>
         <span class="cov8" title="1">var srid SRID
         lastIndex := strings.LastIndex(param, "/")
@@ -3851,7 +4150,7 @@ func parseDateTime(params url.Values) error <span class="cov8" title="1">{
 
 func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) <span class="cov8" title="1">{
         filter = params.Get(filterParam)
-        filterSRID, _ = parseSRID(params, filterCrsParam)
+        filterSRID, _ = parseCrsToSRID(params, filterCrsParam)
 
         if filter != "" </span><span class="cov8" title="1">{
                 return filter, filterSRID, fmt.Errorf("CQL filter param is currently not supported")
@@ -3860,7 +4159,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package geovolumes
+		<pre class="file" id="file23" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -4004,7 +4303,39 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package styles
+		<pre class="file" id="file24" style="display: none">package processes
+
+import (
+        "net/http"
+
+        "github.com/PDOK/gokoala/engine"
+
+        "github.com/go-chi/chi/v5"
+)
+
+type Processes struct {
+        engine *engine.Engine
+}
+
+func NewProcesses(e *engine.Engine, router *chi.Mux) *Processes <span class="cov0" title="0">{
+        processes := &amp;Processes{engine: e}
+        router.Handle("/jobs*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
+        router.Handle("/processes*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
+        router.Handle("/api*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
+        return processes
+}</span>
+
+func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <span class="cov0" title="0">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+                targetURL := *processServer.URL
+                targetURL.Path = processServer.URL.Path + r.URL.Path
+                targetURL.RawQuery = r.URL.RawQuery
+                p.engine.ReverseProxy(w, r, &amp;targetURL, false, "")
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file25" style="display: none">package styles
 
 import (
         "log"
@@ -4142,7 +4473,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package tiles
+		<pre class="file" id="file26" style="display: none">package tiles
 
 import (
         "log"
