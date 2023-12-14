@@ -157,7 +157,7 @@ func NewConfig(configFile string) *Config <span class="cov8" title="1">{
         var config *Config
         err = yaml.Unmarshal(yamlData, &amp;config)
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("failed to unmarshal config file %v", err)
+                log.Fatalf("failed to unmarshal config file, error: %v", err)
         }</span>
 
         <span class="cov8" title="1">return NewConfigFromStruct(config)</span>
@@ -2041,8 +2041,8 @@ func main() <span class="cov0" title="0">{
                         EnvVars:  []string{"OPENAPI_FILE"},
                 },
                 &amp;cli.BoolFlag{
-                        Name:     "allow-trailing-slash",
-                        Usage:    "support API calls to URLs with a trailing slash",
+                        Name:     "enable-trailing-slash",
+                        Usage:    "allow API calls to URLs with a trailing slash.",
                         Value:    false, // to satisfy https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-48
                         Required: false,
                         EnvVars:  []string{"ALLOW_TRAILING_SLASH"},
@@ -2068,7 +2068,7 @@ func main() <span class="cov0" title="0">{
                 // Engine encapsulates shared non-OGC API specific logic
                 engine := gokoalaEngine.NewEngine(configFile, openAPIFile)
 
-                router := newRouter(engine, c.Bool("allow-trailing-slash"), c.Bool("enable-cors"))
+                router := newRouter(engine, c.Bool("enable-trailing-slash"), c.Bool("enable-cors"))
 
                 return engine.Start(address, router, debugPort, shutdownDelay)
         }</span>
@@ -4350,7 +4350,7 @@ import (
 const (
         templatesDir = "ogc/styles/templates/"
         stylesPath   = "/styles"
-        stylesCrumb  = "/styles"
+        stylesCrumb  = "styles/"
 )
 
 type Styles struct {
