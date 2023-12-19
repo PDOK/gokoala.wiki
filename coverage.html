@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (83.5%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (82.8%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (74.7%)</option>
 				
@@ -73,9 +73,9 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/engine/util/maps.go (100.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/main.go (48.9%)</option>
+				<option value="file9">github.com/PDOK/gokoala/main.go (51.1%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/ogc/common/core/main.go (48.4%)</option>
+				<option value="file10">github.com/PDOK/gokoala/ogc/common/core/main.go (54.8%)</option>
 				
 				<option value="file11">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
@@ -91,23 +91,27 @@
 				
 				<option value="file17">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/ogc/features/domain/features.go (80.0%)</option>
+				<option value="file18">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
 				
-				<option value="file19">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
+				<option value="file19">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
 				
-				<option value="file20">github.com/PDOK/gokoala/ogc/features/json.go (87.5%)</option>
+				<option value="file20">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/ogc/features/main.go (68.7%)</option>
+				<option value="file21">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/ogc/features/url.go (97.9%)</option>
+				<option value="file22">github.com/PDOK/gokoala/ogc/features/json.go (75.8%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/main.go (69.3%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/ogc/processes/main.go (0.0%)</option>
+				<option value="file24">github.com/PDOK/gokoala/ogc/features/url.go (97.9%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				<option value="file25">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
+				<option value="file26">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
+				
+				<option value="file27">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				
+				<option value="file28">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -411,13 +415,8 @@ type OgcAPIFeatures struct {
 }
 
 func (oaf OgcAPIFeatures) ProjectionsForCollections() []string <span class="cov8" title="1">{
-        var result []string
-        for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
-                projs := oaf.ProjectionsForCollection(coll.ID)
-                result = append(result, projs...)
-        }</span>
-        <span class="cov8" title="1">return result</span>
-}
+        return oaf.ProjectionsForCollection("")
+}</span>
 
 func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string <span class="cov8" title="1">{
         uniqueSRSs := make(map[string]struct{})
@@ -427,7 +426,7 @@ func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string
                 }</span>
         }
         <span class="cov8" title="1">for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
-                if coll.ID == collectionID &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Datasources != nil </span><span class="cov8" title="1">{
+                if (coll.ID == collectionID || collectionID == "") &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Datasources != nil </span><span class="cov8" title="1">{
                         for _, a := range coll.Features.Datasources.Additional </span><span class="cov8" title="1">{
                                 uniqueSRSs[a.Srs] = struct{}{}
                         }</span>
@@ -666,6 +665,8 @@ func newContentNegotiation(availableLanguages []language.Tag) *ContentNegotiatio
                 contenttype.NewMediaType(MediaTypeJSON),
                 contenttype.NewMediaType(MediaTypeHTML),
                 contenttype.NewMediaType(MediaTypeTileJSON),
+                contenttype.NewMediaType(MediaTypeGeoJSON),
+                contenttype.NewMediaType(MediaTypeJSONFG),
                 contenttype.NewMediaType(MediaTypeMVT),
                 contenttype.NewMediaType(MediaTypeMapboxStyle),
                 contenttype.NewMediaType(MediaTypeCustomStyle),
@@ -2125,7 +2126,7 @@ func newRouter(engine *gokoalaEngine.Engine, allowTrailingSlash bool, enableCORS
                 features.NewFeatures(engine, router)
         }</span>
         // OGC Processes API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.Processes != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Processes != nil </span><span class="cov8" title="1">{
                 processes.NewProcesses(engine, router)
         }</span>
 
@@ -2233,7 +2234,7 @@ func (c *CommonCore) apiAsJSON(w http.ResponseWriter, r *http.Request) <span cla
 }</span>
 
 func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov8" title="1">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
                 key := engine.NewTemplateKeyWithLanguage(templatesDir+"conformance.go."+c.engine.CN.NegotiateFormat(r), c.engine.CN.NegotiateLanguage(w, r))
                 c.engine.ServePage(w, r, key)
         }</span>
@@ -3105,12 +3106,7 @@ func (c EncodedCursor) String() string <span class="cov8" title="1">{
 		<pre class="file" id="file18" style="display: none">package domain
 
 import (
-        "fmt"
-        "time"
-
-        "github.com/go-spatial/geom"
         "github.com/go-spatial/geom/encoding/geojson"
-        "github.com/jmoiron/sqlx"
 )
 
 // featureCollectionType allows the GeoJSON type to be automatically set during json marshalling
@@ -3119,7 +3115,6 @@ type featureCollectionType struct{}
 func (fc *featureCollectionType) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
         return []byte(`"FeatureCollection"`), nil
 }</span>
-
 func (fc *featureCollectionType) UnmarshalJSON([]byte) error <span class="cov0" title="0">{ return nil }</span>
 
 // FeatureCollection is a GeoJSON FeatureCollection with extras such as links
@@ -3127,6 +3122,7 @@ type FeatureCollection struct {
         Links []Link `json:"links,omitempty"`
 
         NumberReturned int                   `json:"numberReturned"`
+        Timestamp      string                `json:"timeStamp,omitempty"`
         Type           featureCollectionType `json:"type"`
         Features       []*Feature            `json:"features"`
 }
@@ -3151,6 +3147,63 @@ type Link struct {
         Hreflang  string `json:"hreflang,omitempty"`
         Templated bool   `json:"templated,omitempty"`
 }
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package domain
+
+import (
+        "github.com/go-spatial/geom"
+)
+
+const (
+        ConformanceJSONFGCore = "http://www.opengis.net/spec/json-fg-1/0.2/conf/core"
+)
+
+// featureType allows the type for Feature to be automatically set during json Marshalling
+type featureType struct{}
+
+func (ft *featureType) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+        return []byte(`"Feature"`), nil
+}</span>
+func (ft *featureType) UnmarshalJSON([]byte) error <span class="cov0" title="0">{ return nil }</span>
+
+type JSONFGFeatureCollection struct {
+        Links          []Link                `json:"links,omitempty"`
+        NumberReturned int                   `json:"numberReturned"`
+        Timestamp      string                `json:"timeStamp,omitempty"`
+        Type           featureCollectionType `json:"type"`
+        ConformsTo     []string              `json:"conformsTo"`
+        CoordRefSys    string                `json:"coordRefSys"`
+        Features       []*JSONFGFeature      `json:"features"`
+}
+
+type JSONFGFeature struct {
+        // we overwrite ID since we want to make it a required attribute. We also expect feature ids to be
+        // auto-incrementing integers (which is the default in geopackages) since we use it for cursor-based pagination.
+        ID          int64       `json:"id"`
+        Links       []Link      `json:"links,omitempty"`
+        Type        featureType `json:"type"`
+        ConformsTo  []string    `json:"conformsTo,omitempty"`
+        CoordRefSys string      `json:"coordRefSys,omitempty"`
+        Time        any         `json:"time"`
+        // we don't implement the JSON-FG "3D" conformance class. So Place only
+        // supports simple/2D geometries, no 3D geometries like Polyhedron, Prism, etc.
+        Place      geom.Geometry          `json:"place"`    // may only contain non-WGS84 geometries
+        Geometry   geom.Geometry          `json:"geometry"` // may only contain WGS84 geometries
+        Properties map[string]interface{} `json:"properties"`
+}
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package domain
+
+import (
+        "fmt"
+        "time"
+
+        "github.com/go-spatial/geom"
+        "github.com/go-spatial/geom/encoding/geojson"
+        "github.com/jmoiron/sqlx"
+)
 
 // MapRowsToFeatureIDs datasource agnostic mapper from SQL rows set feature IDs, including prev/next feature ID
 func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevNextFID, err error) <span class="cov8" title="1">{
@@ -3281,7 +3334,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package features
+		<pre class="file" id="file21" style="display: none">package features
 
 import (
         "net/http"
@@ -3411,16 +3464,19 @@ func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package features
+		<pre class="file" id="file22" style="display: none">package features
 
 import (
         "bytes"
         "encoding/json"
         "net/http"
+        "time"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
 )
+
+var now = time.Now
 
 type jsonFeatures struct {
         engine *engine.Engine
@@ -3435,7 +3491,8 @@ func newJSONFeatures(e *engine.Engine) *jsonFeatures <span class="cov8" title="1
 func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
-        fc.Links = jf.createFeatureCollectionLinks(collectionID, cursor, featuresURL)
+        fc.Timestamp = now().Format(time.RFC3339)
+        fc.Links = jf.createFeatureCollectionLinks(engine.FormatGeoJSON, collectionID, cursor, featuresURL)
         fcJSON, err := toJSON(&amp;fc)
         if err != nil </span><span class="cov0" title="0">{
                 http.Error(w, "Failed to marshal FeatureCollection to JSON", http.StatusInternalServerError)
@@ -3447,7 +3504,7 @@ func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request
 func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
 
-        feat.Links = jf.createFeatureLinks(url, collectionID, feat.ID)
+        feat.Links = jf.createFeatureLinks(engine.FormatGeoJSON, url, collectionID, feat.ID)
         featJSON, err := toJSON(feat)
         if err != nil </span><span class="cov0" title="0">{
                 http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
@@ -3456,23 +3513,86 @@ func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request,
         <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeGeoJSON, featJSON)</span>
 }
 
-func (jf *jsonFeatures) featuresAsJSONFG() {<span class="cov0" title="0">
-        // TODO: not implemented yet
-}</span>
+func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
+        cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection, crs ContentCrs) <span class="cov8" title="1">{
 
-func (jf *jsonFeatures) featureAsJSONFG() {<span class="cov0" title="0">
-        // TODO: not implemented yet
-}</span>
+        fgFC := domain.JSONFGFeatureCollection{}
+        fgFC.ConformsTo = []string{domain.ConformanceJSONFGCore}
+        fgFC.CoordRefSys = string(crs)
+        for _, f := range fc.Features </span><span class="cov8" title="1">{
+                fgF := domain.JSONFGFeature{
+                        ID:         f.ID,
+                        Links:      f.Links,
+                        Properties: f.Properties,
+                }
+                setGeom(crs, &amp;fgF, f)
+                fgFC.Features = append(fgFC.Features, &amp;fgF)
+        }</span>
+        <span class="cov8" title="1">fgFC.Timestamp = now().Format(time.RFC3339)
+        fgFC.Links = jf.createFeatureCollectionLinks(engine.FormatJSONFG, collectionID, cursor, featuresURL)
 
-func (jf *jsonFeatures) createFeatureCollectionLinks(collectionID string, cursor domain.Cursors, featuresURL featureCollectionURL) []domain.Link <span class="cov8" title="1">{
+        featJSON, err := toJSON(&amp;fgFC)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
+                return
+        }</span>
+        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeJSONFG, featJSON)</span>
+}
+
+func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
+        f *domain.Feature, url featureURL, crs ContentCrs) <span class="cov0" title="0">{
+
+        fgF := domain.JSONFGFeature{
+                ID:          f.ID,
+                Links:       f.Links,
+                ConformsTo:  []string{domain.ConformanceJSONFGCore},
+                CoordRefSys: string(crs),
+                Properties:  f.Properties,
+        }
+        setGeom(crs, &amp;fgF, f)
+        fgF.Links = jf.createFeatureLinks(engine.FormatJSONFG, url, collectionID, fgF.ID)
+
+        featJSON, err := toJSON(&amp;fgF)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
+                return
+        }</span>
+        <span class="cov0" title="0">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeJSONFG, featJSON)</span>
+}
+
+func (jf *jsonFeatures) createFeatureCollectionLinks(selfFormat string, collectionID string,
+        cursor domain.Cursors, featuresURL featureCollectionURL) []domain.Link <span class="cov8" title="1">{
+
         links := make([]domain.Link, 0)
-        links = append(links, domain.Link{
-                Rel:   "self",
-                Title: "This document as GeoJSON",
-                Type:  engine.MediaTypeGeoJSON,
-                Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSON),
-        })
-        links = append(links, domain.Link{
+        switch selfFormat </span>{
+        case engine.FormatGeoJSON:<span class="cov8" title="1">
+                links = append(links, domain.Link{
+                        Rel:   "self",
+                        Title: "This document as GeoJSON",
+                        Type:  engine.MediaTypeGeoJSON,
+                        Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSON),
+                })
+                links = append(links, domain.Link{
+                        Rel:   "alternate",
+                        Title: "This document as JSON-FG",
+                        Type:  engine.MediaTypeJSONFG,
+                        Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSONFG),
+                })</span>
+        case engine.FormatJSONFG:<span class="cov8" title="1">
+                links = append(links, domain.Link{
+                        Rel:   "self",
+                        Title: "This document as JSON-FG",
+                        Type:  engine.MediaTypeJSONFG,
+                        Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSONFG),
+                })
+                links = append(links, domain.Link{
+                        Rel:   "alternate",
+                        Title: "This document as GeoJSON",
+                        Type:  engine.MediaTypeGeoJSON,
+                        Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSON),
+                })</span>
+        }
+        <span class="cov8" title="1">links = append(links, domain.Link{
                 Rel:   "alternate",
                 Title: "This document as HTML",
                 Type:  engine.MediaTypeHTML,
@@ -3497,15 +3617,39 @@ func (jf *jsonFeatures) createFeatureCollectionLinks(collectionID string, cursor
         <span class="cov8" title="1">return links</span>
 }
 
-func (jf *jsonFeatures) createFeatureLinks(url featureURL, collectionID string, featureID int64) []domain.Link <span class="cov8" title="1">{
+func (jf *jsonFeatures) createFeatureLinks(selfFormat string, url featureURL,
+        collectionID string, featureID int64) []domain.Link <span class="cov8" title="1">{
+
         links := make([]domain.Link, 0)
-        links = append(links, domain.Link{
-                Rel:   "self",
-                Title: "This document as GeoJSON",
-                Type:  engine.MediaTypeGeoJSON,
-                Href:  url.toSelfURL(collectionID, featureID, engine.FormatJSON),
-        })
-        links = append(links, domain.Link{
+        switch selfFormat </span>{
+        case engine.FormatGeoJSON:<span class="cov8" title="1">
+                links = append(links, domain.Link{
+                        Rel:   "self",
+                        Title: "This document as GeoJSON",
+                        Type:  engine.MediaTypeGeoJSON,
+                        Href:  url.toSelfURL(collectionID, featureID, engine.FormatJSON),
+                })
+                links = append(links, domain.Link{
+                        Rel:   "alternate",
+                        Title: "This document as JSON-FG",
+                        Type:  engine.MediaTypeJSONFG,
+                        Href:  url.toSelfURL(collectionID, featureID, engine.FormatJSONFG),
+                })</span>
+        case engine.FormatJSONFG:<span class="cov0" title="0">
+                links = append(links, domain.Link{
+                        Rel:   "self",
+                        Title: "This document as JSON-FG",
+                        Type:  engine.MediaTypeJSONFG,
+                        Href:  url.toSelfURL(collectionID, featureID, engine.FormatJSONFG),
+                })
+                links = append(links, domain.Link{
+                        Rel:   "alternate",
+                        Title: "This document as GeoJSON",
+                        Type:  engine.MediaTypeGeoJSON,
+                        Href:  url.toSelfURL(collectionID, featureID, engine.FormatJSON),
+                })</span>
+        }
+        <span class="cov8" title="1">links = append(links, domain.Link{
                 Rel:   "alternate",
                 Title: "This document as HTML",
                 Type:  engine.MediaTypeHTML,
@@ -3517,8 +3661,8 @@ func (jf *jsonFeatures) createFeatureLinks(url featureURL, collectionID string, 
                 Type:  engine.MediaTypeJSON,
                 Href:  url.toCollectionURL(collectionID, engine.FormatJSON),
         })
-        return links
-}</span>
+        return links</span>
+}
 
 // toJSON performs the equivalent of json.Marshal but without escaping '&lt;', '&gt;' and '&amp;'.
 // Especially the '&amp;' is important since we use this character in the next/prev links.
@@ -3530,9 +3674,17 @@ func toJSON(input interface{}) ([]byte, error) <span class="cov8" title="1">{
         marshalled := bytes.TrimRight(buffer.Bytes(), "\n")
         return marshalled, err
 }</span>
+
+func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domain.Feature) <span class="cov8" title="1">{
+        if crs.IsWGS84() </span><span class="cov8" title="1">{
+                jsonfgFeature.Geometry = feature.Geometry
+        }</span> else<span class="cov8" title="1"> {
+                jsonfgFeature.Place = feature.Geometry
+        }</span>
+}
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package features
+		<pre class="file" id="file23" style="display: none">package features
 
 import (
         "fmt"
@@ -3617,7 +3769,7 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                         http.NotFound(w, r)
                         return
                 }</span>
-                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs)
+                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
 
                 var newCursor domain.Cursors
                 var fc *domain.FeatureCollection
@@ -3670,10 +3822,10 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                 <span class="cov8" title="1">switch f.engine.CN.NegotiateFormat(r) </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
                         f.html.features(w, r, collectionID, newCursor, url, limit, fc)</span>
-                case engine.FormatJSON:<span class="cov8" title="1">
+                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
                         f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
-                case engine.FormatJSONFG:<span class="cov0" title="0">
-                        f.json.featuresAsJSONFG()</span>
+                case engine.FormatJSONFG:<span class="cov8" title="1">
+                        f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, fc, contentCrs)</span>
                 default:<span class="cov0" title="0">
                         http.NotFound(w, r)
                         return</span>
@@ -3711,7 +3863,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         http.NotFound(w, r)
                         return
                 }</span>
-                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs)
+                <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
 
                 datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                 feat, err := datasource.GetFeature(r.Context(), collectionID, int64(featureID))
@@ -3732,10 +3884,10 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 <span class="cov8" title="1">switch f.engine.CN.NegotiateFormat(r) </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
                         f.html.feature(w, r, collectionID, feat)</span>
-                case engine.FormatJSON:<span class="cov8" title="1">
+                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
                         f.json.featureAsGeoJSON(w, r, collectionID, feat, url)</span>
                 case engine.FormatJSONFG:<span class="cov0" title="0">
-                        f.json.featureAsJSONFG()</span>
+                        f.json.featureAsJSONFG(w, r, collectionID, feat, url, contentCrs)</span>
                 default:<span class="cov0" title="0">
                         http.NotFound(w, r)
                         return</span>
@@ -3855,7 +4007,7 @@ func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <spa
 }</span>
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package features
+		<pre class="file" id="file24" style="display: none">package features
 
 import (
         "bytes"
@@ -3900,6 +4052,17 @@ func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
         <span class="cov8" title="1">return val</span>
 }
 
+type ContentCrs string
+
+// ToLink returns link target conforming to RFC 8288
+func (c ContentCrs) ToLink() string <span class="cov8" title="1">{
+        return fmt.Sprintf("&lt;%s&gt;", c)
+}</span>
+
+func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
+        return string(c) == wgs84CrsURI
+}</span>
+
 type URL interface {
         validateNoUnknownParams() error
 }
@@ -3913,7 +4076,7 @@ type featureCollectionURL struct {
 
 // parse the given URL to values required to delivery a set of Features
 func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int,
-        inputSRID SRID, outputSRID SRID, contentCrs string, bbox *geom.Extent, err error) <span class="cov8" title="1">{
+        inputSRID SRID, outputSRID SRID, contentCrs ContentCrs, bbox *geom.Extent, err error) <span class="cov8" title="1">{
 
         encodedCursor = domain.EncodedCursor(fc.params.Get(cursorParam))
         limit, limitErr := parseLimit(fc.params, fc.limit)
@@ -3966,11 +4129,11 @@ OUTER:
 }
 
 func (fc featureCollectionURL) toSelfURL(collectionID string, format string) string <span class="cov8" title="1">{
-        newParams := url.Values{}
-        newParams.Set(engine.FormatParam, format)
+        copyParams := clone(fc.params)
+        copyParams.Set(engine.FormatParam, format)
 
         result := fc.baseURL.JoinPath("collections", collectionID, "items")
-        result.RawQuery = newParams.Encode()
+        result.RawQuery = copyParams.Encode()
         return result.String()
 }</span>
 
@@ -4009,7 +4172,7 @@ type featureURL struct {
 }
 
 // parse the given URL to values required to delivery a specific Feature
-func (f featureURL) parse() (srid SRID, contentCrs string, err error) <span class="cov8" title="1">{
+func (f featureURL) parse() (srid SRID, contentCrs ContentCrs, err error) <span class="cov8" title="1">{
         srid, err = parseCrsToSRID(f.params, crsParam)
         contentCrs = parseCrsToContentCrs(f.params)
         return
@@ -4108,12 +4271,12 @@ func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8"
         <span class="cov8" title="1">return &amp;extent, bboxSRID, nil</span>
 }
 
-func parseCrsToContentCrs(params url.Values) string <span class="cov8" title="1">{
+func parseCrsToContentCrs(params url.Values) ContentCrs <span class="cov8" title="1">{
         param := params.Get(crsParam)
         if param == "" </span><span class="cov8" title="1">{
-                return fmt.Sprintf("&lt;%s&gt;", wgs84CrsURI)
+                return wgs84CrsURI
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("&lt;%s&gt;", param)</span>
+        <span class="cov8" title="1">return ContentCrs(param)</span>
 }
 
 func parseCrsToSRID(params url.Values, paramName string) (SRID, error) <span class="cov8" title="1">{
@@ -4159,7 +4322,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package geovolumes
+		<pre class="file" id="file25" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -4303,7 +4466,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package processes
+		<pre class="file" id="file26" style="display: none">package processes
 
 import (
         "net/http"
@@ -4317,7 +4480,7 @@ type Processes struct {
         engine *engine.Engine
 }
 
-func NewProcesses(e *engine.Engine, router *chi.Mux) *Processes <span class="cov0" title="0">{
+func NewProcesses(e *engine.Engine, router *chi.Mux) *Processes <span class="cov8" title="1">{
         processes := &amp;Processes{engine: e}
         router.Handle("/jobs*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
         router.Handle("/processes*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
@@ -4325,7 +4488,7 @@ func NewProcesses(e *engine.Engine, router *chi.Mux) *Processes <span class="cov
         return processes
 }</span>
 
-func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <span class="cov0" title="0">{
+func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                 targetURL := *processServer.URL
                 targetURL.Path = processServer.URL.Path + r.URL.Path
@@ -4335,7 +4498,7 @@ func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <sp
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package styles
+		<pre class="file" id="file27" style="display: none">package styles
 
 import (
         "log"
@@ -4473,7 +4636,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package tiles
+		<pre class="file" id="file28" style="display: none">package tiles
 
 import (
         "log"
