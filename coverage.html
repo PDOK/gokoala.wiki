@@ -595,7 +595,7 @@ type YAMLURL struct {
 
 // UnmarshalYAML parses a string to URL and also removes trailing slash if present,
 // so we can easily append a longer path without having to worry about double slashes
-func (o *YAMLURL) UnmarshalYAML(unmarshal func(interface{}) error) error <span class="cov8" title="1">{
+func (o *YAMLURL) UnmarshalYAML(unmarshal func(any) error) error <span class="cov8" title="1">{
         var s string
         err := unmarshal(&amp;s)
         if err != nil </span><span class="cov0" title="0">{
@@ -994,7 +994,7 @@ func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys 
 
 // RenderTemplatesWithParams renders both HTMl and non-HTML templates depending on the format given in the TemplateKey.
 // This method does not perform OpenAPI validation of the rendered template (will be done during runtime).
-func (e *Engine) RenderTemplatesWithParams(params interface{}, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov8" title="1">{
+func (e *Engine) RenderTemplatesWithParams(params any, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov8" title="1">{
         for _, key := range keys </span><span class="cov8" title="1">{
                 e.Templates.renderAndSaveTemplate(key, breadcrumbs, params)
         }</span>
@@ -1005,7 +1005,7 @@ func (e *Engine) RenderTemplatesWithParams(params interface{}, breadcrumbs []Bre
 //
 // NOTE: only used this for dynamic pages that can't be pre-rendered and cached (e.g. with data from a backing store).
 func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key TemplateKey,
-        params interface{}, breadcrumbs []Breadcrumb) <span class="cov8" title="1">{
+        params any, breadcrumbs []Breadcrumb) <span class="cov8" title="1">{
 
         // validate request
         if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
@@ -1277,7 +1277,7 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
 
         openapi3filter.RegisterBodyDecoder(MediaTypeHTML,
                 func(body io.Reader, header http.Header, ref *openapi3.SchemaRef,
-                        fn openapi3filter.EncodingFn) (interface{}, error) </span><span class="cov8" title="1">{
+                        fn openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
 
                         data, err := io.ReadAll(body)
                         if err != nil </span><span class="cov0" title="0">{
@@ -1292,8 +1292,8 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
         <span class="cov8" title="1">for _, mediaType := range MediaTypeJSONFamily </span><span class="cov8" title="1">{
                 openapi3filter.RegisterBodyDecoder(mediaType,
                         func(body io.Reader, header http.Header, schema *openapi3.SchemaRef,
-                                fn openapi3filter.EncodingFn) (interface{}, error) </span><span class="cov8" title="1">{
-                                var value interface{}
+                                fn openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
+                                var value any
                                 dec := json.NewDecoder(body)
                                 dec.UseNumber()
                                 if err := dec.Decode(&amp;value); err != nil </span><span class="cov0" title="0">{
@@ -1546,7 +1546,7 @@ type TemplateData struct {
 
         // Params optional parameters not part of GoKoala's config file. You can use
         // this to provide extra data to a template at rendering time.
-        Params interface{}
+        Params any
 
         // Breadcrumb path to the page, in key-value pairs of name-&gt;path
         Breadcrumbs []Breadcrumb
@@ -1618,7 +1618,7 @@ func ExpandTemplateKey(key TemplateKey, language language.Tag) TemplateKey <span
 
 type Templates struct {
         // ParsedTemplates templates loaded from disk and parsed to an in-memory Go representation.
-        ParsedTemplates map[TemplateKey]interface{}
+        ParsedTemplates map[TemplateKey]any
 
         // RenderedTemplates templates parsed + rendered to their actual output format like JSON, HTMl, etc.
         // We prefer pre-rendered templates whenever possible. These are stored in this map.
@@ -1630,7 +1630,7 @@ type Templates struct {
 
 func newTemplates(config *Config) *Templates <span class="cov8" title="1">{
         templates := &amp;Templates{
-                ParsedTemplates:   make(map[TemplateKey]interface{}),
+                ParsedTemplates:   make(map[TemplateKey]any),
                 RenderedTemplates: make(map[TemplateKey][]byte),
                 config:            config,
                 localizers:        newLocalizers(config.AvailableLanguages),
@@ -1646,7 +1646,7 @@ func newTemplates(config *Config) *Templates <span class="cov8" title="1">{
         return templates
 }</span>
 
-func (t *Templates) getParsedTemplate(key TemplateKey) (interface{}, error) <span class="cov8" title="1">{
+func (t *Templates) getParsedTemplate(key TemplateKey) (any, error) <span class="cov8" title="1">{
         if parsedTemplate, ok := t.ParsedTemplates[key]; ok </span><span class="cov8" title="1">{
                 return parsedTemplate, nil
         }</span>
@@ -1673,7 +1673,7 @@ func (t *Templates) parseAndSaveTemplate(key TemplateKey) <span class="cov8" tit
         }
 }
 
-func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params interface{}) <span class="cov8" title="1">{
+func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params any) <span class="cov8" title="1">{
         for lang := range t.localizers </span><span class="cov8" title="1">{
                 var result []byte
                 if key.Format == FormatHTML </span><span class="cov8" title="1">{
@@ -1699,7 +1699,7 @@ func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (strin
 }</span>
 
 func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.URL,
-        params interface{}, breadcrumbs []Breadcrumb, file string) []byte <span class="cov8" title="1">{
+        params any, breadcrumbs []Breadcrumb, file string) []byte <span class="cov8" title="1">{
 
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
@@ -1721,7 +1721,7 @@ func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (st
         return file, parsed
 }</span>
 
-func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params interface{}, key TemplateKey, file string) []byte <span class="cov8" title="1">{
+func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params any, key TemplateKey, file string) []byte <span class="cov8" title="1">{
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
                 Config: t.config,
@@ -1738,7 +1738,7 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
         <span class="cov8" title="1">return result</span>
 }
 
-func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]interface{} <span class="cov8" title="1">{
+func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="1">{
         return combineFuncMaps(globalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
                 "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov8" title="1">{
@@ -1818,8 +1818,8 @@ func readPlainContents(filePath string) (string, error) <span class="cov8" title
 }
 
 // combine given FuncMaps
-func combineFuncMaps(funcMaps ...map[string]interface{}) map[string]interface{} <span class="cov8" title="1">{
-        result := make(map[string]interface{})
+func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov8" title="1">{
+        result := make(map[string]any)
         for _, funcMap := range funcMaps </span><span class="cov8" title="1">{
                 for k, v := range funcMap </span><span class="cov8" title="1">{
                         result[k] = v
@@ -1886,12 +1886,12 @@ func PrettyPrintJSON(content []byte, name string) []byte <span class="cov8" titl
 // It returns an error if x1 or x2 cannot be JSON-unmarshalled,
 // or the merged JSON is invalid.
 func MergeJSON(x1, x2 []byte) ([]byte, error) <span class="cov8" title="1">{
-        var j1 interface{}
+        var j1 any
         err := json.Unmarshal(x1, &amp;j1)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="1">var j2 interface{}
+        <span class="cov8" title="1">var j2 any
         err = json.Unmarshal(x2, &amp;j2)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -1900,10 +1900,10 @@ func MergeJSON(x1, x2 []byte) ([]byte, error) <span class="cov8" title="1">{
         return json.Marshal(merged)</span>
 }
 
-func merge(x1, x2 interface{}) interface{} <span class="cov8" title="1">{
+func merge(x1, x2 any) any <span class="cov8" title="1">{
         switch x1 := x1.(type) </span>{
-        case map[string]interface{}:<span class="cov8" title="1">
-                x2, ok := x2.(map[string]interface{})
+        case map[string]any:<span class="cov8" title="1">
+                x2, ok := x2.(map[string]any)
                 if !ok </span><span class="cov0" title="0">{
                         return x1
                 }</span>
@@ -1929,7 +1929,7 @@ func merge(x1, x2 interface{}) interface{} <span class="cov8" title="1">{
                 <span class="cov0" title="0">x1 = append(x1, x2...)
                 return removeDuplicates(x1)</span>
         case nil:<span class="cov0" title="0">
-                x2, ok := x2.(map[string]interface{})
+                x2, ok := x2.(map[string]any)
                 if ok </span><span class="cov0" title="0">{
                         return x2
                 }</span>
@@ -2598,7 +2598,7 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
         <span class="cov8" title="1">queryCtx, cancel := context.WithTimeout(ctx, g.queryTimeout) // https://go.dev/doc/database/cancel-operations
         defer cancel()
 
-        fids := map[string]interface{}{"fids": featureIDs}
+        fids := map[string]any{"fids": featureIDs}
         query, queryArgs, err := sqlx.Named(fmt.Sprintf("select * from %s where %s in (:fids)", table.TableName, g.fidColumn), fids)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to make features query, error: %w", err)
@@ -2979,12 +2979,12 @@ var logSQL, _ = strconv.ParseBool(os.Getenv("LOG_SQL"))
 type SQLLog struct{}
 
 // Before callback prior to execution of the given SQL query
-func (s *SQLLog) Before(ctx context.Context, _ string, _ ...interface{}) (context.Context, error) <span class="cov8" title="1">{
+func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov8" title="1">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
 // After callback once execution of the given SQL query is done
-func (s *SQLLog) After(ctx context.Context, query string, args ...interface{}) (context.Context, error) <span class="cov8" title="1">{
+func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov8" title="1">{
         if logSQL </span><span class="cov0" title="0">{
                 query = replaceBindVars(query, args)
                 start := ctx.Value(sqlContextKey).(time.Time)
@@ -2995,7 +2995,7 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...interface{}) (
 }
 
 // replaces '?' bind vars in order to log a complete query
-func replaceBindVars(query string, args []interface{}) string <span class="cov0" title="0">{
+func replaceBindVars(query string, args []any) string <span class="cov0" title="0">{
         for _, arg := range args </span><span class="cov0" title="0">{
                 query = strings.Replace(query, "?", fmt.Sprintf("%v", arg), 1)
         }</span>
@@ -3188,9 +3188,9 @@ type JSONFGFeature struct {
         Time        any         `json:"time"`
         // we don't implement the JSON-FG "3D" conformance class. So Place only
         // supports simple/2D geometries, no 3D geometries like Polyhedron, Prism, etc.
-        Place      geom.Geometry          `json:"place"`    // may only contain non-WGS84 geometries
-        Geometry   geom.Geometry          `json:"geometry"` // may only contain WGS84 geometries
-        Properties map[string]interface{} `json:"properties"`
+        Place      geom.Geometry  `json:"place"`    // may only contain non-WGS84 geometries
+        Geometry   geom.Geometry  `json:"geometry"` // may only contain WGS84 geometries
+        Properties map[string]any `json:"properties"`
 }
 </pre>
 		
@@ -3248,12 +3248,12 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, geomColumn string,
         <span class="cov8" title="1">firstRow := true
         var prevNextID *PrevNextFID
         for rows.Next() </span><span class="cov8" title="1">{
-                var values []interface{}
+                var values []any
                 if values, err = rows.SliceScan(); err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
                 }</span>
 
-                <span class="cov8" title="1">feature := &amp;Feature{Feature: geojson.Feature{Properties: make(map[string]interface{})}}
+                <span class="cov8" title="1">feature := &amp;Feature{Feature: geojson.Feature{Properties: make(map[string]any)}}
                 np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, geomColumn, geomMapper)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
@@ -3267,7 +3267,7 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, geomColumn string,
 }
 
 //nolint:cyclop,funlen
-func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []interface{},
+func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []any,
         fidColumn string, geomColumn string, geomMapper func([]byte) (geom.Geometry, error)) (*PrevNextFID, error) <span class="cov8" title="1">{
 
         prevNextID := PrevNextFID{}
@@ -3666,7 +3666,7 @@ func (jf *jsonFeatures) createFeatureLinks(selfFormat string, url featureURL,
 
 // toJSON performs the equivalent of json.Marshal but without escaping '&lt;', '&gt;' and '&amp;'.
 // Especially the '&amp;' is important since we use this character in the next/prev links.
-func toJSON(input interface{}) ([]byte, error) <span class="cov8" title="1">{
+func toJSON(input any) ([]byte, error) <span class="cov8" title="1">{
         buffer := &amp;bytes.Buffer{}
         encoder := json.NewEncoder(buffer)
         encoder.SetEscapeHTML(false)
