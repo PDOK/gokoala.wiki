@@ -55,11 +55,11 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (82.8%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (83.5%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (74.7%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (58.5%)</option>
+				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (58.9%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -79,39 +79,45 @@
 				
 				<option value="file11">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
-				<option value="file12">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
+				<option value="file12">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (81.5%)</option>
 				
-				<option value="file13">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
+				<option value="file13">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.3%)</option>
+				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (0.0%)</option>
+				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.4%)</option>
 				
-				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (33.3%)</option>
+				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (0.0%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
+				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (100.0%)</option>
 				
-				<option value="file19">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
+				<option value="file19">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
 				
-				<option value="file20">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
+				<option value="file20">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
+				<option value="file21">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/ogc/features/json.go (75.8%)</option>
+				<option value="file22">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/features/main.go (69.3%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/ogc/features/url.go (97.9%)</option>
+				<option value="file24">github.com/PDOK/gokoala/ogc/features/json.go (75.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
+				<option value="file25">github.com/PDOK/gokoala/ogc/features/main.go (69.9%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
+				<option value="file26">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
-				<option value="file27">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				<option value="file27">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
 				
-				<option value="file28">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
+				<option value="file28">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.5%)</option>
+				
+				<option value="file29">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
+				
+				<option value="file30">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				
+				<option value="file31">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -164,10 +170,10 @@ func NewConfig(configFile string) *Config <span class="cov8" title="1">{
                 log.Fatalf("failed to unmarshal config file, error: %v", err)
         }</span>
 
-        <span class="cov8" title="1">return NewConfigFromStruct(config)</span>
+        <span class="cov8" title="1">return NewConfigValid(config)</span>
 }
 
-func NewConfigFromStruct(config *Config) *Config <span class="cov8" title="1">{
+func NewConfigValid(config *Config) *Config <span class="cov8" title="1">{
         setDefaults(config)
         validate(config)
         return config
@@ -381,6 +387,15 @@ type CollectionEntryFeatures struct {
 
         // Optional collection specific datasources. Mutually exclusive with top-level defined datasources.
         Datasources *Datasources `yaml:"datasources"`
+
+        Filters struct {
+                // OAF Part 1: filter on feature properties
+                // https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
+                Properties []PropertyFilter `yaml:"properties" validate:"dive"`
+
+                // OAF Part 3: add config for complex/CQL filters here
+                // placeholder
+        } `yaml:"filters"`
 }
 
 type CollectionEntryMaps struct {
@@ -409,7 +424,7 @@ type OgcAPIStyles struct {
 
 type OgcAPIFeatures struct {
         Limit       Limit                 `yaml:"limit"`
-        Datasources *Datasources          `yaml:"datasources"`
+        Datasources *Datasources          `yaml:"datasources"` // optional since you can also define datasources at the collection level
         Basemap     string                `yaml:"basemap" default:"OSM"`
         Collections GeoSpatialCollections `yaml:"collections" validate:"required"`
 }
@@ -436,6 +451,15 @@ func (oaf OgcAPIFeatures) ProjectionsForCollection(collectionID string) []string
         <span class="cov8" title="1">result := util.Keys(uniqueSRSs)
         slices.Sort(result)
         return result</span>
+}
+
+func (oaf OgcAPIFeatures) PropertyFiltersForCollection(collectionID string) []PropertyFilter <span class="cov8" title="1">{
+        for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
+                if coll.ID == collectionID &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
+                        return coll.Features.Filters.Properties
+                }</span>
+        }
+        <span class="cov8" title="1">return []PropertyFilter{}</span>
 }
 
 type OgcAPIMaps struct {
@@ -519,6 +543,12 @@ type GeoPackageCloud struct {
 
         // local cache of fetched blocks from cloud storage
         Cache *string `yaml:"cache" validate:"omitempty,dir"`
+}
+
+type PropertyFilter struct {
+        // needs to match with a column name in the feature table (in the configured datasource)
+        Name        string `yaml:"name" validate:"required"`
+        Description string `yaml:"description" default:"Filter features by this property"`
 }
 
 type SupportedSrs struct {
@@ -890,7 +920,7 @@ func NewEngine(configFile string, openAPIFile string) *Engine <span class="cov8"
 func NewEngineWithConfig(config *Config, openAPIFile string) *Engine <span class="cov8" title="1">{
         contentNegotiation := newContentNegotiation(config.AvailableLanguages)
         templates := newTemplates(config)
-        openAPI := newOpenAPI(config, openAPIFile)
+        openAPI := newOpenAPI(config, []string{openAPIFile}, nil)
 
         engine := &amp;Engine{
                 Config:    config,
@@ -936,7 +966,7 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         defer stop()
 
         go func() </span><span class="cov0" title="0">{
-                log.Printf("%s listening on %s", name, address)
+                log.Printf("%s listening on http://%2s", name, address)
                 // ListenAndServe always returns a non-nil error. After Shutdown or
                 // Close, the returned error is ErrServerClosed
                 if err := server.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) </span><span class="cov0" title="0">{
@@ -965,8 +995,16 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         return server.Shutdown(timeoutCtx)</span>
 }
 
+// RegisterShutdownHook register a func to execute during graceful shutdown, e.g. to clean up resources.
 func (e *Engine) RegisterShutdownHook(fn func()) <span class="cov8" title="1">{
         e.shutdownHooks = append(e.shutdownHooks, fn)
+}</span>
+
+// RebuildOpenAPI rebuild the full OpenAPI spec with the newly given parameters.
+// Use only once during bootstrap for specific use cases! For example: when you want to expand a
+// specific part of the OpenAPI spec with data outside the configuration file (e.g. from a database).
+func (e *Engine) RebuildOpenAPI(openAPIParams any) <span class="cov8" title="1">{
+        e.OpenAPI = newOpenAPI(e.Config, e.OpenAPI.extraOpenAPIFiles, openAPIParams)
 }</span>
 
 // ParseTemplate parses both HTML and non-HTML templates depending on the format given in the TemplateKey and
@@ -1221,13 +1259,15 @@ const (
 )
 
 type OpenAPI struct {
-        config   *Config
         spec     *openapi3.T
         SpecJSON []byte
-        router   routers.Router
+
+        config            *Config
+        router            routers.Router
+        extraOpenAPIFiles []string
 }
 
-func newOpenAPI(config *Config, openAPIFile string) *OpenAPI <span class="cov8" title="1">{
+func newOpenAPI(config *Config, extraOpenAPIFiles []string, openAPIParams any) *OpenAPI <span class="cov8" title="1">{
         setupRequestResponseValidation()
         ctx := context.Background()
 
@@ -1248,27 +1288,26 @@ func newOpenAPI(config *Config, openAPIFile string) *OpenAPI <span class="cov8" 
         <span class="cov8" title="1">if config.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
                 defaultOpenAPIFiles = append(defaultOpenAPIFiles, geoVolumesSpec)
         }</span>
+
         // add preamble first
         <span class="cov8" title="1">openAPIFiles := []string{preamble}
-        if openAPIFile != "" </span><span class="cov8" title="1">{
-                // add provided spec thereafter, to allow it to override defaults of following specs
-                openAPIFiles = append(openAPIFiles, openAPIFile)
-        }</span>
-        <span class="cov8" title="1">openAPIFiles = append(openAPIFiles, defaultOpenAPIFiles...)
+        // add extra spec(s) thereafter, to allow it to override default openapi specs
+        openAPIFiles = append(openAPIFiles, extraOpenAPIFiles...)
+        openAPIFiles = append(openAPIFiles, defaultOpenAPIFiles...)
 
-        resultSpec, resultSpecJSON := mergeSpecs(ctx, config, openAPIFiles)
+        resultSpec, resultSpecJSON := mergeSpecs(ctx, config, openAPIFiles, openAPIParams)
         validateSpec(ctx, resultSpec, resultSpecJSON)
 
         for _, server := range resultSpec.Servers </span><span class="cov8" title="1">{
                 server.URL = normalizeBaseURL(server.URL)
-                log.Printf("url used for OpenAPI validation: %v", server.URL)
         }</span>
 
         <span class="cov8" title="1">return &amp;OpenAPI{
-                config:   config,
-                spec:     resultSpec,
-                SpecJSON: util.PrettyPrintJSON(resultSpecJSON, ""),
-                router:   newOpenAPIRouter(resultSpec),
+                config:            config,
+                spec:              resultSpec,
+                SpecJSON:          util.PrettyPrintJSON(resultSpecJSON, ""),
+                router:            newOpenAPIRouter(resultSpec),
+                extraOpenAPIFiles: extraOpenAPIFiles,
         }</span>
 }
 
@@ -1312,8 +1351,8 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
 //
 // The OpenAPI spec optionally provided through the CLI should be the second (after preamble) item in the
 // `files` slice since it allows the user to override other/default specs.
-func mergeSpecs(ctx context.Context, config *Config, files []string) (*openapi3.T, []byte) <span class="cov8" title="1">{
-        loader := &amp;openapi3.Loader{Context: ctx, IsExternalRefsAllowed: true}
+func mergeSpecs(ctx context.Context, config *Config, files []string, params any) (*openapi3.T, []byte) <span class="cov8" title="1">{
+        loader := &amp;openapi3.Loader{Context: ctx, IsExternalRefsAllowed: false}
 
         if len(files) &lt; 1 </span><span class="cov0" title="0">{
                 log.Fatalf("files can't be empty, at least OGC Common is expected")
@@ -1322,7 +1361,10 @@ func mergeSpecs(ctx context.Context, config *Config, files []string) (*openapi3.
         var resultSpec *openapi3.T
 
         for _, file := range files </span><span class="cov8" title="1">{
-                specJSON := renderOpenAPITemplate(config, file)
+                if file == "" </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">specJSON := renderOpenAPITemplate(config, file, params)
                 var mergedJSON []byte
                 if resultSpecJSON == nil </span><span class="cov8" title="1">{
                         mergedJSON = specJSON
@@ -1366,12 +1408,12 @@ func newOpenAPIRouter(doc *openapi3.T) routers.Router <span class="cov8" title="
         <span class="cov8" title="1">return openAPIRouter</span>
 }
 
-func renderOpenAPITemplate(config *Config, fileName string) []byte <span class="cov8" title="1">{
+func renderOpenAPITemplate(config *Config, fileName string, params any) []byte <span class="cov8" title="1">{
         file := filepath.Clean(fileName)
         parsed := texttemplate.Must(texttemplate.New(filepath.Base(file)).Funcs(globalTemplateFuncs).ParseFiles(file))
 
         var rendered bytes.Buffer
-        if err := parsed.Execute(&amp;rendered, &amp;TemplateData{Config: config}); err != nil </span><span class="cov0" title="0">{
+        if err := parsed.Execute(&amp;rendered, &amp;TemplateData{Config: config, Params: params}); err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to render %s, error: %v", file, err)
         }</span>
         <span class="cov8" title="1">return rendered.Bytes()</span>
@@ -1429,8 +1471,8 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
 // requests against the OpenAPI spec. This involves:
 //
 //   - striping the context root (path) from the base URL. If you use a context root we expect
-//     you have a proxying fronting GoKoala it from requests, therefore we also need to strip it from
-//     the base URL used during OpenAPI validation
+//     you to have a proxy fronting GoKoala, therefore we also  need to strip it from the base
+//     URL used during OpenAPI validation
 //
 //   - replacing HTTPS scheme with HTTP. Since GoKoala doesn't support HTTPS we always perform
 //     OpenAPI validation against HTTP requests. Note: it's possible to offer GoKoala over HTTPS, but you'll
@@ -1519,6 +1561,16 @@ const (
 var (
         globalTemplateFuncs texttemplate.FuncMap
 )
+
+func init() <span class="cov8" title="1">{
+        customFuncs := texttemplate.FuncMap{
+                // custom template functions
+                "markdown":   markdown,
+                "unmarkdown": unmarkdown,
+        }
+        sprigFuncs := sprig.FuncMap() // we also support https://github.com/go-task/slim-sprig functions
+        globalTemplateFuncs = combineFuncMaps(customFuncs, sprigFuncs)
+}</span>
 
 // TemplateKey unique key to register and lookup Go templates
 type TemplateKey struct {
@@ -1635,14 +1687,6 @@ func newTemplates(config *Config) *Templates <span class="cov8" title="1">{
                 config:            config,
                 localizers:        newLocalizers(config.AvailableLanguages),
         }
-        customFuncs := texttemplate.FuncMap{
-                // custom template functions
-                "markdown":   markdown,
-                "unmarkdown": unmarkdown,
-        }
-        // we also support https://github.com/go-task/slim-sprig functions
-        sprigFuncs := sprig.FuncMap()
-        globalTemplateFuncs = combineFuncMaps(customFuncs, sprigFuncs)
         return templates
 }</span>
 
@@ -1995,12 +2039,8 @@ import (
         "github.com/urfave/cli/v2"
 )
 
-func main() <span class="cov0" title="0">{
-        app := cli.NewApp()
-        app.Name = "GoKoala"
-        app.Usage = "Cloud Native OGC APIs server, written in Go"
-
-        app.Flags = []cli.Flag{
+var (
+        cliFlags = []cli.Flag{
                 &amp;cli.StringFlag{
                         Name:     "host",
                         Usage:    "bind host for OGC server",
@@ -2056,7 +2096,13 @@ func main() <span class="cov0" title="0">{
                         EnvVars:  []string{"ENABLE_CORS"},
                 },
         }
+)
 
+func main() <span class="cov0" title="0">{
+        app := cli.NewApp()
+        app.Name = "GoKoala"
+        app.Usage = "Cloud Native OGC APIs server, written in Go"
+        app.Flags = cliFlags
         app.Action = func(c *cli.Context) error </span><span class="cov0" title="0">{
                 log.Printf("%s - %s\n", app.Name, app.Usage)
 
@@ -2337,7 +2383,78 @@ type CollectionSupport interface {
 }
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">//go:build cgo &amp;&amp; !darwin &amp;&amp; !windows
+		<pre class="file" id="file12" style="display: none">package geopackage
+
+import (
+        "fmt"
+        "strings"
+
+        "github.com/PDOK/gokoala/engine"
+        "github.com/jmoiron/sqlx"
+)
+
+// assert required indexes in the GeoPackage exists
+func assertIndexesExist(
+        configuredCollections engine.GeoSpatialCollections,
+        featureTableByCollectionID map[string]*featureTable,
+        db *sqlx.DB, fidColumn string) error <span class="cov8" title="1">{
+
+        // index needs to contain these columns in the given order
+        spatialBtreeColumns := strings.Join([]string{fidColumn, "minx", "maxx", "miny", "maxy"}, ",")
+
+        for collID, table := range featureTableByCollectionID </span><span class="cov8" title="1">{
+                if table == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("given table can't be nil")
+                }</span>
+                <span class="cov8" title="1">for _, coll := range configuredCollections </span><span class="cov8" title="1">{
+                        if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov8" title="1">{
+                                // assert spatial b-tree index exists, this index substitutes the r-tree when querying large bounding boxes
+                                if err := assertIndexExists(table.TableName, db, spatialBtreeColumns); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+
+                                // assert the column for each property filter is indexed.
+                                <span class="cov8" title="1">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov8" title="1">{
+                                        if err := assertIndexExists(table.TableName, db, propertyFilter.Name); err != nil </span><span class="cov0" title="0">{
+                                                return err
+                                        }</span>
+                                }
+                                <span class="cov8" title="1">break</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func assertIndexExists(tableName string, db *sqlx.DB, columns string) error <span class="cov8" title="1">{
+        query := fmt.Sprintf(`
+select group_concat(info.name) as indexed_columns
+from pragma_index_list('%s') as list,
+     pragma_index_info(list.name) as info
+group by list.name`, tableName)
+
+        rows, err := db.Queryx(query)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to read indexes from table '%s'", tableName)
+        }</span>
+        <span class="cov8" title="1">exists := false
+        for rows.Next() </span><span class="cov8" title="1">{
+                var indexedColumns string
+                _ = rows.Scan(&amp;indexedColumns)
+                if columns == indexedColumns </span><span class="cov8" title="1">{
+                        exists = true
+                }</span>
+        }
+        <span class="cov8" title="1">rows.Close() //nolint:sqlclosecheck // don't defer in loop
+        if !exists </span><span class="cov0" title="0">{
+                return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
+                        columns, tableName)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">//go:build cgo &amp;&amp; !darwin &amp;&amp; !windows
 
 package geopackage
 
@@ -2410,7 +2527,7 @@ func (g *cloudGeoPackage) close() <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package geopackage
+		<pre class="file" id="file14" style="display: none">package geopackage
 
 import (
         "log"
@@ -2446,16 +2563,16 @@ func (g *localGeoPackage) close() <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package geopackage
+		<pre class="file" id="file15" style="display: none">package geopackage
 
 import (
         "context"
         "database/sql"
         "fmt"
         "log"
+        "maps"
         "os"
         "path"
-        "strings"
         "time"
 
         "github.com/PDOK/gokoala/engine"
@@ -2494,7 +2611,7 @@ type geoPackageBackend interface {
 
 type featureTable struct {
         TableName          string    `db:"table_name"`
-        DataType           string    `db:"data_type"`
+        DataType           string    `db:"data_type"` // always 'features'
         Identifier         string    `db:"identifier"`
         Description        string    `db:"description"`
         GeometryColumnName string    `db:"column_name"`
@@ -2505,6 +2622,20 @@ type featureTable struct {
         MaxX               float64   `db:"max_x"` // bbox
         MaxY               float64   `db:"max_y"` // bbox
         SRS                int64     `db:"srs_id"`
+
+        ColumnsWithDateType map[string]string
+}
+
+func (ft featureTable) ColumnsWithDataType() map[string]string <span class="cov8" title="1">{
+        return ft.ColumnsWithDateType
+}</span>
+
+func (g *GeoPackage) GetFeatureTableMetadata(collection string) (datasources.FeatureTableMetadata, error) <span class="cov8" title="1">{
+        val, ok := g.featureTableByCollectionID[collection]
+        if !ok </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("no metadata for %s", collection)
+        }</span>
+        <span class="cov8" title="1">return val, nil</span>
 }
 
 type GeoPackage struct {
@@ -2527,26 +2658,25 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
                 g.fidColumn = gpkgConfig.Cloud.Fid
                 g.queryTimeout = gpkgConfig.Cloud.QueryTimeout</span>
         default:<span class="cov0" title="0">
-                log.Fatal("unknown geopackage config encountered")</span>
+                log.Fatal("unknown GeoPackage config encountered")</span>
         }
 
         <span class="cov8" title="1">metadata, err := readDriverMetadata(g.backend.getDB())
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("failed to connect with geopackage: %v", err)
+                log.Fatalf("failed to connect with GeoPackage: %v", err)
         }</span>
         <span class="cov8" title="1">log.Println(metadata)
 
-        featureTables, err := readGpkgContents(collections, g.backend.getDB())
+        g.featureTableByCollectionID, err = readGpkgContents(collections, g.backend.getDB())
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov8" title="1">g.featureTableByCollectionID = featureTables
 
-        // assert that an index named &lt;table&gt;_spatial_idx exists on each feature table with the given columns
-        g.assertIndexExistOnFeatureTables("_spatial_idx",
-                strings.Join([]string{g.fidColumn, "minx", "maxx", "miny", "maxy"}, ","))
+        <span class="cov8" title="1">if err = assertIndexesExist(collections, g.featureTableByCollectionID, g.backend.getDB(), g.fidColumn); err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
 
-        return g</span>
+        <span class="cov8" title="1">return g</span>
 }
 
 func (g *GeoPackage) Close() <span class="cov0" title="0">{
@@ -2704,19 +2834,23 @@ func (g *GeoPackage) makeFeaturesQuery(table *featureTable, onlyFIDs bool, crite
 }
 
 func (g *GeoPackage) makeDefaultQuery(table *featureTable, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
+        pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
+
         defaultQuery := fmt.Sprintf(`
 with 
-    next as (select * from %[1]s where %[2]s &gt;= :fid order by %[2]s asc limit :limit + 1),
-    prev as (select * from %[1]s where %[2]s &lt; :fid order by %[2]s desc limit :limit),
+    next as (select * from %[1]s where %[2]s &gt;= :fid %[3]s order by %[2]s asc limit :limit + 1),
+    prev as (select * from %[1]s where %[2]s &lt; :fid %[3]s order by %[2]s desc limit :limit),
     nextprev as (select * from next union all select * from prev),
     nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
-select * from nextprevfeat where %[2]s &gt;= :fid limit :limit
-`, table.TableName, g.fidColumn)
+select * from nextprevfeat where %[2]s &gt;= :fid %[3]s limit :limit
+`, table.TableName, g.fidColumn, pfClause) // don't add user input here, use named params for user input!
 
-        return defaultQuery, map[string]any{
+        namedParams := map[string]any{
                 "fid":   criteria.Cursor.FID,
                 "limit": criteria.Limit,
-        }, nil
+        }
+        maps.Copy(namedParams, pfNamedParams)
+        return defaultQuery, namedParams, nil
 }</span>
 
 func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
@@ -2725,7 +2859,9 @@ func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria 
                 selectClause = fmt.Sprintf("%s, prevfid, nextfid", g.fidColumn)
         }</span>
 
-        <span class="cov8" title="1">bboxQuery := fmt.Sprintf(`
+        <span class="cov8" title="1">pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
+
+        bboxQuery := fmt.Sprintf(`
 with 
      given_bbox as (select geomfromtext(:bboxWkt, :bboxSrid)),
      bbox_size as (select iif(count(id) &lt; %[3]d, 'small', 'big') as bbox_size
@@ -2736,14 +2872,14 @@ with
                          from %[1]s f inner join rtree_%[1]s_%[4]s rf on f.%[2]s = rf.id
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &gt;= :fid 
+                           and f.%[2]s &gt;= :fid %[6]s
                          order by f.%[2]s asc 
                          limit (select iif(bbox_size == 'small', :limit + 1, 0) from bbox_size)),
      next_bbox_btree as (select f.*
-                         from %[1]s f indexed by %[1]s_spatial_idx
+                         from %[1]s f
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &gt;= :fid 
+                           and f.%[2]s &gt;= :fid %[6]s
                          order by f.%[2]s asc 
                          limit (select iif(bbox_size == 'big', :limit + 1, 0) from bbox_size)),
      next as (select * from next_bbox_rtree union all select * from next_bbox_btree),
@@ -2751,27 +2887,27 @@ with
                          from %[1]s f inner join rtree_%[1]s_%[4]s rf on f.%[2]s = rf.id
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &lt; :fid 
+                           and f.%[2]s &lt; :fid %[6]s
                          order by f.%[2]s desc 
                          limit (select iif(bbox_size == 'small', :limit, 0) from bbox_size)),
      prev_bbox_btree as (select f.*
-                         from %[1]s f indexed by %[1]s_spatial_idx
+                         from %[1]s f
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &lt; :fid 
+                           and f.%[2]s &lt; :fid %[6]s
                          order by f.%[2]s desc 
                          limit (select iif(bbox_size == 'big', :limit, 0) from bbox_size)),
      prev as (select * from prev_bbox_rtree union all select * from prev_bbox_btree),
      nextprev as (select * from next union all select * from prev),
      nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
-select %[5]s from nextprevfeat where %[2]s &gt;= :fid limit :limit
-`, table.TableName, g.fidColumn, bboxSizeBig, table.GeometryColumnName, selectClause)
+select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s limit :limit
+`, table.TableName, g.fidColumn, bboxSizeBig, table.GeometryColumnName, selectClause, pfClause) // don't add user input here, use named params for user input!
 
         bboxAsWKT, err := wkt.EncodeString(criteria.Bbox)
         if err != nil </span><span class="cov0" title="0">{
                 return "", nil, err
         }</span>
-        <span class="cov8" title="1">return bboxQuery, map[string]any{
+        <span class="cov8" title="1">namedParams := map[string]any{
                 "fid":      criteria.Cursor.FID,
                 "limit":    criteria.Limit,
                 "bboxWkt":  bboxAsWKT,
@@ -2779,8 +2915,53 @@ select %[5]s from nextprevfeat where %[2]s &gt;= :fid limit :limit
                 "minx":     criteria.Bbox.MinX(),
                 "maxy":     criteria.Bbox.MaxY(),
                 "miny":     criteria.Bbox.MinY(),
-                "bboxSrid": criteria.InputSRID}, nil</span>
+                "bboxSrid": criteria.InputSRID}
+        maps.Copy(namedParams, pfNamedParams)
+        return bboxQuery, namedParams, nil</span>
 }
+
+func (g *GeoPackage) getFeatureTable(collection string) (*featureTable, error) <span class="cov8" title="1">{
+        table, ok := g.featureTableByCollectionID[collection]
+        if !ok </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("can't query collection '%s' since it doesn't exist in "+
+                        "geopackage, available in geopackage: %v", collection, util.Keys(g.featureTableByCollectionID))
+        }</span>
+        <span class="cov8" title="1">return table, nil</span>
+}
+
+func readGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" title="1">{
+        geometry, err := gpkg.DecodeGeometry(rawGeom)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">return geometry.Geometry, nil</span>
+}
+
+func propertyFiltersToSQL(pf map[string]string) (sql string, namedParams map[string]any) <span class="cov8" title="1">{
+        namedParams = make(map[string]any)
+        if len(pf) &gt; 0 </span><span class="cov8" title="1">{
+                position := 0
+                for k, v := range pf </span><span class="cov8" title="1">{
+                        position++
+                        namedParam := fmt.Sprintf("pf%d", position)
+                        // column name in double quotes in case it is a reserved keyword
+                        // also: we don't currently support LIKE since wildcard searches don't using the index
+                        sql += fmt.Sprintf(" and \"%s\" = :%s", k, namedParam)
+                        namedParams[namedParam] = v
+                }</span>
+        }
+        <span class="cov8" title="1">return sql, namedParams</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package geopackage
+
+import (
+        "fmt"
+
+        "github.com/PDOK/gokoala/engine"
+        "github.com/jmoiron/sqlx"
+)
 
 // Read metadata about gpkg and sqlite driver
 func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov8" title="1">{
@@ -2812,38 +2993,6 @@ spatialite_target_cpu() as arch`).StructScan(&amp;m)
                 gpkgVersion.UserVersion, m.Sqlite, m.Spatialite, m.Arch), nil</span>
 }
 
-// Assert that an index on each feature table exists with the given suffix and covering the given columns, in the given order.
-func (g *GeoPackage) assertIndexExistOnFeatureTables(expectedIndexNameSuffix string, expectedIndexColumns string) <span class="cov8" title="1">{
-        for _, collection := range g.featureTableByCollectionID </span><span class="cov8" title="1">{
-                expectedIndexName := collection.TableName + expectedIndexNameSuffix
-                var actualIndexColumns string
-
-                query := fmt.Sprintf(`
-select group_concat(name) 
-from pragma_index_info('%s') 
-order by name asc`, expectedIndexName)
-
-                err := g.backend.getDB().QueryRowx(query).Scan(&amp;actualIndexColumns)
-                if err != nil </span><span class="cov0" title="0">{
-                        log.Fatalf("missing index: failed to read index '%s' from table '%s'",
-                                expectedIndexName, collection.TableName)
-                }</span>
-                <span class="cov8" title="1">if expectedIndexColumns != actualIndexColumns </span><span class="cov0" title="0">{
-                        log.Fatalf("incorrect index: expected index '%s' with columns '%s' to exist on table '%s', found indexed columns '%s'",
-                                expectedIndexName, expectedIndexColumns, collection.TableName, actualIndexColumns)
-                }</span>
-        }
-}
-
-func (g *GeoPackage) getFeatureTable(collection string) (*featureTable, error) <span class="cov8" title="1">{
-        table, ok := g.featureTableByCollectionID[collection]
-        if !ok </span><span class="cov8" title="1">{
-                return nil, fmt.Errorf("can't query collection '%s' since it doesn't exist in "+
-                        "geopackage, available in geopackage: %v", collection, util.Keys(g.featureTableByCollectionID))
-        }</span>
-        <span class="cov8" title="1">return table, nil</span>
-}
-
 // Read gpkg_contents table. This table contains metadata about feature tables. The result is a mapping from
 // collection ID -&gt; feature table metadata. We match each feature table to the collection ID by looking at the
 // 'identifier' column. Also in case there's no exact match between 'collection ID' and 'identifier' we use
@@ -2867,54 +3016,64 @@ where
 
         result := make(map[string]*featureTable, 10)
         for rows.Next() </span><span class="cov8" title="1">{
-                row := featureTable{}
+                row := featureTable{
+                        ColumnsWithDateType: make(map[string]string),
+                }
                 if err = rows.StructScan(&amp;row); err != nil </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("failed to read gpkg_contents record, error: %w", err)
                 }</span>
                 <span class="cov8" title="1">if row.TableName == "" </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("feature table name is blank, error: %w", err)
                 }</span>
+                <span class="cov8" title="1">if err = readFeatureTableInfo(db, row); err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to read feature table metadata, error: %w", err)
+                }</span>
 
-                <span class="cov8" title="1">if len(collections) == 0 </span><span class="cov8" title="1">{
-                        result[row.Identifier] = &amp;row
-                }</span> else<span class="cov8" title="1"> {
-                        for _, collection := range collections </span><span class="cov8" title="1">{
-                                if row.Identifier == collection.ID </span><span class="cov0" title="0">{
-                                        result[collection.ID] = &amp;row
-                                        break</span>
-                                } else<span class="cov8" title="1"> if hasMatchingTableName(collection, row) </span><span class="cov8" title="1">{
-                                        result[collection.ID] = &amp;row
-                                        break</span>
-                                }
+                <span class="cov8" title="1">for _, collection := range collections </span><span class="cov8" title="1">{
+                        if row.Identifier == collection.ID </span><span class="cov8" title="1">{
+                                result[collection.ID] = &amp;row
+                                break</span>
+                        } else<span class="cov8" title="1"> if hasMatchingTableName(collection, row) </span><span class="cov8" title="1">{
+                                result[collection.ID] = &amp;row
+                                break</span>
                         }
                 }
         }
 
-        <span class="cov8" title="1">if err := rows.Err(); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">if len(result) == 0 </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("no records found in gpkg_contents, can't serve features")
         }</span>
-
         <span class="cov8" title="1">return result, nil</span>
+}
+
+func readFeatureTableInfo(db *sqlx.DB, table featureTable) error <span class="cov8" title="1">{
+        rows, err := db.Queryx(fmt.Sprintf("select name, type from pragma_table_info('%s')", table.TableName))
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer rows.Close()
+
+        for rows.Next() </span><span class="cov8" title="1">{
+                var colName, colType string
+                err = rows.Scan(&amp;colName, &amp;colType)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov8" title="1">table.ColumnsWithDateType[colName] = colType</span>
+        }
+        <span class="cov8" title="1">return nil</span>
 }
 
 func hasMatchingTableName(collection engine.GeoSpatialCollection, row featureTable) bool <span class="cov8" title="1">{
         return collection.Features != nil &amp;&amp; collection.Features.TableName != nil &amp;&amp;
                 row.Identifier == *collection.Features.TableName
 }</span>
-
-func readGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" title="1">{
-        geometry, err := gpkg.DecodeGeometry(rawGeom)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov8" title="1">return geometry.Geometry, nil</span>
-}
 </pre>
 		
-		<pre class="file" id="file15" style="display: none">package postgis
+		<pre class="file" id="file17" style="display: none">package postgis
 
 import (
         "context"
@@ -2937,27 +3096,32 @@ func (PostGIS) Close() {<span class="cov0" title="0">
 }</span>
 
 func (pg PostGIS) GetFeatureIDs(_ context.Context, _ string, _ datasources.FeaturesCriteria) ([]int64, domain.Cursors, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple datasources")
+        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return []int64{}, domain.Cursors{}, nil
 }</span>
 
 func (pg PostGIS) GetFeaturesByID(_ context.Context, _ string, _ []int64) (*domain.FeatureCollection, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple datasources")
+        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return &amp;domain.FeatureCollection{}, nil
 }</span>
 
 func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.FeaturesCriteria) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple datasources")
+        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, domain.Cursors{}, nil
 }</span>
 
 func (pg PostGIS) GetFeature(_ context.Context, _ string, _ int64) (*domain.Feature, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple datasources")
+        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+        return nil, nil
+}</span>
+
+func (pg PostGIS) GetFeatureTableMetadata(_ string) (datasources.FeatureTableMetadata, error) <span class="cov0" title="0">{
+        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, nil
 }</span>
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">package datasources
+		<pre class="file" id="file18" style="display: none">package datasources
 
 import (
         "context"
@@ -2985,7 +3149,7 @@ func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Contex
 
 // After callback once execution of the given SQL query is done
 func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov8" title="1">{
-        if logSQL </span><span class="cov0" title="0">{
+        if logSQL </span><span class="cov8" title="1">{
                 query = replaceBindVars(query, args)
                 start := ctx.Value(sqlContextKey).(time.Time)
 
@@ -2995,15 +3159,15 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.
 }
 
 // replaces '?' bind vars in order to log a complete query
-func replaceBindVars(query string, args []any) string <span class="cov0" title="0">{
-        for _, arg := range args </span><span class="cov0" title="0">{
+func replaceBindVars(query string, args []any) string <span class="cov8" title="1">{
+        for _, arg := range args </span><span class="cov8" title="1">{
                 query = strings.Replace(query, "?", fmt.Sprintf("%v", arg), 1)
         }</span>
-        <span class="cov0" title="0">return query</span>
+        <span class="cov8" title="1">return query</span>
 }
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">package domain
+		<pre class="file" id="file19" style="display: none">package domain
 
 import (
         "bytes"
@@ -3103,7 +3267,7 @@ func (c EncodedCursor) String() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file18" style="display: none">package domain
+		<pre class="file" id="file20" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom/encoding/geojson"
@@ -3149,7 +3313,7 @@ type Link struct {
 }
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package domain
+		<pre class="file" id="file21" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom"
@@ -3194,7 +3358,7 @@ type JSONFGFeature struct {
 }
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package domain
+		<pre class="file" id="file22" style="display: none">package domain
 
 import (
         "fmt"
@@ -3334,7 +3498,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package features
+		<pre class="file" id="file23" style="display: none">package features
 
 import (
         "net/http"
@@ -3376,12 +3540,13 @@ func newHTMLFeatures(e *engine.Engine) *htmlFeatures <span class="cov8" title="1
 type featureCollectionPage struct {
         domain.FeatureCollection
 
-        CollectionID string
-        Metadata     *engine.GeoSpatialCollectionMetadata
-        Cursor       domain.Cursors
-        PrevLink     string
-        NextLink     string
-        Limit        int
+        CollectionID    string
+        Metadata        *engine.GeoSpatialCollectionMetadata
+        Cursor          domain.Cursors
+        PrevLink        string
+        NextLink        string
+        Limit           int
+        PropertyFilters map[string]string
 }
 
 // featurePage enriched Feature for HTML representation.
@@ -3394,7 +3559,8 @@ type featurePage struct {
 }
 
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collectionID string,
-        cursor domain.Cursors, featuresURL featureCollectionURL, limit int, fc *domain.FeatureCollection) <span class="cov8" title="1">{
+        cursor domain.Cursors, featuresURL featureCollectionURL, limit int, propertyFilters map[string]string,
+        fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
         collectionMetadata := collections[collectionID]
 
@@ -3418,6 +3584,7 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collect
                 featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatHTML),
                 featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatHTML),
                 limit,
+                propertyFilters,
         }
 
         lang := hf.engine.CN.NegotiateLanguage(w, r)
@@ -3464,7 +3631,7 @@ func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package features
+		<pre class="file" id="file24" style="display: none">package features
 
 import (
         "bytes"
@@ -3519,15 +3686,19 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
         fgFC := domain.JSONFGFeatureCollection{}
         fgFC.ConformsTo = []string{domain.ConformanceJSONFGCore}
         fgFC.CoordRefSys = string(crs)
-        for _, f := range fc.Features </span><span class="cov8" title="1">{
-                fgF := domain.JSONFGFeature{
-                        ID:         f.ID,
-                        Links:      f.Links,
-                        Properties: f.Properties,
-                }
-                setGeom(crs, &amp;fgF, f)
-                fgFC.Features = append(fgFC.Features, &amp;fgF)
-        }</span>
+        if len(fc.Features) == 0 </span><span class="cov0" title="0">{
+                fgFC.Features = make([]*domain.JSONFGFeature, 0)
+        }</span> else<span class="cov8" title="1"> {
+                for _, f := range fc.Features </span><span class="cov8" title="1">{
+                        fgF := domain.JSONFGFeature{
+                                ID:         f.ID,
+                                Links:      f.Links,
+                                Properties: f.Properties,
+                        }
+                        setGeom(crs, &amp;fgF, f)
+                        fgFC.Features = append(fgFC.Features, &amp;fgF)
+                }</span>
+        }
         <span class="cov8" title="1">fgFC.Timestamp = now().Format(time.RFC3339)
         fgFC.Links = jf.createFeatureCollectionLinks(engine.FormatJSONFG, collectionID, cursor, featuresURL)
 
@@ -3684,7 +3855,7 @@ func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domai
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package features
+		<pre class="file" id="file25" style="display: none">package features
 
 import (
         "fmt"
@@ -3707,7 +3878,7 @@ const (
         templatesDir  = "ogc/features/templates/"
         crsURIPrefix  = "http://www.opengis.net/def/crs/"
         undefinedSRID = 0
-        wgs84SRID     = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time we may need to read this value dynamically from the geopackage.
+        wgs84SRID     = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time, we may need to read this value dynamically from the GeoPackage.
         wgs84CodeOGC  = "CRS84"
         wgs84CrsURI   = crsURIPrefix + "OGC/1.3/" + wgs84CodeOGC
 )
@@ -3730,13 +3901,17 @@ type Features struct {
 }
 
 func NewFeatures(e *engine.Engine, router *chi.Mux) *Features <span class="cov8" title="1">{
+        collections = cacheCollectionsMetadata(e)
+        datasources := configureDatasources(e)
+
+        rebuildOpenAPIForFeatures(e, datasources)
+
         f := &amp;Features{
                 engine:      e,
-                datasources: configureDatasources(e),
+                datasources: datasources,
                 html:        newHTMLFeatures(e),
                 json:        newJSONFeatures(e),
         }
-        collections = f.cacheCollectionsMetadata()
 
         router.Get(geospatial.CollectionsPath+"/{collectionId}/items", f.CollectionContent())
         router.Get(geospatial.CollectionsPath+"/{collectionId}/items/{featureId}", f.Feature())
@@ -3754,19 +3929,16 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                 }</span>
 
                 <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
-                url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit}
-                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, err := url.parse()
-                if err != nil </span><span class="cov8" title="1">{
-                        http.Error(w, err.Error(), http.StatusBadRequest)
-                        return
-                }</span>
-                <span class="cov8" title="1">if err = url.validateNoUnknownParams(); err != nil </span><span class="cov8" title="1">{
-                        http.Error(w, err.Error(), http.StatusBadRequest)
-                        return
-                }</span>
-                <span class="cov8" title="1">if _, ok := collections[collectionID]; !ok </span><span class="cov8" title="1">{
+                if _, ok := collections[collectionID]; !ok </span><span class="cov8" title="1">{
                         log.Printf("collection %s doesn't exist in this features service", collectionID)
                         http.NotFound(w, r)
+                        return
+                }</span>
+                <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
+                        cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID)}
+                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, propertyFilters, err := url.parse()
+                if err != nil </span><span class="cov8" title="1">{
+                        http.Error(w, err.Error(), http.StatusBadRequest)
                         return
                 }</span>
                 <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
@@ -3777,11 +3949,12 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                         // fast path
                         datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                         fc, newCursor, err = datasource.GetFeatures(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:     encodedCursor.Decode(url.checksum()),
-                                Limit:      limit,
-                                InputSRID:  inputSRID.GetOrDefault(),
-                                OutputSRID: outputSRID.GetOrDefault(),
-                                Bbox:       bbox,
+                                Cursor:          encodedCursor.Decode(url.checksum()),
+                                Limit:           limit,
+                                InputSRID:       inputSRID.GetOrDefault(),
+                                OutputSRID:      outputSRID.GetOrDefault(),
+                                Bbox:            bbox,
+                                PropertyFilters: propertyFilters,
                                 // Add filter, filter-lang
                         })
                         if err != nil </span><span class="cov0" title="0">{
@@ -3793,11 +3966,12 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
                         var fids []int64
                         datasource := f.datasources[DatasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
                         fids, newCursor, err = datasource.GetFeatureIDs(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:     encodedCursor.Decode(url.checksum()),
-                                Limit:      limit,
-                                InputSRID:  inputSRID.GetOrDefault(),
-                                OutputSRID: outputSRID.GetOrDefault(),
-                                Bbox:       bbox,
+                                Cursor:          encodedCursor.Decode(url.checksum()),
+                                Limit:           limit,
+                                InputSRID:       inputSRID.GetOrDefault(),
+                                OutputSRID:      outputSRID.GetOrDefault(),
+                                Bbox:            bbox,
+                                PropertyFilters: propertyFilters,
                                 // Add filter, filter-lang
                         })
                         if err != nil </span><span class="cov0" title="0">{
@@ -3821,7 +3995,7 @@ func (f *Features) CollectionContent(_ ...any) http.HandlerFunc <span class="cov
 
                 <span class="cov8" title="1">switch f.engine.CN.NegotiateFormat(r) </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
-                        f.html.features(w, r, collectionID, newCursor, url, limit, fc)</span>
+                        f.html.features(w, r, collectionID, newCursor, url, limit, propertyFilters, fc)</span>
                 case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
                         f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
@@ -3842,25 +4016,20 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 }</span>
 
                 <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
-                featureID, err := strconv.Atoi(chi.URLParam(r, "featureId"))
+                if _, ok := collections[collectionID]; !ok </span><span class="cov0" title="0">{
+                        log.Printf("collection %s doesn't exist in this features service", collectionID)
+                        http.NotFound(w, r)
+                        return
+                }</span>
+                <span class="cov8" title="1">featureID, err := strconv.Atoi(chi.URLParam(r, "featureId"))
                 if err != nil </span><span class="cov0" title="0">{
                         http.Error(w, "feature ID must be a number", http.StatusBadRequest)
                         return
                 }</span>
-
                 <span class="cov8" title="1">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
                 outputSRID, contentCrs, err := url.parse()
-                if err != nil </span><span class="cov0" title="0">{
+                if err != nil </span><span class="cov8" title="1">{
                         http.Error(w, err.Error(), http.StatusBadRequest)
-                        return
-                }</span>
-                <span class="cov8" title="1">if err = url.validateNoUnknownParams(); err != nil </span><span class="cov8" title="1">{
-                        http.Error(w, err.Error(), http.StatusBadRequest)
-                        return
-                }</span>
-                <span class="cov8" title="1">if _, ok := collections[collectionID]; !ok </span><span class="cov0" title="0">{
-                        log.Printf("collection %s doesn't exist in this features service", collectionID)
-                        http.NotFound(w, r)
                         return
                 }</span>
                 <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
@@ -3895,9 +4064,9 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
         }
 }
 
-func (f *Features) cacheCollectionsMetadata() map[string]*engine.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
+func cacheCollectionsMetadata(e *engine.Engine) map[string]*engine.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
         result := make(map[string]*engine.GeoSpatialCollectionMetadata)
-        for _, collection := range f.engine.Config.OgcAPI.Features.Collections </span><span class="cov8" title="1">{
+        for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov8" title="1">{
                 result[collection.ID] = collection.Metadata
         }</span>
         <span class="cov8" title="1">return result</span>
@@ -4007,7 +4176,93 @@ func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <spa
 }</span>
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package features
+		<pre class="file" id="file26" style="display: none">package features
+
+import (
+        "fmt"
+        "log"
+        "strings"
+
+        "github.com/PDOK/gokoala/engine"
+        ds "github.com/PDOK/gokoala/ogc/features/datasources"
+)
+
+type OpenAPIPropertyFilter struct {
+        Name        string
+        Description string
+        DataType    string
+}
+
+// rebuildOpenAPIForFeatures Rebuild OpenAPI spec with additional info from given datasources
+func rebuildOpenAPIForFeatures(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource) <span class="cov8" title="1">{
+        propertyFiltersByCollection, err := createPropertyFiltersByCollection(e.Config.OgcAPI.Features, datasources)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
+        <span class="cov8" title="1">e.RebuildOpenAPI(struct {
+                PropertyFiltersByCollection map[string][]OpenAPIPropertyFilter
+        }{
+                PropertyFiltersByCollection: propertyFiltersByCollection,
+        })</span>
+}
+
+func createPropertyFiltersByCollection(config *engine.OgcAPIFeatures,
+        datasources map[DatasourceKey]ds.Datasource) (map[string][]OpenAPIPropertyFilter, error) <span class="cov8" title="1">{
+
+        result := make(map[string][]OpenAPIPropertyFilter)
+        for k, datasource := range datasources </span><span class="cov8" title="1">{
+                filtersConfig := config.PropertyFiltersForCollection(k.collectionID)
+                if len(filtersConfig) == 0 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">featTable, err := datasource.GetFeatureTableMetadata(k.collectionID)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">featTableColumns := featTable.ColumnsWithDataType()
+                propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTableColumns))
+                for _, fc := range filtersConfig </span><span class="cov8" title="1">{
+                        match := false
+                        for name, dataType := range featTableColumns </span><span class="cov8" title="1">{
+                                if fc.Name == name </span><span class="cov8" title="1">{
+                                        // match found between property filter in config file and database column name
+                                        dataType = datasourceToOpenAPI(dataType)
+                                        propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
+                                                Name:        name,
+                                                Description: fc.Description,
+                                                DataType:    dataType,
+                                        })
+                                        match = true
+                                        break</span>
+                                }
+                        }
+                        <span class="cov8" title="1">if !match </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("invalid property filter specified, "+
+                                        "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
+                        }</span>
+                }
+                <span class="cov8" title="1">result[k.collectionID] = propertyFilters</span>
+        }
+        <span class="cov8" title="1">return result, nil</span>
+}
+
+// translate database data types to OpenAPI data types
+func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
+        switch strings.ToUpper(dataType) </span>{
+        case "INTEGER":<span class="cov0" title="0">
+                dataType = "integer"</span>
+        case "REAL", "NUMERIC":<span class="cov0" title="0">
+                dataType = "number"</span>
+        case "TEXT", "VARCHAR":<span class="cov8" title="1">
+                dataType = "string"</span>
+        default:<span class="cov0" title="0">
+                dataType = "string"</span>
+        }
+        <span class="cov8" title="1">return dataType</span>
+}
+</pre>
+		
+		<pre class="file" id="file27" style="display: none">package features
 
 import (
         "bytes"
@@ -4034,6 +4289,9 @@ const (
         bboxCrsParam   = "bbox-crs"
         filterParam    = "filter"
         filterCrsParam = "filter-crs"
+
+        propertyFilterMaxLength = 512
+        propertyFilterWildcard  = "*"
 )
 
 var (
@@ -4052,6 +4310,7 @@ func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
         <span class="cov8" title="1">return val</span>
 }
 
+// ContentCrs the coordinate reference system (represented as a URI) of the content/output to return.
 type ContentCrs string
 
 // ToLink returns link target conforming to RFC 8288
@@ -4063,37 +4322,38 @@ func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
         return string(c) == wgs84CrsURI
 }</span>
 
-type URL interface {
-        validateNoUnknownParams() error
-}
-
 // URL to a page in a collection of features
 type featureCollectionURL struct {
-        baseURL url.URL
-        params  url.Values
-        limit   engine.Limit
+        baseURL                   url.URL
+        params                    url.Values
+        limit                     engine.Limit
+        configuredPropertyFilters []engine.PropertyFilter
 }
 
 // parse the given URL to values required to delivery a set of Features
-func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int,
-        inputSRID SRID, outputSRID SRID, contentCrs ContentCrs, bbox *geom.Extent, err error) <span class="cov8" title="1">{
+func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int, inputSRID SRID, outputSRID SRID,
+        contentCrs ContentCrs, bbox *geom.Extent, propertyFilters map[string]string, err error) <span class="cov8" title="1">{
 
-        encodedCursor = domain.EncodedCursor(fc.params.Get(cursorParam))
+        err = fc.validateNoUnknownParams()
+        if err != nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">encodedCursor = domain.EncodedCursor(fc.params.Get(cursorParam))
         limit, limitErr := parseLimit(fc.params, fc.limit)
         outputSRID, outputSRIDErr := parseCrsToSRID(fc.params, crsParam)
         contentCrs = parseCrsToContentCrs(fc.params)
+        propertyFilters, pfErr := parsePropertyFilters(fc.configuredPropertyFilters, fc.params)
         bbox, bboxSRID, bboxErr := parseBbox(fc.params)
         dateTimeErr := parseDateTime(fc.params)
         _, filterSRID, filterErr := parseFilter(fc.params)
-
         inputSRID, inputSRIDErr := consolidateSRIDs(bboxSRID, filterSRID)
 
-        err = errors.Join(limitErr, outputSRIDErr, bboxErr, dateTimeErr, filterErr, inputSRIDErr)
-        return
-}</span>
+        err = errors.Join(limitErr, outputSRIDErr, bboxErr, pfErr, dateTimeErr, filterErr, inputSRIDErr)
+        return</span>
+}
 
 // Calculate checksum over the query parameters that have a "filtering effect" on
-// the result set such as limit, bbox, CQL filters, etc. These query params
+// the result set such as limit, bbox, property filters, CQL filters, etc. These query params
 // aren't allowed to be changed during pagination. The checksum allows for the latter
 // to be verified
 func (fc featureCollectionURL) checksum() []byte <span class="cov8" title="1">{
@@ -4159,7 +4419,10 @@ func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov8
         copyParams.Del(bboxCrsParam)
         copyParams.Del(filterParam)
         copyParams.Del(filterCrsParam)
-        if len(copyParams) &gt; 0 </span><span class="cov8" title="1">{
+        for _, pf := range fc.configuredPropertyFilters </span><span class="cov8" title="1">{
+                copyParams.Del(pf.Name)
+        }</span>
+        <span class="cov8" title="1">if len(copyParams) &gt; 0 </span><span class="cov8" title="1">{
                 return fmt.Errorf("unknown query parameter(s) found: %v", copyParams.Encode())
         }</span>
         <span class="cov8" title="1">return nil</span>
@@ -4173,10 +4436,15 @@ type featureURL struct {
 
 // parse the given URL to values required to delivery a specific Feature
 func (f featureURL) parse() (srid SRID, contentCrs ContentCrs, err error) <span class="cov8" title="1">{
-        srid, err = parseCrsToSRID(f.params, crsParam)
+        err = f.validateNoUnknownParams()
+        if err != nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">srid, err = parseCrsToSRID(f.params, crsParam)
         contentCrs = parseCrsToContentCrs(f.params)
-        return
-}</span>
+        return</span>
+}
 
 func (f featureURL) toSelfURL(collectionID string, featureID int64, format string) string <span class="cov8" title="1">{
         newParams := url.Values{}
@@ -4304,6 +4572,28 @@ func parseCrsToSRID(params url.Values, paramName string) (SRID, error) <span cla
         <span class="cov8" title="1">return srid, nil</span>
 }
 
+// Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
+func parsePropertyFilters(configuredPropertyFilters []engine.PropertyFilter, params url.Values) (map[string]string, error) <span class="cov8" title="1">{
+        propertyFilters := make(map[string]string)
+        for _, cpf := range configuredPropertyFilters </span><span class="cov8" title="1">{
+                pf := params.Get(cpf.Name)
+                if pf != "" </span><span class="cov8" title="1">{
+                        if len(pf) &gt; propertyFilterMaxLength </span><span class="cov8" title="1">{
+                                return nil, fmt.Errorf("property filter %s is too large, "+
+                                        "value is limited to %d characters", cpf.Name, propertyFilterMaxLength)
+                        }</span>
+                        <span class="cov8" title="1">if strings.Contains(pf, propertyFilterWildcard) </span><span class="cov8" title="1">{
+                                // if/when we choose to support wildcards in the future, make sure wildcards are
+                                // only allowed at the END (suffix) of the filter
+                                return nil, fmt.Errorf("property filter %s contains a wildcard (%s), "+
+                                        "wildcard filtering is not allowed", cpf.Name, propertyFilterWildcard)
+                        }</span>
+                        <span class="cov8" title="1">propertyFilters[cpf.Name] = pf</span>
+                }
+        }
+        <span class="cov8" title="1">return propertyFilters, nil</span>
+}
+
 func parseDateTime(params url.Values) error <span class="cov8" title="1">{
         if params.Get(dateTimeParam) != "" </span><span class="cov8" title="1">{
                 return fmt.Errorf("datetime param is currently not supported")
@@ -4322,7 +4612,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package geovolumes
+		<pre class="file" id="file28" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -4466,7 +4756,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package processes
+		<pre class="file" id="file29" style="display: none">package processes
 
 import (
         "net/http"
@@ -4498,7 +4788,7 @@ func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <sp
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package styles
+		<pre class="file" id="file30" style="display: none">package styles
 
 import (
         "log"
@@ -4636,7 +4926,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package tiles
+		<pre class="file" id="file31" style="display: none">package tiles
 
 import (
         "log"
