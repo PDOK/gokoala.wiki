@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (0.0%)</option>
+				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (90.9%)</option>
 				
 				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (100.0%)</option>
 				
@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/ogc/features/json.go (75.0%)</option>
+				<option value="file25">github.com/PDOK/gokoala/ogc/features/json.go (76.7%)</option>
 				
 				<option value="file26">github.com/PDOK/gokoala/ogc/features/main.go (69.9%)</option>
 				
@@ -3080,28 +3080,28 @@ func (PostGIS) Close() {<span class="cov0" title="0">
         // noop
 }</span>
 
-func (pg PostGIS) GetFeatureIDs(_ context.Context, _ string, _ datasources.FeaturesCriteria) ([]int64, domain.Cursors, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+func (pg PostGIS) GetFeatureIDs(_ context.Context, _ string, _ datasources.FeaturesCriteria) ([]int64, domain.Cursors, error) <span class="cov8" title="1">{
+        log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return []int64{}, domain.Cursors{}, nil
 }</span>
 
-func (pg PostGIS) GetFeaturesByID(_ context.Context, _ string, _ []int64) (*domain.FeatureCollection, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+func (pg PostGIS) GetFeaturesByID(_ context.Context, _ string, _ []int64) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
+        log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return &amp;domain.FeatureCollection{}, nil
 }</span>
 
-func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.FeaturesCriteria) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.FeaturesCriteria) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
+        log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, domain.Cursors{}, nil
 }</span>
 
-func (pg PostGIS) GetFeature(_ context.Context, _ string, _ int64) (*domain.Feature, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+func (pg PostGIS) GetFeature(_ context.Context, _ string, _ int64) (*domain.Feature, error) <span class="cov8" title="1">{
+        log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, nil
 }</span>
 
-func (pg PostGIS) GetFeatureTableMetadata(_ string) (datasources.FeatureTableMetadata, error) <span class="cov0" title="0">{
-        log.Fatal("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
+func (pg PostGIS) GetFeatureTableMetadata(_ string) (datasources.FeatureTableMetadata, error) <span class="cov8" title="1">{
+        log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, nil
 }</span>
 </pre>
@@ -3327,8 +3327,8 @@ type JSONFGFeatureCollection struct {
 }
 
 type JSONFGFeature struct {
-        // we overwrite ID since we want to make it a required attribute. We also expect feature ids to be
-        // auto-incrementing integers (which is the default in geopackages) since we use it for cursor-based pagination.
+        // We expect feature ids to be auto-incrementing integers (which is the default in geopackages)
+        // since we use it for cursor-based pagination.
         ID          int64       `json:"id"`
         Links       []Link      `json:"links,omitempty"`
         Type        featureType `json:"type"`
@@ -3684,7 +3684,8 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
                         fgFC.Features = append(fgFC.Features, &amp;fgF)
                 }</span>
         }
-        <span class="cov8" title="1">fgFC.Timestamp = now().Format(time.RFC3339)
+        <span class="cov8" title="1">fgFC.NumberReturned = fc.NumberReturned
+        fgFC.Timestamp = now().Format(time.RFC3339)
         fgFC.Links = jf.createFeatureCollectionLinks(engine.FormatJSONFG, collectionID, cursor, featuresURL)
 
         featJSON, err := toJSON(&amp;fgFC)
@@ -3716,11 +3717,11 @@ func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, 
         <span class="cov0" title="0">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeJSONFG, featJSON)</span>
 }
 
-func (jf *jsonFeatures) createFeatureCollectionLinks(selfFormat string, collectionID string,
+func (jf *jsonFeatures) createFeatureCollectionLinks(currentFormat string, collectionID string,
         cursor domain.Cursors, featuresURL featureCollectionURL) []domain.Link <span class="cov8" title="1">{
 
         links := make([]domain.Link, 0)
-        switch selfFormat </span>{
+        switch currentFormat </span>{
         case engine.FormatGeoJSON:<span class="cov8" title="1">
                 links = append(links, domain.Link{
                         Rel:   "self",
@@ -3748,36 +3749,59 @@ func (jf *jsonFeatures) createFeatureCollectionLinks(selfFormat string, collecti
                         Href:  featuresURL.toSelfURL(collectionID, engine.FormatJSON),
                 })</span>
         }
+
         <span class="cov8" title="1">links = append(links, domain.Link{
                 Rel:   "alternate",
                 Title: "This document as HTML",
                 Type:  engine.MediaTypeHTML,
                 Href:  featuresURL.toSelfURL(collectionID, engine.FormatHTML),
         })
+
         if cursor.HasNext </span><span class="cov8" title="1">{
-                links = append(links, domain.Link{
-                        Rel:   "next",
-                        Title: "Next page",
-                        Type:  engine.MediaTypeGeoJSON,
-                        Href:  featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatJSON),
-                })
-        }</span>
+                switch currentFormat </span>{
+                case engine.FormatGeoJSON:<span class="cov8" title="1">
+                        links = append(links, domain.Link{
+                                Rel:   "next",
+                                Title: "Next page",
+                                Type:  engine.MediaTypeGeoJSON,
+                                Href:  featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatJSON),
+                        })</span>
+                case engine.FormatJSONFG:<span class="cov8" title="1">
+                        links = append(links, domain.Link{
+                                Rel:   "next",
+                                Title: "Next page",
+                                Type:  engine.MediaTypeJSONFG,
+                                Href:  featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatJSONFG),
+                        })</span>
+                }
+        }
+
         <span class="cov8" title="1">if cursor.HasPrev </span><span class="cov8" title="1">{
-                links = append(links, domain.Link{
-                        Rel:   "prev",
-                        Title: "Previous page",
-                        Type:  engine.MediaTypeGeoJSON,
-                        Href:  featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatJSON),
-                })
-        }</span>
+                switch currentFormat </span>{
+                case engine.FormatGeoJSON:<span class="cov8" title="1">
+                        links = append(links, domain.Link{
+                                Rel:   "prev",
+                                Title: "Previous page",
+                                Type:  engine.MediaTypeGeoJSON,
+                                Href:  featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatJSON),
+                        })</span>
+                case engine.FormatJSONFG:<span class="cov8" title="1">
+                        links = append(links, domain.Link{
+                                Rel:   "prev",
+                                Title: "Previous page",
+                                Type:  engine.MediaTypeJSONFG,
+                                Href:  featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatJSONFG),
+                        })</span>
+                }
+        }
         <span class="cov8" title="1">return links</span>
 }
 
-func (jf *jsonFeatures) createFeatureLinks(selfFormat string, url featureURL,
+func (jf *jsonFeatures) createFeatureLinks(currentFormat string, url featureURL,
         collectionID string, featureID int64) []domain.Link <span class="cov8" title="1">{
 
         links := make([]domain.Link, 0)
-        switch selfFormat </span>{
+        switch currentFormat </span>{
         case engine.FormatGeoJSON:<span class="cov8" title="1">
                 links = append(links, domain.Link{
                         Rel:   "self",
@@ -4796,7 +4820,8 @@ type Styles struct {
 func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
         // default style must be the first entry in supportedstyles
         if e.Config.OgcAPI.Styles.Default != e.Config.OgcAPI.Styles.SupportedStyles[0].ID </span><span class="cov0" title="0">{
-                log.Fatalf("default style must be first entry in supported styles. '%s' does not match '%s'", e.Config.OgcAPI.Styles.SupportedStyles[0].ID, e.Config.OgcAPI.Styles.Default)
+                log.Fatalf("default style must be first entry in supported styles. '%s' does not match '%s'",
+                        e.Config.OgcAPI.Styles.SupportedStyles[0].ID, e.Config.OgcAPI.Styles.Default)
         }</span>
 
         <span class="cov8" title="1">stylesBreadcrumbs := []engine.Breadcrumb{
@@ -4867,7 +4892,8 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
 
 func (s *Styles) Styles() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
-                key := engine.NewTemplateKeyWithLanguage(templatesDir+"styles.go."+s.engine.CN.NegotiateFormat(r), s.engine.CN.NegotiateLanguage(w, r))
+                key := engine.NewTemplateKeyWithLanguage(
+                        templatesDir+"styles.go."+s.engine.CN.NegotiateFormat(r), s.engine.CN.NegotiateLanguage(w, r))
                 s.engine.ServePage(w, r, key)
         }</span>
 }
@@ -4879,7 +4905,8 @@ func (s *Styles) Style() http.HandlerFunc <span class="cov8" title="1">{
                 // TODO: improve?
                 var key engine.TemplateKey
                 if styleFormat == engine.FormatHTML </span><span class="cov0" title="0">{
-                        key = engine.NewTemplateKeyWithNameAndLanguage(templatesDir+"style.go.html", styleID, s.engine.CN.NegotiateLanguage(w, r))
+                        key = engine.NewTemplateKeyWithNameAndLanguage(
+                                templatesDir+"style.go.html", styleID, s.engine.CN.NegotiateLanguage(w, r))
                 }</span> else<span class="cov0" title="0"> {
                         var instanceName string
                         if slices.Contains(s.engine.CN.GetSupportedStyleFormats(), styleFormat) </span><span class="cov0" title="0">{
@@ -4903,7 +4930,8 @@ func (s *Styles) Style() http.HandlerFunc <span class="cov8" title="1">{
 func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                 styleID := chi.URLParam(r, "style")
-                key := engine.NewTemplateKeyWithNameAndLanguage(templatesDir+"styleMetadata.go."+s.engine.CN.NegotiateFormat(r), styleID, s.engine.CN.NegotiateLanguage(w, r))
+                key := engine.NewTemplateKeyWithNameAndLanguage(
+                        templatesDir+"styleMetadata.go."+s.engine.CN.NegotiateFormat(r), styleID, s.engine.CN.NegotiateLanguage(w, r))
                 s.engine.ServePage(w, r, key)
         }</span>
 }
