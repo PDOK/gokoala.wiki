@@ -55,11 +55,11 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (84.3%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (77.3%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (74.7%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (59.7%)</option>
+				<option value="file2">github.com/PDOK/gokoala/engine/engine.go (60.0%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -89,39 +89,41 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.4%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.5%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
-				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (90.9%)</option>
+				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/stmtcache.go (92.9%)</option>
 				
-				<option value="file20">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (100.0%)</option>
+				<option value="file20">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (90.9%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
+				<option value="file21">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (90.9%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
+				<option value="file22">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
+				<option value="file24">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
+				<option value="file25">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/ogc/features/json.go (76.7%)</option>
+				<option value="file26">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file27">github.com/PDOK/gokoala/ogc/features/main.go (70.3%)</option>
+				<option value="file27">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file28">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
+				<option value="file28">github.com/PDOK/gokoala/ogc/features/main.go (71.3%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
-				<option value="file30">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file30">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
+				<option value="file31">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file32">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				<option value="file32">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file33">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
+				<option value="file33">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				
+				<option value="file34">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -139,9 +141,11 @@
 
 import (
         "errors"
+        "fmt"
         "log"
         "net/url"
         "os"
+        "path/filepath"
         "slices"
         "sort"
         "strings"
@@ -150,6 +154,7 @@ import (
         "dario.cat/mergo"
         "github.com/PDOK/gokoala/engine/util"
         "github.com/creasty/defaults"
+        "github.com/docker/go-units"
         "github.com/go-playground/validator/v10"
         "golang.org/x/text/language"
         "gopkg.in/yaml.v3"
@@ -174,10 +179,10 @@ func NewConfig(configFile string) *Config <span class="cov8" title="1">{
                 log.Fatalf("failed to unmarshal config file, error: %v", err)
         }</span>
 
-        <span class="cov8" title="1">return NewConfigValid(config)</span>
+        <span class="cov8" title="1">return InitConfig(config)</span>
 }
 
-func NewConfigValid(config *Config) *Config <span class="cov8" title="1">{
+func InitConfig(config *Config) *Config <span class="cov8" title="1">{
         setDefaults(config)
         validate(config)
         return config
@@ -422,6 +427,10 @@ type OgcAPIFeatures struct {
         Datasources *Datasources          `yaml:"datasources"` // optional since you can also define datasources at the collection level
         Basemap     string                `yaml:"basemap" default:"OSM"`
         Collections GeoSpatialCollections `yaml:"collections" validate:"required"`
+
+        // Whether GeoJSON/JSON-FG responses will be validated against the OpenAPI spec
+        // since it has significant performance impact when dealing with large JSON payloads.
+        ValidateResponses *bool `yaml:"validateResponses" default:"true"` // ptr due to https://github.com/creasty/defaults/issues/49
 }
 
 func (oaf OgcAPIFeatures) ProjectionsForCollections() []string <span class="cov8" title="1">{
@@ -533,8 +542,35 @@ type GeoPackageCloud struct {
         File string `yaml:"file" validate:"required"`
 
         // local cache of fetched blocks from cloud storage
-        Cache *string `yaml:"cache" validate:"omitempty,dir"`
+        Cache GeoPackageCloudCache `yaml:"cache"`
+
+        // only for debug purposes! When true all HTTP requests executed by sqlite to cloud object storage are logged to stdout
+        LogHTTPRequests bool `yaml:"logHttpRequests" default:"false"`
 }
+
+func (gc GeoPackageCloud) CacheDir() (string, error) <span class="cov0" title="0">{
+        fileNameWithoutExt := strings.TrimSuffix(gc.File, filepath.Ext(gc.File))
+        if gc.Cache.Path != nil </span><span class="cov0" title="0">{
+                return filepath.Join(*gc.Cache.Path, fileNameWithoutExt), nil
+        }</span>
+        <span class="cov0" title="0">cacheDir, err := os.MkdirTemp("", fileNameWithoutExt)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", fmt.Errorf("failed to create tempdir to cache %s, error %w", fileNameWithoutExt, err)
+        }</span>
+        <span class="cov0" title="0">return cacheDir, nil</span>
+}
+
+type GeoPackageCloudCache struct {
+        // optional path to directory for caching cloud-backed GeoPackage blocks, when omitted a temp dir will be used.
+        Path *string `yaml:"path" validate:"omitempty,dir"`
+
+        // max size of the local cache. Accepts human-readable size such as 100Mb, 4Gb, 1Tb, etc. When omitted 1Gb is used.
+        MaxSize string `yaml:"maxSize" default:"1Gb"`
+}
+
+func (cache *GeoPackageCloudCache) MaxSizeAsBytes() (int64, error) <span class="cov0" title="0">{
+        return units.FromHumanSize(cache.MaxSize)
+}</span>
 
 type PropertyFilter struct {
         // needs to match with a column name in the feature table (in the configured datasource)
@@ -1088,7 +1124,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
         <span class="cov8" title="1">contentType := e.CN.formatToMediaType(key.Format)
 
         // validate response
-        if err := e.OpenAPI.validateResponse(contentType, output, r); err != nil </span><span class="cov0" title="0">{
+        if err := e.OpenAPI.ValidateResponse(contentType, output, r); err != nil </span><span class="cov0" title="0">{
                 log.Printf("%v", err.Error())
                 http.Error(w, err.Error(), http.StatusInternalServerError)
                 return
@@ -1101,7 +1137,7 @@ func (e *Engine) RenderAndServePage(w http.ResponseWriter, r *http.Request, key 
         <span class="cov8" title="1">SafeWrite(w.Write, output)</span>
 }
 
-// ServePage validates incoming HTTP request against OpenAPI spec and serve a pre-rendered template as HTTP response
+// ServePage serves a pre-rendered template while also validating against the OpenAPI spec
 func (e *Engine) ServePage(w http.ResponseWriter, r *http.Request, templateKey TemplateKey) <span class="cov8" title="1">{
         // validate request
         if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov8" title="1">{
@@ -1119,7 +1155,7 @@ func (e *Engine) ServePage(w http.ResponseWriter, r *http.Request, templateKey T
         <span class="cov8" title="1">contentType := e.CN.formatToMediaType(templateKey.Format)
 
         // validate response
-        if err := e.OpenAPI.validateResponse(contentType, output, r); err != nil </span><span class="cov0" title="0">{
+        if err := e.OpenAPI.ValidateResponse(contentType, output, r); err != nil </span><span class="cov0" title="0">{
                 log.Printf("%v", err.Error())
                 http.Error(w, err.Error(), http.StatusInternalServerError)
                 return
@@ -1132,9 +1168,10 @@ func (e *Engine) ServePage(w http.ResponseWriter, r *http.Request, templateKey T
         <span class="cov8" title="1">SafeWrite(w.Write, output)</span>
 }
 
-// ServeResponse validates incoming HTTP request against OpenAPI spec and serve the given response (bytes)
-func (e *Engine) ServeResponse(w http.ResponseWriter, r *http.Request, validateRequest bool, contentType string, response []byte) <span class="cov8" title="1">{
-        // validate request
+// ServeResponse serves the given response (arbitrary bytes) while also validating against the OpenAPI spec
+func (e *Engine) ServeResponse(w http.ResponseWriter, r *http.Request,
+        validateRequest bool, validateResponse bool, contentType string, response []byte) <span class="cov8" title="1">{
+
         if validateRequest </span><span class="cov0" title="0">{
                 if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
                         log.Printf("%v", err.Error())
@@ -1143,12 +1180,13 @@ func (e *Engine) ServeResponse(w http.ResponseWriter, r *http.Request, validateR
                 }</span>
         }
 
-        // validate response
-        <span class="cov8" title="1">if err := e.OpenAPI.validateResponse(contentType, response, r); err != nil </span><span class="cov0" title="0">{
-                log.Printf("%v", err.Error())
-                http.Error(w, err.Error(), http.StatusInternalServerError)
-                return
-        }</span>
+        <span class="cov8" title="1">if validateResponse </span><span class="cov8" title="1">{
+                if err := e.OpenAPI.ValidateResponse(contentType, response, r); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("%v", err.Error())
+                        http.Error(w, err.Error(), http.StatusInternalServerError)
+                        return
+                }</span>
+        }
 
         // return response output to client
         <span class="cov8" title="1">if contentType != "" </span><span class="cov8" title="1">{
@@ -1203,7 +1241,7 @@ func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) <span c
                 log.Fatalf("failed to construct request to validate %s "+
                         "template against OpenAPI spec %v", key.Name, err)
         }</span>
-        <span class="cov8" title="1">err = e.OpenAPI.validateResponse(e.CN.formatToMediaType(key.Format), template, req)
+        <span class="cov8" title="1">err = e.OpenAPI.ValidateResponse(e.CN.formatToMediaType(key.Format), template, req)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("validation of template %s failed: %v", key.Name, err)
         }</span>
@@ -1447,7 +1485,7 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov8" titl
         <span class="cov8" title="1">return nil</span>
 }
 
-func (o *OpenAPI) validateResponse(contentType string, body []byte, r *http.Request) error <span class="cov8" title="1">{
+func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov8" title="1">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
         if requestValidationInput != nil </span><span class="cov8" title="1">{
                 responseHeaders := http.Header{HeaderContentType: []string{contentType}}
@@ -2258,7 +2296,7 @@ func (c *CommonCore) apiAsHTML(w http.ResponseWriter, r *http.Request) <span cla
 }</span>
 
 func (c *CommonCore) apiAsJSON(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
-        c.engine.ServeResponse(w, r, true, engine.MediaTypeOpenAPI, c.engine.OpenAPI.SpecJSON)
+        c.engine.ServeResponse(w, r, true, true, engine.MediaTypeOpenAPI, c.engine.OpenAPI.SpecJSON)
 }</span>
 
 func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov8" title="1">{
@@ -2437,7 +2475,6 @@ package geopackage
 import (
         "fmt"
         "log"
-        "os"
 
         cloudsqlitevfs "github.com/PDOK/go-cloud-sqlite-vfs"
         "github.com/PDOK/gokoala/engine"
@@ -2445,8 +2482,7 @@ import (
 )
 
 const (
-        vfsName     = "cloudbackedvfs"
-        tempDirName = "gokoala"
+        vfsName = "cloudbackedvfs"
 )
 
 // Cloud-Backed SQLite (CBS) GeoPackage in Azure or Google object storage
@@ -2456,33 +2492,32 @@ type cloudGeoPackage struct {
 }
 
 func newCloudBackedGeoPackage(gpkg *engine.GeoPackageCloud) geoPackageBackend <span class="cov0" title="0">{
-        msg := fmt.Sprintf("Cloud-Backed GeoPackage '%s' in container '%s' on '%s'",
+        cacheDir, err := gpkg.CacheDir()
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("invalid cache dir, error: %v", err)
+        }</span>
+        <span class="cov0" title="0">cacheSize, err := gpkg.Cache.MaxSizeAsBytes()
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("invalid cache size provided, error: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">msg := fmt.Sprintf("Cloud-Backed GeoPackage '%s' in container '%s' on '%s'",
                 gpkg.File, gpkg.Container, gpkg.Connection)
 
         log.Printf("connecting to %s\n", msg)
-        vfs, err := cloudsqlitevfs.NewVFS(vfsName, gpkg.Connection, gpkg.User, gpkg.Auth, gpkg.Container, getCacheDir(gpkg))
+        vfs, err := cloudsqlitevfs.NewVFS(vfsName, gpkg.Connection, gpkg.User, gpkg.Auth,
+                gpkg.Container, cacheDir, cacheSize, gpkg.LogHTTPRequests)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to connect with %s, error: %v", msg, err)
         }</span>
         <span class="cov0" title="0">log.Printf("connected to %s\n", msg)
 
-        db, err := sqlx.Open(sqliteDriverName, fmt.Sprintf("/%s/%s?vfs=%s", gpkg.Container, gpkg.File, vfsName))
+        db, err := sqlx.Open(sqliteDriverName, fmt.Sprintf("/%s/%s?vfs=%s&amp;mode=ro", gpkg.Container, gpkg.File, vfsName))
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to open %s, error: %v", msg, err)
         }</span>
 
         <span class="cov0" title="0">return &amp;cloudGeoPackage{db, &amp;vfs}</span>
-}
-
-func getCacheDir(gpkg *engine.GeoPackageCloud) string <span class="cov0" title="0">{
-        if gpkg.Cache != nil </span><span class="cov0" title="0">{
-                return *gpkg.Cache
-        }</span>
-        <span class="cov0" title="0">cacheDir, err := os.MkdirTemp("", tempDirName)
-        if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("failed to create tempdir %s, error %v", tempDirName, err)
-        }</span>
-        <span class="cov0" title="0">return cacheDir</span>
 }
 
 func (g *cloudGeoPackage) getDB() *sqlx.DB <span class="cov0" title="0">{
@@ -2506,6 +2541,7 @@ func (g *cloudGeoPackage) close() <span class="cov0" title="0">{
 		<pre class="file" id="file16" style="display: none">package geopackage
 
 import (
+        "fmt"
         "log"
 
         "github.com/PDOK/gokoala/engine"
@@ -2518,7 +2554,7 @@ type localGeoPackage struct {
 }
 
 func newLocalGeoPackage(gpkg *engine.GeoPackageLocal) geoPackageBackend <span class="cov8" title="1">{
-        db, err := sqlx.Open(sqliteDriverName, gpkg.File)
+        db, err := sqlx.Open(sqliteDriverName, fmt.Sprintf("file:%s?mode=ro", gpkg.File))
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to open GeoPackage: %v", err)
         }</span>
@@ -2549,6 +2585,7 @@ import (
         "maps"
         "os"
         "path"
+        "sync"
         "time"
 
         "github.com/PDOK/gokoala/engine"
@@ -2570,15 +2607,19 @@ const (
         bboxSizeBig      = 10000
 )
 
-// Load sqlite extensions once.
+var once sync.Once
+
+// Load sqlite (with extensions) once.
 //
 // Extensions are by default expected in /usr/lib. For spatialite you can
 // alternatively/optionally set SPATIALITE_LIBRARY_PATH.
-func init() <span class="cov8" title="1">{
-        spatialite := path.Join(os.Getenv("SPATIALITE_LIBRARY_PATH"), "mod_spatialite")
-        driver := &amp;sqlite3.SQLiteDriver{Extensions: []string{spatialite}}
-        sql.Register(sqliteDriverName, sqlhooks.Wrap(driver, &amp;datasources.SQLLog{}))
-}</span>
+func loadDriver() <span class="cov8" title="1">{
+        once.Do(func() </span><span class="cov8" title="1">{
+                spatialite := path.Join(os.Getenv("SPATIALITE_LIBRARY_PATH"), "mod_spatialite")
+                driver := &amp;sqlite3.SQLiteDriver{Extensions: []string{spatialite}}
+                sql.Register(sqliteDriverName, sqlhooks.Wrap(driver, datasources.NewSQLLogFromEnv()))
+        }</span>)
+}
 
 type geoPackageBackend interface {
         getDB() *sqlx.DB
@@ -2607,7 +2648,8 @@ func (ft featureTable) ColumnsWithDataType() map[string]string <span class="cov8
 }</span>
 
 type GeoPackage struct {
-        backend geoPackageBackend
+        backend           geoPackageBackend
+        preparedStmtCache *PreparedStatementCache
 
         fidColumn                  string
         featureTableByCollectionID map[string]*featureTable
@@ -2615,7 +2657,11 @@ type GeoPackage struct {
 }
 
 func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.GeoPackage) *GeoPackage <span class="cov8" title="1">{
+        loadDriver()
+
         g := &amp;GeoPackage{}
+        g.preparedStmtCache = NewCache()
+
         switch </span>{
         case gpkgConfig.Local != nil:<span class="cov8" title="1">
                 g.backend = newLocalGeoPackage(gpkgConfig.Local)
@@ -2648,6 +2694,7 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
 }
 
 func (g *GeoPackage) Close() <span class="cov0" title="0">{
+        g.preparedStmtCache.Close()
         g.backend.close()
 }</span>
 
@@ -2660,18 +2707,12 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
         <span class="cov8" title="1">queryCtx, cancel := context.WithTimeout(ctx, g.queryTimeout) // https://go.dev/doc/database/cancel-operations
         defer cancel()
 
-        query, queryArgs, err := g.makeFeaturesQuery(table, true, criteria)
+        stmt, query, queryArgs, err := g.makeFeaturesQuery(queryCtx, table, true, criteria) //nolint:sqlclosecheck // prepared statement is cached, will be closed when evicted from cache
         if err != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, fmt.Errorf("failed to make features query, error: %w", err)
+                return nil, domain.Cursors{}, fmt.Errorf("failed to create query '%s' error: %w", query, err)
         }</span>
 
-        <span class="cov8" title="1">stmt, err := g.backend.getDB().PrepareNamedContext(queryCtx, query)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, fmt.Errorf("failed to prepare query '%s' error: %w", query, err)
-        }</span>
-        <span class="cov8" title="1">defer stmt.Close()
-
-        rows, err := stmt.QueryxContext(queryCtx, queryArgs)
+        <span class="cov8" title="1">rows, err := stmt.QueryxContext(queryCtx, queryArgs)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
@@ -2730,18 +2771,12 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
         <span class="cov8" title="1">queryCtx, cancel := context.WithTimeout(ctx, g.queryTimeout) // https://go.dev/doc/database/cancel-operations
         defer cancel()
 
-        query, queryArgs, err := g.makeFeaturesQuery(table, false, criteria)
+        stmt, query, queryArgs, err := g.makeFeaturesQuery(queryCtx, table, false, criteria) //nolint:sqlclosecheck // prepared statement is cached, will be closed when evicted from cache
         if err != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, fmt.Errorf("failed to make features query, error: %w", err)
+                return nil, domain.Cursors{}, fmt.Errorf("failed to create query '%s' error: %w", query, err)
         }</span>
 
-        <span class="cov8" title="1">stmt, err := g.backend.getDB().PrepareNamedContext(queryCtx, query)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, fmt.Errorf("failed to prepare query '%s' error: %w", query, err)
-        }</span>
-        <span class="cov8" title="1">defer stmt.Close()
-
-        rows, err := stmt.QueryxContext(queryCtx, queryArgs)
+        <span class="cov8" title="1">rows, err := stmt.QueryxContext(queryCtx, queryArgs)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
@@ -2770,13 +2805,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
         defer cancel()
 
         query := fmt.Sprintf("select * from %s f where f.%s = :fid limit 1", table.TableName, g.fidColumn)
-        stmt, err := g.backend.getDB().PrepareNamedContext(queryCtx, query)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov8" title="1">defer stmt.Close()
-
-        rows, err := stmt.QueryxContext(queryCtx, map[string]any{"fid": featureID})
+        rows, err := g.backend.getDB().NamedQueryContext(queryCtx, query, map[string]any{"fid": featureID})
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("query '%s' failed: %w", query, err)
         }</span>
@@ -2802,14 +2831,24 @@ func (g *GeoPackage) GetFeatureTableMetadata(collection string) (datasources.Fea
 
 // Build specific features queries based on the given options.
 // Make sure to use SQL bind variables and return named params: https://jmoiron.github.io/sqlx/#namedParams
-func (g *GeoPackage) makeFeaturesQuery(table *featureTable, onlyFIDs bool, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
+func (g *GeoPackage) makeFeaturesQuery(ctx context.Context, table *featureTable, onlyFIDs bool,
+        criteria datasources.FeaturesCriteria) (stmt *sqlx.NamedStmt, query string, queryArgs map[string]any, err error) <span class="cov8" title="1">{
+
+        // make query
         if criteria.Bbox != nil </span><span class="cov8" title="1">{
-                return g.makeBboxQuery(table, onlyFIDs, criteria)
+                query, queryArgs, err = g.makeBboxQuery(table, onlyFIDs, criteria)
+                if err != nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+        } else<span class="cov8" title="1"> {
+                query, queryArgs = g.makeDefaultQuery(table, criteria)
         }</span>
-        <span class="cov8" title="1">return g.makeDefaultQuery(table, criteria)</span>
+        // lookup prepared statement for given query, or create new one
+        <span class="cov8" title="1">stmt, err = g.preparedStmtCache.Lookup(ctx, g.backend.getDB(), query)
+        return</span>
 }
 
-func (g *GeoPackage) makeDefaultQuery(table *featureTable, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
+func (g *GeoPackage) makeDefaultQuery(table *featureTable, criteria datasources.FeaturesCriteria) (string, map[string]any) <span class="cov8" title="1">{
         pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
 
         defaultQuery := fmt.Sprintf(`
@@ -2826,7 +2865,7 @@ select * from nextprevfeat where %[2]s &gt;= :fid %[3]s limit :limit
                 "limit": criteria.Limit,
         }
         maps.Copy(namedParams, pfNamedParams)
-        return defaultQuery, namedParams, nil
+        return defaultQuery, namedParams
 }</span>
 
 func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
@@ -3049,7 +3088,57 @@ func hasMatchingTableName(collection engine.GeoSpatialCollection, row featureTab
 }</span>
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package postgis
+		<pre class="file" id="file19" style="display: none">package geopackage
+
+import (
+        "context"
+        "log"
+
+        lru "github.com/hashicorp/golang-lru/v2"
+        "github.com/jmoiron/sqlx"
+)
+
+var preparedStmtCacheSize = 15
+
+// PreparedStatementCache is thread safe
+type PreparedStatementCache struct {
+        cache *lru.Cache[string, *sqlx.NamedStmt]
+}
+
+// NewCache creates a new PreparedStatementCache that will evict least-recently used (LRU) statements.
+func NewCache() *PreparedStatementCache <span class="cov8" title="1">{
+        cache, _ := lru.NewWithEvict[string, *sqlx.NamedStmt](preparedStmtCacheSize,
+                func(query string, stmt *sqlx.NamedStmt) </span><span class="cov8" title="1">{
+                        if stmt != nil </span><span class="cov8" title="1">{
+                                _ = stmt.Close()
+                        }</span>
+                })
+
+        <span class="cov8" title="1">return &amp;PreparedStatementCache{cache: cache}</span>
+}
+
+// Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
+func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov8" title="1">{
+        cachedStmt, ok := c.cache.Get(query)
+        if !ok </span><span class="cov8" title="1">{
+                stmt, err := db.PrepareNamedContext(ctx, query)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">c.cache.Add(query, stmt)
+                return stmt, nil</span>
+        }
+        <span class="cov8" title="1">return cachedStmt, nil</span>
+}
+
+// Close purges the cache, and closes remaining prepared statements
+func (c *PreparedStatementCache) Close() <span class="cov8" title="1">{
+        log.Printf("closing %d prepared statements", c.cache.Len())
+        c.cache.Purge()
+}</span>
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package postgis
 
 import (
         "context"
@@ -3097,7 +3186,7 @@ func (pg PostGIS) GetFeatureTableMetadata(_ string) (datasources.FeatureTableMet
 }</span>
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package datasources
+		<pre class="file" id="file21" style="display: none">package datasources
 
 import (
         "context"
@@ -3111,12 +3200,38 @@ import (
 
 type contextKey int
 
-const sqlContextKey contextKey = iota
-
-var logSQL, _ = strconv.ParseBool(os.Getenv("LOG_SQL"))
+const (
+        envLogSQL                       = "LOG_SQL"
+        envSlowQueryTime                = "SLOW_QUERY_TIME"
+        defaultSlowQueryTime            = 5 * time.Second
+        sqlContextKey        contextKey = iota
+)
 
 // SQLLog query logging for debugging purposes
-type SQLLog struct{}
+type SQLLog struct {
+        LogSQL        bool
+        SlowQueryTime time.Duration
+}
+
+// NewSQLLogFromEnv build a SQLLog from environment variables listed in this file
+func NewSQLLogFromEnv() *SQLLog <span class="cov8" title="1">{
+        var err error
+        logSQL := false
+        if os.Getenv(envLogSQL) != "" </span><span class="cov8" title="1">{
+                logSQL, err = strconv.ParseBool(os.Getenv(envLogSQL))
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatalf("invalid %s value provided, must be a boolean", envLogSQL)
+                }</span>
+        }
+        <span class="cov8" title="1">slowQueryTime := defaultSlowQueryTime
+        if os.Getenv(envSlowQueryTime) != "" </span><span class="cov8" title="1">{
+                slowQueryTime, err = time.ParseDuration(os.Getenv(envSlowQueryTime))
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatalf("invalid %s value provided, value such as '5s' expected", envSlowQueryTime)
+                }</span>
+        }
+        <span class="cov8" title="1">return &amp;SQLLog{LogSQL: logSQL, SlowQueryTime: slowQueryTime}</span>
+}
 
 // Before callback prior to execution of the given SQL query
 func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov8" title="1">{
@@ -3125,16 +3240,16 @@ func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Contex
 
 // After callback once execution of the given SQL query is done
 func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov8" title="1">{
-        if logSQL </span><span class="cov8" title="1">{
+        start := ctx.Value(sqlContextKey).(time.Time)
+        timeSpent := time.Since(start)
+        if timeSpent &gt; s.SlowQueryTime || s.LogSQL </span><span class="cov8" title="1">{
                 query = replaceBindVars(query, args)
-                start := ctx.Value(sqlContextKey).(time.Time)
-
-                log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, time.Since(start))
+                log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
         <span class="cov8" title="1">return ctx, nil</span>
 }
 
-// replaces '?' bind vars in order to log a complete query
+// replaceBindVars replaces '?' bind vars in order to log a complete query
 func replaceBindVars(query string, args []any) string <span class="cov8" title="1">{
         for _, arg := range args </span><span class="cov8" title="1">{
                 query = strings.Replace(query, "?", fmt.Sprintf("%v", arg), 1)
@@ -3143,7 +3258,7 @@ func replaceBindVars(query string, args []any) string <span class="cov8" title="
 }
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package domain
+		<pre class="file" id="file22" style="display: none">package domain
 
 import (
         "bytes"
@@ -3243,7 +3358,7 @@ func (c EncodedCursor) String() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package domain
+		<pre class="file" id="file23" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom/encoding/geojson"
@@ -3289,7 +3404,7 @@ type Link struct {
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package domain
+		<pre class="file" id="file24" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom"
@@ -3334,7 +3449,7 @@ type JSONFGFeature struct {
 }
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package domain
+		<pre class="file" id="file25" style="display: none">package domain
 
 import (
         "fmt"
@@ -3474,7 +3589,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package features
+		<pre class="file" id="file26" style="display: none">package features
 
 import (
         "net/http"
@@ -3607,53 +3722,66 @@ func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package features
+		<pre class="file" id="file27" style="display: none">package features
 
 import (
         "bytes"
-        "encoding/json"
+        stdjson "encoding/json"
+        "io"
+        "log"
         "net/http"
+        "os"
+        "strconv"
         "time"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
+        perfjson "github.com/goccy/go-json"
 )
 
-var now = time.Now
+var (
+        now                            = time.Now
+        disableJSONPerfOptimization, _ = strconv.ParseBool(os.Getenv("DISABLE_JSON_PERF_OPTIMIZATION"))
+)
 
 type jsonFeatures struct {
-        engine *engine.Engine
+        engine           *engine.Engine
+        validateResponse bool
 }
 
 func newJSONFeatures(e *engine.Engine) *jsonFeatures <span class="cov8" title="1">{
-        return &amp;jsonFeatures{
-                engine: e,
-        }
-}</span>
+        if *e.Config.OgcAPI.Features.ValidateResponses </span><span class="cov8" title="1">{
+                log.Println("JSON response validation is enabled (by default). When serving large feature collections " +
+                        "set 'validateResponses' to 'false' to improve performance")
+        }</span>
+        <span class="cov8" title="1">return &amp;jsonFeatures{
+                engine:           e,
+                validateResponse: *e.Config.OgcAPI.Features.ValidateResponses,
+        }</span>
+}
 
 func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
         fc.Timestamp = now().Format(time.RFC3339)
         fc.Links = jf.createFeatureCollectionLinks(engine.FormatGeoJSON, collectionID, cursor, featuresURL)
-        fcJSON, err := toJSON(&amp;fc)
-        if err != nil </span><span class="cov0" title="0">{
-                http.Error(w, "Failed to marshal FeatureCollection to JSON", http.StatusInternalServerError)
-                return
+
+        if jf.validateResponse </span><span class="cov8" title="1">{
+                jf.serveAndValidateJSON(&amp;fc, engine.MediaTypeGeoJSON, r, w)
+        }</span> else<span class="cov0" title="0"> {
+                serveJSON(&amp;fc, engine.MediaTypeGeoJSON, w)
         }</span>
-        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeGeoJSON, fcJSON)</span>
 }
 
 func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
 
         feat.Links = jf.createFeatureLinks(engine.FormatGeoJSON, url, collectionID, feat.ID)
-        featJSON, err := toJSON(feat)
-        if err != nil </span><span class="cov0" title="0">{
-                http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
-                return
+        if jf.validateResponse </span><span class="cov8" title="1">{
+                jf.serveAndValidateJSON(&amp;feat, engine.MediaTypeGeoJSON, r, w)
+        }</span> else<span class="cov0" title="0"> {
+                serveJSON(&amp;feat, engine.MediaTypeGeoJSON, w)
         }</span>
-        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeGeoJSON, featJSON)</span>
 }
 
 func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
@@ -3679,12 +3807,11 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
         fgFC.Timestamp = now().Format(time.RFC3339)
         fgFC.Links = jf.createFeatureCollectionLinks(engine.FormatJSONFG, collectionID, cursor, featuresURL)
 
-        featJSON, err := toJSON(&amp;fgFC)
-        if err != nil </span><span class="cov0" title="0">{
-                http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
-                return
+        if jf.validateResponse </span><span class="cov8" title="1">{
+                jf.serveAndValidateJSON(&amp;fgFC, engine.MediaTypeJSONFG, r, w)
+        }</span> else<span class="cov0" title="0"> {
+                serveJSON(&amp;fgFC, engine.MediaTypeJSONFG, w)
         }</span>
-        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeJSONFG, featJSON)</span>
 }
 
 func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
@@ -3700,12 +3827,11 @@ func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, 
         setGeom(crs, &amp;fgF, f)
         fgF.Links = jf.createFeatureLinks(engine.FormatJSONFG, url, collectionID, fgF.ID)
 
-        featJSON, err := toJSON(&amp;fgF)
-        if err != nil </span><span class="cov0" title="0">{
-                http.Error(w, "Failed to marshal Feature to JSON", http.StatusInternalServerError)
-                return
+        if jf.validateResponse </span><span class="cov0" title="0">{
+                jf.serveAndValidateJSON(&amp;fgF, engine.MediaTypeJSONFG, r, w)
+        }</span> else<span class="cov0" title="0"> {
+                serveJSON(&amp;fgF, engine.MediaTypeJSONFG, w)
         }</span>
-        <span class="cov0" title="0">jf.engine.ServeResponse(w, r, false /* performed earlier */, engine.MediaTypeJSONFG, featJSON)</span>
 }
 
 func (jf *jsonFeatures) createFeatureCollectionLinks(currentFormat string, collectionID string,
@@ -3835,15 +3961,49 @@ func (jf *jsonFeatures) createFeatureLinks(currentFormat string, url featureURL,
         return links</span>
 }
 
-// toJSON performs the equivalent of json.Marshal but without escaping '&lt;', '&gt;' and '&amp;'.
+// serveAndValidateJSON serves JSON after performing OpenAPI response validation.
+// Note: this requires reading first marshalling to the result to JSON in-memory.
+func (jf *jsonFeatures) serveAndValidateJSON(input any, contentType string, r *http.Request, w http.ResponseWriter) <span class="cov8" title="1">{
+        json := &amp;bytes.Buffer{}
+        if err := getEncoder(json).Encode(input); err != nil </span><span class="cov0" title="0">{
+                handleJSONEncodingFailure(err, w)
+                return
+        }</span>
+        <span class="cov8" title="1">jf.engine.ServeResponse(w, r, false /* performed earlier */, jf.validateResponse, contentType, json.Bytes())</span>
+}
+
+// serveJSON serves JSON *WITHOUT* OpenAPI validation by writing directly to the response output stream
+func serveJSON(input any, contentType string, w http.ResponseWriter) <span class="cov0" title="0">{
+        w.Header().Set(engine.HeaderContentType, contentType)
+
+        if err := getEncoder(w).Encode(input); err != nil </span><span class="cov0" title="0">{
+                handleJSONEncodingFailure(err, w)
+                return
+        }</span>
+}
+
+type jsonEncoder interface {
+        Encode(input any) error
+}
+
+// Create JSONEncoder. Note escaping of '&lt;', '&gt;' and '&amp;' is disabled (HTMLEscape is false).
 // Especially the '&amp;' is important since we use this character in the next/prev links.
-func toJSON(input any) ([]byte, error) <span class="cov8" title="1">{
-        buffer := &amp;bytes.Buffer{}
-        encoder := json.NewEncoder(buffer)
+func getEncoder(w io.Writer) jsonEncoder <span class="cov8" title="1">{
+        if disableJSONPerfOptimization </span><span class="cov0" title="0">{
+                // use Go stdlib JSON encoder
+                encoder := stdjson.NewEncoder(w)
+                encoder.SetEscapeHTML(false)
+                return encoder
+        }</span>
+        // use ~7% faster 3rd party JSON encoder (in case of issues switch based to stdlib using env variable)
+        <span class="cov8" title="1">encoder := perfjson.NewEncoder(w)
         encoder.SetEscapeHTML(false)
-        err := encoder.Encode(input)
-        marshalled := bytes.TrimRight(buffer.Bytes(), "\n")
-        return marshalled, err
+        return encoder</span>
+}
+
+func handleJSONEncodingFailure(err error, w http.ResponseWriter) <span class="cov0" title="0">{
+        log.Printf("JSON encoding failed: %v", err)
+        http.Error(w, "Failed to write JSON response", http.StatusInternalServerError)
 }</span>
 
 func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domain.Feature) <span class="cov8" title="1">{
@@ -3855,7 +4015,7 @@ func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domai
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package features
+		<pre class="file" id="file28" style="display: none">package features
 
 import (
         "fmt"
@@ -3975,13 +4135,11 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                                 PropertyFilters: propertyFilters,
                                 // Add filter, filter-lang
                         })
-                        if err != nil </span><span class="cov0" title="0">{
-                                handleFeatureCollectionError(w, collectionID, err)
-                                return
+                        if err == nil &amp;&amp; fids != nil </span><span class="cov8" title="1">{
+                                datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                                fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids)
                         }</span>
-                        <span class="cov8" title="1">datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                        fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids)
-                        if err != nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
                                 handleFeatureCollectionError(w, collectionID, err)
                                 return
                         }</span>
@@ -4172,7 +4330,7 @@ func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <spa
 }</span>
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package features
+		<pre class="file" id="file29" style="display: none">package features
 
 import (
         "fmt"
@@ -4258,7 +4416,7 @@ func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file29" style="display: none">package features
+		<pre class="file" id="file30" style="display: none">package features
 
 import (
         "bytes"
@@ -4608,7 +4766,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file30" style="display: none">package geovolumes
+		<pre class="file" id="file31" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -4751,7 +4909,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file31" style="display: none">package processes
+		<pre class="file" id="file32" style="display: none">package processes
 
 import (
         "net/http"
@@ -4781,7 +4939,7 @@ func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <sp
 }
 </pre>
 		
-		<pre class="file" id="file32" style="display: none">package styles
+		<pre class="file" id="file33" style="display: none">package styles
 
 import (
         "log"
@@ -4923,7 +5081,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file33" style="display: none">package tiles
+		<pre class="file" id="file34" style="display: none">package tiles
 
 import (
         "log"
