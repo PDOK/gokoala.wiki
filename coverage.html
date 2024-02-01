@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.5%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.1%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
@@ -513,7 +513,10 @@ type GeoPackageCommon struct {
         Fid string `yaml:"fid" validate:"required" default:"fid"`
 
         // optional timeout after which queries are canceled
-        QueryTimeout time.Duration `yaml:"queryTimeout" default:"15s"`
+        QueryTimeout time.Duration `yaml:"queryTimeout" validate:"required" default:"15s"`
+
+        // when the number of features in a bbox stay within the given value use an RTree index, otherwise use a BTree index
+        MaxBBoxSizeToUseWithRTree int `yaml:"maxBBoxSizeToUseWithRTree" validate:"required" default:"30000"`
 }
 
 // GeoPackageLocal settings to read a GeoPackage from local disk
@@ -2623,7 +2626,6 @@ import (
 
 const (
         sqliteDriverName = "sqlite3_with_extensions"
-        bboxSizeBig      = 10000
 )
 
 var once sync.Once
@@ -2673,6 +2675,7 @@ type GeoPackage struct {
         fidColumn                  string
         featureTableByCollectionID map[string]*featureTable
         queryTimeout               time.Duration
+        maxBBoxSizeToUseWithRTree  int
 }
 
 func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.GeoPackage) *GeoPackage <span class="cov8" title="1">{
@@ -2685,11 +2688,13 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
         case gpkgConfig.Local != nil:<span class="cov8" title="1">
                 g.backend = newLocalGeoPackage(gpkgConfig.Local)
                 g.fidColumn = gpkgConfig.Local.Fid
-                g.queryTimeout = gpkgConfig.Local.QueryTimeout</span>
+                g.queryTimeout = gpkgConfig.Local.QueryTimeout
+                g.maxBBoxSizeToUseWithRTree = gpkgConfig.Local.MaxBBoxSizeToUseWithRTree</span>
         case gpkgConfig.Cloud != nil:<span class="cov0" title="0">
                 g.backend = newCloudBackedGeoPackage(gpkgConfig.Cloud)
                 g.fidColumn = gpkgConfig.Cloud.Fid
-                g.queryTimeout = gpkgConfig.Cloud.QueryTimeout</span>
+                g.queryTimeout = gpkgConfig.Cloud.QueryTimeout
+                g.maxBBoxSizeToUseWithRTree = gpkgConfig.Cloud.MaxBBoxSizeToUseWithRTree</span>
         default:<span class="cov0" title="0">
                 log.Fatal("unknown GeoPackage config encountered")</span>
         }
@@ -2935,7 +2940,7 @@ with
      nextprev as (select * from next union all select * from prev),
      nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
 select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s limit :limit
-`, table.TableName, g.fidColumn, bboxSizeBig, table.GeometryColumnName, selectClause, pfClause) // don't add user input here, use named params for user input!
+`, table.TableName, g.fidColumn, g.maxBBoxSizeToUseWithRTree, table.GeometryColumnName, selectClause, pfClause) // don't add user input here, use named params for user input!
 
         bboxAsWKT, err := wkt.EncodeString(criteria.Bbox)
         if err != nil </span><span class="cov0" title="0">{
