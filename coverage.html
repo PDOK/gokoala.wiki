@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.8%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.6%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
@@ -2909,9 +2909,16 @@ func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria 
                 selectClause = fmt.Sprintf("%s, prevfid, nextfid", g.fidColumn)
         }</span>
 
-        <span class="cov8" title="1">pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
+        <span class="cov8" title="1">btreeIndexHint := fmt.Sprintf("indexed by %s_spatial_idx", table.TableName)
 
-        bboxQuery := fmt.Sprintf(`
+        pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
+        if pfClause != "" </span><span class="cov0" title="0">{
+                // don't force btree index when using property filter, let SQLite decide
+                // whether to use the BTree index or the property filter index
+                btreeIndexHint = ""
+        }</span>
+
+        <span class="cov8" title="1">bboxQuery := fmt.Sprintf(`
 with 
      given_bbox as (select geomfromtext(:bboxWkt, :bboxSrid)),
      bbox_size as (select iif(count(id) &lt; %[3]d, 'small', 'big') as bbox_size
@@ -2926,7 +2933,7 @@ with
                          order by f.%[2]s asc 
                          limit (select iif(bbox_size == 'small', :limit + 1, 0) from bbox_size)),
      next_bbox_btree as (select f.*
-                         from %[1]s f
+                         from %[1]s f %[7]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &gt;= :fid %[6]s
@@ -2941,7 +2948,7 @@ with
                          order by f.%[2]s desc 
                          limit (select iif(bbox_size == 'small', :limit, 0) from bbox_size)),
      prev_bbox_btree as (select f.*
-                         from %[1]s f
+                         from %[1]s f %[7]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &lt; :fid %[6]s
@@ -2951,7 +2958,8 @@ with
      nextprev as (select * from next union all select * from prev),
      nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
 select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s limit :limit
-`, table.TableName, g.fidColumn, g.maxBBoxSizeToUseWithRTree, table.GeometryColumnName, selectClause, pfClause) // don't add user input here, use named params for user input!
+`, table.TableName, g.fidColumn, g.maxBBoxSizeToUseWithRTree, table.GeometryColumnName,
+                selectClause, pfClause, btreeIndexHint) // don't add user input here, use named params for user input!
 
         bboxAsWKT, err := wkt.EncodeString(criteria.Bbox)
         if err != nil </span><span class="cov0" title="0">{
