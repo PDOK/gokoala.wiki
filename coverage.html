@@ -89,41 +89,43 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.1%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.8%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
 				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/stmtcache.go (92.9%)</option>
 				
-				<option value="file20">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (90.9%)</option>
+				<option value="file20">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/warmup.go (0.0%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (90.9%)</option>
+				<option value="file21">github.com/PDOK/gokoala/ogc/features/datasources/postgis/postgis.go (90.9%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
+				<option value="file22">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (90.9%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
+				<option value="file24">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
+				<option value="file25">github.com/PDOK/gokoala/ogc/features/domain/jsonfg.go (50.0%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
+				<option value="file26">github.com/PDOK/gokoala/ogc/features/domain/mapper.go (80.9%)</option>
 				
-				<option value="file27">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
+				<option value="file27">github.com/PDOK/gokoala/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file28">github.com/PDOK/gokoala/ogc/features/main.go (71.3%)</option>
+				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.3%)</option>
 				
-				<option value="file30">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
+				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file31">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
 				
-				<option value="file32">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
+				<option value="file32">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file33">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				<option value="file33">github.com/PDOK/gokoala/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
+				<option value="file34">github.com/PDOK/gokoala/ogc/styles/main.go (41.5%)</option>
+				
+				<option value="file35">github.com/PDOK/gokoala/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -574,6 +576,9 @@ type GeoPackageCloudCache struct {
 
         // max size of the local cache. Accepts human-readable size such as 100Mb, 4Gb, 1Tb, etc. When omitted 1Gb is used.
         MaxSize string `yaml:"maxSize" default:"1Gb"`
+
+        // When true a warm-up query is executed on startup which aims to fill the local cache. Does increase startup time.
+        WarmUp bool `yaml:"warmUp" default:"false"`
 }
 
 func (cache *GeoPackageCloudCache) MaxSizeAsBytes() (int64, error) <span class="cov0" title="0">{
@@ -2429,7 +2434,7 @@ import (
         "github.com/jmoiron/sqlx"
 )
 
-// assert required indexes in the GeoPackage exists
+// assertIndexesExist asserts required indexes in the GeoPackage exists
 func assertIndexesExist(
         configuredCollections engine.GeoSpatialCollections,
         featureTableByCollectionID map[string]*featureTable,
@@ -2481,7 +2486,7 @@ group by list.name`, tableName)
                         exists = true
                 }</span>
         }
-        <span class="cov8" title="1">rows.Close() //nolint:sqlclosecheck // don't defer in loop
+        <span class="cov8" title="1">defer rows.Close()
         if !exists </span><span class="cov0" title="0">{
                 return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
                         columns, tableName)
@@ -2683,6 +2688,7 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
 
         g := &amp;GeoPackage{}
         g.preparedStmtCache = NewCache()
+        warmUp := false
 
         switch </span>{
         case gpkgConfig.Local != nil:<span class="cov8" title="1">
@@ -2694,7 +2700,8 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
                 g.backend = newCloudBackedGeoPackage(gpkgConfig.Cloud)
                 g.fidColumn = gpkgConfig.Cloud.Fid
                 g.queryTimeout = gpkgConfig.Cloud.QueryTimeout
-                g.maxBBoxSizeToUseWithRTree = gpkgConfig.Cloud.MaxBBoxSizeToUseWithRTree</span>
+                g.maxBBoxSizeToUseWithRTree = gpkgConfig.Cloud.MaxBBoxSizeToUseWithRTree
+                warmUp = gpkgConfig.Cloud.Cache.WarmUp</span>
         default:<span class="cov0" title="0">
                 log.Fatal("unknown GeoPackage config encountered")</span>
         }
@@ -2713,7 +2720,11 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
         <span class="cov8" title="1">if err = assertIndexesExist(collections, g.featureTableByCollectionID, g.backend.getDB(), g.fidColumn); err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-
+        <span class="cov8" title="1">if warmUp </span><span class="cov0" title="0">{
+                if err = warmUpFeatureTables(collections, g.featureTableByCollectionID, g.backend.getDB()); err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err)
+                }</span>
+        }
         <span class="cov8" title="1">return g</span>
 }
 
@@ -3162,7 +3173,58 @@ func (c *PreparedStatementCache) Close() <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">package postgis
+		<pre class="file" id="file20" style="display: none">package geopackage
+
+import (
+        "fmt"
+        "log"
+
+        "github.com/PDOK/gokoala/engine"
+        "github.com/jmoiron/sqlx"
+)
+
+// warmUpFeatureTables executes a warmup query to speedup subsequent queries.
+// This encompasses traversing index(es) to fill the local cache.
+func warmUpFeatureTables(
+        configuredCollections engine.GeoSpatialCollections,
+        featureTableByCollectionID map[string]*featureTable,
+        db *sqlx.DB) error <span class="cov0" title="0">{
+
+        for collID, table := range featureTableByCollectionID </span><span class="cov0" title="0">{
+                if table == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("given table can't be nil")
+                }</span>
+                <span class="cov0" title="0">for _, coll := range configuredCollections </span><span class="cov0" title="0">{
+                        if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov0" title="0">{
+                                if err := warmUpFeatureTable(table.TableName, table.GeometryColumnName, db); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+                                <span class="cov0" title="0">break</span>
+                        }
+                }
+        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+func warmUpFeatureTable(tableName string, geomColumnName string, db *sqlx.DB) error <span class="cov0" title="0">{
+        query := fmt.Sprintf(`
+select minx,maxx,miny,maxy from %[1]s where minx &lt;= 0 and maxx &gt;= 0 and miny &lt;= 0 and maxy &gt;= 0
+union all
+select minx,maxx,miny,maxy from rtree_%[1]s_%[2]s where minx &lt;= 0 and maxx &gt;= 0 and miny &lt;= 0 and maxy &gt;= 0;
+`, tableName, geomColumnName)
+
+        log.Printf("start warm-up of feature table '%s'", tableName)
+        rows, err := db.Queryx(query)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to warm-up feature table '%s'", tableName)
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+        log.Printf("end warm-up of feature table '%s'", tableName)
+        return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package postgis
 
 import (
         "context"
@@ -3210,7 +3272,7 @@ func (pg PostGIS) GetFeatureTableMetadata(_ string) (datasources.FeatureTableMet
 }</span>
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package datasources
+		<pre class="file" id="file22" style="display: none">package datasources
 
 import (
         "context"
@@ -3282,7 +3344,7 @@ func replaceBindVars(query string, args []any) string <span class="cov8" title="
 }
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package domain
+		<pre class="file" id="file23" style="display: none">package domain
 
 import (
         "bytes"
@@ -3382,7 +3444,7 @@ func (c EncodedCursor) String() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package domain
+		<pre class="file" id="file24" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom/encoding/geojson"
@@ -3429,7 +3491,7 @@ type Link struct {
 }
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package domain
+		<pre class="file" id="file25" style="display: none">package domain
 
 import (
         "github.com/go-spatial/geom"
@@ -3474,7 +3536,7 @@ type JSONFGFeature struct {
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package domain
+		<pre class="file" id="file26" style="display: none">package domain
 
 import (
         "fmt"
@@ -3614,7 +3676,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package features
+		<pre class="file" id="file27" style="display: none">package features
 
 import (
         "net/http"
@@ -3747,7 +3809,7 @@ func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package features
+		<pre class="file" id="file28" style="display: none">package features
 
 import (
         "bytes"
@@ -4020,7 +4082,7 @@ func getEncoder(w io.Writer) jsonEncoder <span class="cov8" title="1">{
                 encoder.SetEscapeHTML(false)
                 return encoder
         }</span>
-        // use ~7% faster 3rd party JSON encoder (in case of issues switch based to stdlib using env variable)
+        // use ~7% overall faster 3rd party JSON encoder (in case of issues switch back to stdlib using env variable)
         <span class="cov8" title="1">encoder := perfjson.NewEncoder(w)
         encoder.SetEscapeHTML(false)
         return encoder</span>
@@ -4040,7 +4102,7 @@ func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domai
 }
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package features
+		<pre class="file" id="file29" style="display: none">package features
 
 import (
         "fmt"
@@ -4355,7 +4417,7 @@ func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <spa
 }</span>
 </pre>
 		
-		<pre class="file" id="file29" style="display: none">package features
+		<pre class="file" id="file30" style="display: none">package features
 
 import (
         "fmt"
@@ -4441,7 +4503,7 @@ func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file30" style="display: none">package features
+		<pre class="file" id="file31" style="display: none">package features
 
 import (
         "bytes"
@@ -4791,7 +4853,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file31" style="display: none">package geovolumes
+		<pre class="file" id="file32" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -4934,7 +4996,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file32" style="display: none">package processes
+		<pre class="file" id="file33" style="display: none">package processes
 
 import (
         "net/http"
@@ -4964,7 +5026,7 @@ func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <sp
 }
 </pre>
 		
-		<pre class="file" id="file33" style="display: none">package styles
+		<pre class="file" id="file34" style="display: none">package styles
 
 import (
         "log"
@@ -5106,7 +5168,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">package tiles
+		<pre class="file" id="file35" style="display: none">package tiles
 
 import (
         "log"
