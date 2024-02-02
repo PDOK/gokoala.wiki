@@ -3196,7 +3196,7 @@ func warmUpFeatureTables(
                 }</span>
                 <span class="cov0" title="0">for _, coll := range configuredCollections </span><span class="cov0" title="0">{
                         if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov0" title="0">{
-                                if err := warmUpFeatureTable(table.TableName, table.GeometryColumnName, db); err != nil </span><span class="cov0" title="0">{
+                                if err := warmUpFeatureTable(table.TableName, db); err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
                                 <span class="cov0" title="0">break</span>
@@ -3206,20 +3206,17 @@ func warmUpFeatureTables(
         <span class="cov0" title="0">return nil</span>
 }
 
-func warmUpFeatureTable(tableName string, geomColumnName string, db *sqlx.DB) error <span class="cov0" title="0">{
+func warmUpFeatureTable(tableName string, db *sqlx.DB) error <span class="cov0" title="0">{
         query := fmt.Sprintf(`
 select minx,maxx,miny,maxy from %[1]s where minx &lt;= 0 and maxx &gt;= 0 and miny &lt;= 0 and maxy &gt;= 0
-union all
-select minx,maxx,miny,maxy from rtree_%[1]s_%[2]s where minx &lt;= 0 and maxx &gt;= 0 and miny &lt;= 0 and maxy &gt;= 0;
-`, tableName, geomColumnName)
+`, tableName)
 
         log.Printf("start warm-up of feature table '%s'", tableName)
-        rows, err := db.Queryx(query)
+        _, err := db.Exec(query)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to warm-up feature table '%s'", tableName)
         }</span>
-        <span class="cov0" title="0">defer rows.Close()
-        log.Printf("end warm-up of feature table '%s'", tableName)
+        <span class="cov0" title="0">log.Printf("end warm-up of feature table '%s'", tableName)
         return nil</span>
 }
 </pre>
