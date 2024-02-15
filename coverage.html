@@ -101,7 +101,7 @@
 				
 				<option value="file22">github.com/PDOK/gokoala/ogc/features/datasources/sqllog.go (90.9%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (84.6%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/domain/cursor.go (83.3%)</option>
 				
 				<option value="file24">github.com/PDOK/gokoala/ogc/features/domain/geojson.go (50.0%)</option>
 				
@@ -995,7 +995,7 @@ func NewEngineWithConfig(config *Config, openAPIFile string, enableTrailingSlash
         if config.Resources != nil </span><span class="cov8" title="1">{
                 newResourcesEndpoint(engine) // Resources endpoint to serve static assets
         }</span>
-        <span class="cov8" title="1">router.Get("/health", func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
                 SafeWrite(w.Write, []byte("OK")) // Health endpoint
         }</span>)
         <span class="cov8" title="1">return engine</span>
@@ -1390,8 +1390,8 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
         htmlRegex := regexp.MustCompile(HTMLRegex)
 
         openapi3filter.RegisterBodyDecoder(MediaTypeHTML,
-                func(body io.Reader, header http.Header, ref *openapi3.SchemaRef,
-                        fn openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
+                func(body io.Reader, _ http.Header, _ *openapi3.SchemaRef,
+                        _ openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
 
                         data, err := io.ReadAll(body)
                         if err != nil </span><span class="cov0" title="0">{
@@ -1405,8 +1405,8 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
 
         <span class="cov8" title="1">for _, mediaType := range MediaTypeJSONFamily </span><span class="cov8" title="1">{
                 openapi3filter.RegisterBodyDecoder(mediaType,
-                        func(body io.Reader, header http.Header, schema *openapi3.SchemaRef,
-                                fn openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
+                        func(body io.Reader, _ http.Header, _ *openapi3.SchemaRef,
+                                _ openapi3filter.EncodingFn) (any, error) </span><span class="cov8" title="1">{
                                 var value any
                                 dec := json.NewDecoder(body)
                                 dec.UseNumber()
@@ -2427,6 +2427,7 @@ func (c *Collections) Collection() http.HandlerFunc <span class="cov8" title="1"
 		<pre class="file" id="file14" style="display: none">package geopackage
 
 import (
+        "errors"
         "fmt"
         "strings"
 
@@ -2445,7 +2446,7 @@ func assertIndexesExist(
 
         for collID, table := range featureTableByCollectionID </span><span class="cov8" title="1">{
                 if table == nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("given table can't be nil")
+                        return errors.New("given table can't be nil")
                 }</span>
                 <span class="cov8" title="1">for _, coll := range configuredCollections </span><span class="cov8" title="1">{
                         if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov8" title="1">{
@@ -2887,7 +2888,7 @@ func (g *GeoPackage) makeDefaultQuery(table *featureTable, criteria datasources.
         pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
 
         defaultQuery := fmt.Sprintf(`
-with 
+with
     next as (select * from %[1]s where %[2]s &gt;= :fid %[3]s order by %[2]s asc limit :limit + 1),
     prev as (select * from %[1]s where %[2]s &lt; :fid %[3]s order by %[2]s desc limit :limit),
     nextprev as (select * from next union all select * from prev),
@@ -2906,7 +2907,7 @@ select * from nextprevfeat where %[2]s &gt;= :fid %[3]s limit :limit
 func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria datasources.FeaturesCriteria) (string, map[string]any, error) <span class="cov8" title="1">{
         selectClause := "*"
         if onlyFIDs </span><span class="cov8" title="1">{
-                selectClause = fmt.Sprintf("%s, prevfid, nextfid", g.fidColumn)
+                selectClause = g.fidColumn + ", prevfid, nextfid"
         }</span>
 
         <span class="cov8" title="1">btreeIndexHint := fmt.Sprintf("indexed by %s_spatial_idx", table.TableName)
@@ -2919,7 +2920,7 @@ func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria 
         }</span>
 
         <span class="cov8" title="1">bboxQuery := fmt.Sprintf(`
-with 
+with
      given_bbox as (select geomfromtext(:bboxWkt, :bboxSrid)),
      bbox_size as (select iif(count(id) &lt; %[3]d, 'small', 'big') as bbox_size
                      from (select id from rtree_%[1]s_%[4]s
@@ -2930,14 +2931,14 @@ with
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &gt;= :fid %[6]s
-                         order by f.%[2]s asc 
+                         order by f.%[2]s asc
                          limit (select iif(bbox_size == 'small', :limit + 1, 0) from bbox_size)),
      next_bbox_btree as (select f.*
                          from %[1]s f %[7]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &gt;= :fid %[6]s
-                         order by f.%[2]s asc 
+                         order by f.%[2]s asc
                          limit (select iif(bbox_size == 'big', :limit + 1, 0) from bbox_size)),
      next as (select * from next_bbox_rtree union all select * from next_bbox_btree),
      prev_bbox_rtree as (select f.*
@@ -2945,14 +2946,14 @@ with
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &lt; :fid %[6]s
-                         order by f.%[2]s desc 
+                         order by f.%[2]s desc
                          limit (select iif(bbox_size == 'small', :limit, 0) from bbox_size)),
      prev_bbox_btree as (select f.*
                          from %[1]s f %[7]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
                            and f.%[2]s &lt; :fid %[6]s
-                         order by f.%[2]s desc 
+                         order by f.%[2]s desc
                          limit (select iif(bbox_size == 'big', :limit, 0) from bbox_size)),
      prev as (select * from prev_bbox_rtree union all select * from prev_bbox_btree),
      nextprev as (select * from next union all select * from prev),
@@ -3015,6 +3016,7 @@ func propertyFiltersToSQL(pf map[string]string) (sql string, namedParams map[str
 		<pre class="file" id="file18" style="display: none">package geopackage
 
 import (
+        "errors"
         "fmt"
 
         "github.com/PDOK/gokoala/engine"
@@ -3034,8 +3036,8 @@ func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov8" title="1
 
         var m metadata
         err := db.QueryRowx(`
-select sqlite_version() as sqlite, 
-spatialite_version() as spatialite,  
+select sqlite_version() as sqlite,
+spatialite_version() as spatialite,
 spatialite_target_cpu() as arch`).StructScan(&amp;m)
         if err != nil </span><span class="cov0" title="0">{
                 return "", err
@@ -3063,7 +3065,7 @@ select
 from
         gpkg_contents c join gpkg_geometry_columns gc on c.table_name == gc.table_name
 where
-        c.data_type = 'features' and 
+        c.data_type = 'features' and
         c.min_x is not null`
 
         rows, err := db.Queryx(query)
@@ -3102,7 +3104,7 @@ where
                 return nil, err
         }</span>
         <span class="cov8" title="1">if len(result) == 0 </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("no records found in gpkg_contents, can't serve features")
+                return nil, errors.New("no records found in gpkg_contents, can't serve features")
         }</span>
         <span class="cov8" title="1">return result, nil</span>
 }
@@ -3151,7 +3153,7 @@ type PreparedStatementCache struct {
 // NewCache creates a new PreparedStatementCache that will evict least-recently used (LRU) statements.
 func NewCache() *PreparedStatementCache <span class="cov8" title="1">{
         cache, _ := lru.NewWithEvict[string, *sqlx.NamedStmt](preparedStmtCacheSize,
-                func(query string, stmt *sqlx.NamedStmt) </span><span class="cov8" title="1">{
+                func(_ string, stmt *sqlx.NamedStmt) </span><span class="cov8" title="1">{
                         if stmt != nil </span><span class="cov8" title="1">{
                                 _ = stmt.Close()
                         }</span>
@@ -3184,6 +3186,7 @@ func (c *PreparedStatementCache) Close() <span class="cov8" title="1">{
 		<pre class="file" id="file20" style="display: none">package geopackage
 
 import (
+        "errors"
         "fmt"
         "log"
 
@@ -3200,7 +3203,7 @@ func warmUpFeatureTables(
 
         for collID, table := range featureTableByCollectionID </span><span class="cov0" title="0">{
                 if table == nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("given table can't be nil")
+                        return errors.New("given table can't be nil")
                 }</span>
                 <span class="cov0" title="0">for _, coll := range configuredCollections </span><span class="cov0" title="0">{
                         if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov0" title="0">{
@@ -3356,6 +3359,8 @@ import (
         "encoding/base64"
         "log"
         "math/big"
+        neturl "net/url"
+        "strings"
 )
 
 const separator = '|'
@@ -3400,31 +3405,28 @@ func NewCursors(fid PrevNextFID, filtersChecksum []byte) Cursors <span class="co
 func encodeCursor(fid int64, filtersChecksum []byte) EncodedCursor <span class="cov8" title="1">{
         fidAsBytes := big.NewInt(fid).Bytes()
 
-        // format of the cursor: &lt;fid&gt;&lt;separator&gt;&lt;checksum&gt;
-        cursor := fidAsBytes
-        cursor = append(cursor, byte(separator))
-        cursor = append(cursor, filtersChecksum...) // could contain any byte, so always keep this as the last element
-
-        return EncodedCursor(base64.URLEncoding.EncodeToString(cursor))
+        // format of the cursor: &lt;encoded fid&gt;&lt;separator&gt;&lt;encoded checksum&gt;
+        return EncodedCursor(base64.RawStdEncoding.EncodeToString(fidAsBytes) + string(separator) + base64.RawStdEncoding.EncodeToString(filtersChecksum))
 }</span>
 
 // Decode turns encoded cursor into DecodedCursor and verifies the
 // that the checksum of query params that act as filters hasn't changed
 func (c EncodedCursor) Decode(filtersChecksum []byte) DecodedCursor <span class="cov8" title="1">{
-        value := string(c)
-        if value == "" </span><span class="cov8" title="1">{
+        value, err := neturl.QueryUnescape(string(c))
+        if err != nil || value == "" </span><span class="cov8" title="1">{
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
 
-        <span class="cov8" title="1">decoded, err := base64.URLEncoding.DecodeString(value)
-        if err != nil || len(decoded) == 0 </span><span class="cov0" title="0">{
-                log.Printf("decoding cursor value '%v' failed, defaulting to first page", decoded)
+        // split first, then decode
+        <span class="cov8" title="1">encoded := strings.Split(value, string(separator))
+        if len(encoded) &lt; 2 </span><span class="cov0" title="0">{
+                log.Printf("cursor '%s' doesn't contain expected separator %c", value, separator)
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
-
-        <span class="cov8" title="1">decodedFid, decodedChecksum, found := bytes.Cut(decoded, []byte{separator})
-        if !found </span><span class="cov0" title="0">{
-                log.Printf("cursor '%v' doesn't contain expected separator %c", decoded, separator)
+        <span class="cov8" title="1">decodedFid, fidErr := base64.RawStdEncoding.DecodeString(encoded[0])
+        decodedChecksum, checksumErr := base64.RawStdEncoding.DecodeString(encoded[1])
+        if fidErr != nil || checksumErr != nil </span><span class="cov0" title="0">{
+                log.Printf("decoding cursor value '%s' failed, defaulting to first page", value)
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
 
@@ -4409,7 +4411,7 @@ func epsgToSrid(srs string) (int, error) <span class="cov8" title="1">{
 
 func handleFeatureCollectionError(w http.ResponseWriter, collectionID string, err error) <span class="cov0" title="0">{
         // log error, but sent generic message to client to prevent possible information leakage from datasource
-        msg := fmt.Sprintf("failed to retrieve feature collection %s", collectionID)
+        msg := "failed to retrieve feature collection " + collectionID
         log.Printf("%s, error: %v\n", msg, err)
         http.Error(w, msg, http.StatusInternalServerError)
 }</span>
@@ -4746,7 +4748,7 @@ func parseLimit(params url.Values, limitCfg engine.Limit) (int, error) <span cla
         if params.Get(limitParam) != "" </span><span class="cov8" title="1">{
                 limit, err = strconv.Atoi(params.Get(limitParam))
                 if err != nil </span><span class="cov8" title="1">{
-                        err = fmt.Errorf("limit must be numeric")
+                        err = errors.New("limit must be numeric")
                 }</span>
                 // OpenAPI validation already guards against exceeding max limit, this is just a defense in-depth measure.
                 <span class="cov8" title="1">if limit &gt; limitCfg.Max </span><span class="cov8" title="1">{
@@ -4754,7 +4756,7 @@ func parseLimit(params url.Values, limitCfg engine.Limit) (int, error) <span cla
                 }</span>
         }
         <span class="cov8" title="1">if limit &lt; 0 </span><span class="cov8" title="1">{
-                err = fmt.Errorf("limit can't be negative")
+                err = errors.New("limit can't be negative")
         }</span>
         <span class="cov8" title="1">return limit, err</span>
 }
@@ -4770,7 +4772,7 @@ func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8"
         }</span>
         <span class="cov8" title="1">bboxValues := strings.Split(params.Get(bboxParam), ",")
         if len(bboxValues) != 4 </span><span class="cov8" title="1">{
-                return nil, bboxSRID, fmt.Errorf("bbox should contain exactly 4 values " +
+                return nil, bboxSRID, errors.New("bbox should contain exactly 4 values " +
                         "separated by commas: minx,miny,maxx,maxy")
         }</span>
 
@@ -4842,7 +4844,7 @@ func parsePropertyFilters(configuredPropertyFilters []engine.PropertyFilter, par
 
 func parseDateTime(params url.Values) error <span class="cov8" title="1">{
         if params.Get(dateTimeParam) != "" </span><span class="cov8" title="1">{
-                return fmt.Errorf("datetime param is currently not supported")
+                return errors.New("datetime param is currently not supported")
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
@@ -4852,7 +4854,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
         filterSRID, _ = parseCrsToSRID(params, filterCrsParam)
 
         if filter != "" </span><span class="cov8" title="1">{
-                return filter, filterSRID, fmt.Errorf("CQL filter param is currently not supported")
+                return filter, filterSRID, errors.New("CQL filter param is currently not supported")
         }</span>
         <span class="cov8" title="1">return filter, filterSRID, nil</span>
 }
@@ -5345,7 +5347,7 @@ func (t *Tiles) Tile() http.HandlerFunc <span class="cov8" title="1">{
 }
 
 func (t *Tiles) TilesCollection(_ ...any) http.HandlerFunc <span class="cov8" title="1">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+        return func(_ http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                 collectionID := chi.URLParam(r, "collectionId")
 
                 // TODO: not implemented, since we don't (yet) support tile collections
