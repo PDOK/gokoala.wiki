@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (91.2%)</option>
+				<option value="file0">github.com/PDOK/gokoala/engine/config.go (90.1%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (75.7%)</option>
 				
@@ -83,13 +83,13 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (81.5%)</option>
+				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (74.2%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (78.6%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (77.6%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
@@ -113,11 +113,11 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.3%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.2%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/ogc/features/url.go (98.1%)</option>
+				<option value="file31">github.com/PDOK/gokoala/ogc/features/url.go (98.2%)</option>
 				
 				<option value="file32">github.com/PDOK/gokoala/ogc/geovolumes/main.go (81.2%)</option>
 				
@@ -224,8 +224,25 @@ func validate(config *Config) error <span class="cov8" title="1">{
                                 errMessages = append(errMessages, valErr.Error()+"\n")
                         }</span>
                 }
-                <span class="cov8" title="1">return fmt.Errorf("invalid config provided:\n %v", errMessages)</span>
+                <span class="cov8" title="1">return fmt.Errorf("invalid config provided:\n%v", errMessages)</span>
         }
+        // custom validations
+        <span class="cov8" title="1">if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
+                return validateCollectionsTemporalConfig(config.OgcAPI.Features.Collections)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func validateCollectionsTemporalConfig(collections GeoSpatialCollections) error <span class="cov8" title="1">{
+        var errMessages []string
+        for _, collection := range collections </span><span class="cov8" title="1">{
+                if collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil &amp;&amp; collection.Metadata.Extent.Interval == nil </span><span class="cov0" title="0">{
+                        errMessages = append(errMessages, fmt.Sprintf("validation failed for collection '%s'; field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
+                }</span>
+        }
+        <span class="cov8" title="1">if len(errMessages) &gt; 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("invalid config provided:\n%v", errMessages)
+        }</span>
         <span class="cov8" title="1">return nil</span>
 }
 
@@ -356,13 +373,14 @@ type GeoSpatialCollection struct {
 }
 
 type GeoSpatialCollectionMetadata struct {
-        Title         *string  `yaml:"title"`
-        Description   *string  `yaml:"description"`
-        Thumbnail     *string  `yaml:"thumbnail"`
-        Keywords      []string `yaml:"keywords"`
-        LastUpdated   *string  `yaml:"lastUpdated"`
-        LastUpdatedBy string   `yaml:"lastUpdatedBy"`
-        Extent        *Extent  `yaml:"extent"`
+        Title              *string             `yaml:"title"`
+        Description        *string             `yaml:"description" validate:"required"`
+        Thumbnail          *string             `yaml:"thumbnail"`
+        Keywords           []string            `yaml:"keywords"`
+        LastUpdated        *string             `yaml:"lastUpdated"`
+        LastUpdatedBy      string              `yaml:"lastUpdatedBy"`
+        TemporalProperties *TemporalProperties `yaml:"temporalProperties" validate:"omitempty,required_with=Extent.Interval"`
+        Extent             *Extent             `yaml:"extent"`
 }
 
 type CollectionEntry3dGeoVolumes struct {
@@ -435,7 +453,7 @@ type OgcAPIFeatures struct {
         Limit       Limit                 `yaml:"limit"`
         Datasources *Datasources          `yaml:"datasources"` // optional since you can also define datasources at the collection level
         Basemap     string                `yaml:"basemap" default:"OSM"`
-        Collections GeoSpatialCollections `yaml:"collections" validate:"required"`
+        Collections GeoSpatialCollections `yaml:"collections" validate:"required,dive"`
 
         // Whether GeoJSON/JSON-FG responses will be validated against the OpenAPI spec
         // since it has significant performance impact when dealing with large JSON payloads.
@@ -605,8 +623,14 @@ type ZoomLevelRange struct {
 }
 
 type Extent struct {
-        Srs  string   `yaml:"srs" validate:"required,startswith=EPSG:"`
-        Bbox []string `yaml:"bbox"`
+        Srs      string   `yaml:"srs" validate:"required,startswith=EPSG:"`
+        Bbox     []string `yaml:"bbox"`
+        Interval []string `yaml:"interval" validate:"omitempty,len=2"`
+}
+
+type TemporalProperties struct {
+        StartDate string `yaml:"startDate" validate:"required"`
+        EndDate   string `yaml:"endDate" validate:"required"`
 }
 
 type License struct {
@@ -2458,6 +2482,14 @@ func assertIndexesExist(
                                         return err
                                 }</span>
 
+                                // assert temporal columns are indexed if configured
+                                <span class="cov8" title="1">if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov0" title="0">{
+                                        temporalBtreeColumns := strings.Join([]string{coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
+                                        if err := assertIndexExists(table.TableName, db, temporalBtreeColumns); err != nil </span><span class="cov0" title="0">{
+                                                return err
+                                        }</span>
+                                }
+
                                 // assert the column for each property filter is indexed.
                                 <span class="cov8" title="1">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov8" title="1">{
                                         if err := assertIndexExists(table.TableName, db, propertyFilter.Name); err != nil </span><span class="cov0" title="0">{
@@ -2889,21 +2921,23 @@ func (g *GeoPackage) makeFeaturesQuery(ctx context.Context, table *featureTable,
 
 func (g *GeoPackage) makeDefaultQuery(table *featureTable, criteria datasources.FeaturesCriteria) (string, map[string]any) <span class="cov8" title="1">{
         pfClause, pfNamedParams := propertyFiltersToSQL(criteria.PropertyFilters)
+        temporalClause, temporalNamedParams := temporalCriteriaToSQL(criteria.TemporalCriteria)
 
         defaultQuery := fmt.Sprintf(`
 with
-    next as (select * from %[1]s where %[2]s &gt;= :fid %[3]s order by %[2]s asc limit :limit + 1),
-    prev as (select * from %[1]s where %[2]s &lt; :fid %[3]s order by %[2]s desc limit :limit),
+    next as (select * from %[1]s where %[2]s &gt;= :fid %[3]s %[4]s order by %[2]s asc limit :limit + 1),
+    prev as (select * from %[1]s where %[2]s &lt; :fid %[3]s %[4]s order by %[2]s desc limit :limit),
     nextprev as (select * from next union all select * from prev),
     nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
-select * from nextprevfeat where %[2]s &gt;= :fid %[3]s limit :limit
-`, table.TableName, g.fidColumn, pfClause) // don't add user input here, use named params for user input!
+select * from nextprevfeat where %[2]s &gt;= :fid %[3]s %[4]s limit :limit
+`, table.TableName, g.fidColumn, temporalClause, pfClause) // don't add user input here, use named params for user input!
 
         namedParams := map[string]any{
                 "fid":   criteria.Cursor.FID,
                 "limit": criteria.Limit,
         }
         maps.Copy(namedParams, pfNamedParams)
+        maps.Copy(namedParams, temporalNamedParams)
         return defaultQuery, namedParams
 }</span>
 
@@ -2921,8 +2955,9 @@ func (g *GeoPackage) makeBboxQuery(table *featureTable, onlyFIDs bool, criteria 
                 // whether to use the BTree index or the property filter index
                 btreeIndexHint = ""
         }</span>
+        <span class="cov8" title="1">temporalClause, temporalNamedParams := temporalCriteriaToSQL(criteria.TemporalCriteria)
 
-        <span class="cov8" title="1">bboxQuery := fmt.Sprintf(`
+        bboxQuery := fmt.Sprintf(`
 with
      given_bbox as (select geomfromtext(:bboxWkt, :bboxSrid)),
      bbox_size as (select iif(count(id) &lt; %[3]d, 'small', 'big') as bbox_size
@@ -2933,14 +2968,14 @@ with
                          from %[1]s f inner join rtree_%[1]s_%[4]s rf on f.%[2]s = rf.id
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &gt;= :fid %[6]s
+                           and f.%[2]s &gt;= :fid %[6]s %[7]s
                          order by f.%[2]s asc
                          limit (select iif(bbox_size == 'small', :limit + 1, 0) from bbox_size)),
      next_bbox_btree as (select f.*
-                         from %[1]s f %[7]s
+                         from %[1]s f %[8]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &gt;= :fid %[6]s
+                           and f.%[2]s &gt;= :fid %[6]s %[7]s
                          order by f.%[2]s asc
                          limit (select iif(bbox_size == 'big', :limit + 1, 0) from bbox_size)),
      next as (select * from next_bbox_rtree union all select * from next_bbox_btree),
@@ -2948,22 +2983,22 @@ with
                          from %[1]s f inner join rtree_%[1]s_%[4]s rf on f.%[2]s = rf.id
                          where rf.minx &lt;= :maxx and rf.maxx &gt;= :minx and rf.miny &lt;= :maxy and rf.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &lt; :fid %[6]s
+                           and f.%[2]s &lt; :fid %[6]s %[7]s
                          order by f.%[2]s desc
                          limit (select iif(bbox_size == 'small', :limit, 0) from bbox_size)),
      prev_bbox_btree as (select f.*
-                         from %[1]s f %[7]s
+                         from %[1]s f %[8]s
                          where f.minx &lt;= :maxx and f.maxx &gt;= :minx and f.miny &lt;= :maxy and f.maxy &gt;= :miny
                            and st_intersects((select * from given_bbox), castautomagic(f.%[4]s)) = 1
-                           and f.%[2]s &lt; :fid %[6]s
+                           and f.%[2]s &lt; :fid %[6]s %[7]s
                          order by f.%[2]s desc
                          limit (select iif(bbox_size == 'big', :limit, 0) from bbox_size)),
      prev as (select * from prev_bbox_rtree union all select * from prev_bbox_btree),
      nextprev as (select * from next union all select * from prev),
      nextprevfeat as (select *, lag(%[2]s, :limit) over (order by %[2]s) as prevfid, lead(%[2]s, :limit) over (order by %[2]s) as nextfid from nextprev)
-select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s limit :limit
+select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s %[7]s limit :limit
 `, table.TableName, g.fidColumn, g.maxBBoxSizeToUseWithRTree, table.GeometryColumnName,
-                selectClause, pfClause, btreeIndexHint) // don't add user input here, use named params for user input!
+                selectClause, temporalClause, pfClause, btreeIndexHint) // don't add user input here, use named params for user input!
 
         bboxAsWKT, err := wkt.EncodeString(criteria.Bbox)
         if err != nil </span><span class="cov0" title="0">{
@@ -2979,6 +3014,7 @@ select %[5]s from nextprevfeat where %[2]s &gt;= :fid %[6]s limit :limit
                 "miny":     criteria.Bbox.MinY(),
                 "bboxSrid": criteria.InputSRID}
         maps.Copy(namedParams, pfNamedParams)
+        maps.Copy(namedParams, temporalNamedParams)
         return bboxQuery, namedParams, nil</span>
 }
 
@@ -3012,6 +3048,17 @@ func propertyFiltersToSQL(pf map[string]string) (sql string, namedParams map[str
                         namedParams[namedParam] = v
                 }</span>
         }
+        <span class="cov8" title="1">return sql, namedParams</span>
+}
+
+func temporalCriteriaToSQL(temporalCriteria datasources.TemporalCriteria) (sql string, namedParams map[string]any) <span class="cov8" title="1">{
+        namedParams = make(map[string]any)
+        if !temporalCriteria.ReferenceDate.IsZero() </span><span class="cov0" title="0">{
+                namedParams["referenceDate"] = temporalCriteria.ReferenceDate
+                startDate := temporalCriteria.StartDateProperty
+                endDate := temporalCriteria.EndDateProperty
+                sql = fmt.Sprintf(" and \"%[1]s\" &lt;= :referenceDate and (\"%[2]s\" &gt;= :referenceDate or \"%[2]s\" is null)", startDate, endDate)
+        }</span>
         <span class="cov8" title="1">return sql, namedParams</span>
 }
 </pre>
@@ -3691,6 +3738,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 import (
         "net/http"
         "strconv"
+        "time"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
@@ -3734,6 +3782,7 @@ type featureCollectionPage struct {
         PrevLink        string
         NextLink        string
         Limit           int
+        ReferenceDate   *time.Time
         PropertyFilters map[string]string
 }
 
@@ -3747,8 +3796,8 @@ type featurePage struct {
 }
 
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collectionID string,
-        cursor domain.Cursors, featuresURL featureCollectionURL, limit int, propertyFilters map[string]string,
-        fc *domain.FeatureCollection) <span class="cov8" title="1">{
+        cursor domain.Cursors, featuresURL featureCollectionURL, limit int, referenceDate *time.Time,
+        propertyFilters map[string]string, fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
         collectionMetadata := collections[collectionID]
 
@@ -3764,7 +3813,11 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collect
                 },
         }...)
 
-        pageContent := &amp;featureCollectionPage{
+        if referenceDate.IsZero() </span><span class="cov8" title="1">{
+                referenceDate = nil
+        }</span>
+
+        <span class="cov8" title="1">pageContent := &amp;featureCollectionPage{
                 *fc,
                 collectionID,
                 collectionMetadata,
@@ -3772,12 +3825,13 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collect
                 featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatHTML),
                 featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatHTML),
                 limit,
+                referenceDate,
                 propertyFilters,
         }
 
         lang := hf.engine.CN.NegotiateLanguage(w, r)
-        hf.engine.RenderAndServePage(w, r, engine.ExpandTemplateKey(featuresKey, lang), pageContent, breadcrumbs)
-}</span>
+        hf.engine.RenderAndServePage(w, r, engine.ExpandTemplateKey(featuresKey, lang), pageContent, breadcrumbs)</span>
+}
 
 func (hf *htmlFeatures) feature(w http.ResponseWriter, r *http.Request, collectionID string, feat *domain.Feature) <span class="cov8" title="1">{
         collectionMetadata := collections[collectionID]
@@ -4177,6 +4231,8 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
 }</span>
 
 // Features serve a FeatureCollection with the given collectionId
+//
+//nolint:cyclop
 func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
         cfg := f.engine.Config
 
@@ -4194,8 +4250,15 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
                         cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID)}
-                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, propertyFilters, err := url.parse()
-                if err != nil </span><span class="cov8" title="1">{
+                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
+                var temporalCriteria ds.TemporalCriteria
+                if collection := collections[collectionID]; collection != nil &amp;&amp; collection.TemporalProperties != nil </span><span class="cov0" title="0">{
+                        temporalCriteria = ds.TemporalCriteria{
+                                ReferenceDate:     referenceDate,
+                                StartDateProperty: collection.TemporalProperties.StartDate,
+                                EndDateProperty:   collection.TemporalProperties.EndDate}
+                }</span>
+                <span class="cov8" title="1">if err != nil </span><span class="cov8" title="1">{
                         http.Error(w, err.Error(), http.StatusBadRequest)
                         return
                 }</span>
@@ -4207,12 +4270,13 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         // fast path
                         datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                         fc, newCursor, err = datasource.GetFeatures(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:          encodedCursor.Decode(url.checksum()),
-                                Limit:           limit,
-                                InputSRID:       inputSRID.GetOrDefault(),
-                                OutputSRID:      outputSRID.GetOrDefault(),
-                                Bbox:            bbox,
-                                PropertyFilters: propertyFilters,
+                                Cursor:           encodedCursor.Decode(url.checksum()),
+                                Limit:            limit,
+                                InputSRID:        inputSRID.GetOrDefault(),
+                                OutputSRID:       outputSRID.GetOrDefault(),
+                                Bbox:             bbox,
+                                TemporalCriteria: temporalCriteria,
+                                PropertyFilters:  propertyFilters,
                                 // Add filter, filter-lang
                         })
                         if err != nil </span><span class="cov0" title="0">{
@@ -4224,12 +4288,13 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         var fids []int64
                         datasource := f.datasources[DatasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
                         fids, newCursor, err = datasource.GetFeatureIDs(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:          encodedCursor.Decode(url.checksum()),
-                                Limit:           limit,
-                                InputSRID:       inputSRID.GetOrDefault(),
-                                OutputSRID:      outputSRID.GetOrDefault(),
-                                Bbox:            bbox,
-                                PropertyFilters: propertyFilters,
+                                Cursor:           encodedCursor.Decode(url.checksum()),
+                                Limit:            limit,
+                                InputSRID:        inputSRID.GetOrDefault(),
+                                OutputSRID:       outputSRID.GetOrDefault(),
+                                Bbox:             bbox,
+                                TemporalCriteria: temporalCriteria,
+                                PropertyFilters:  propertyFilters,
                                 // Add filter, filter-lang
                         })
                         if err == nil &amp;&amp; fids != nil </span><span class="cov8" title="1">{
@@ -4247,7 +4312,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
 
                 <span class="cov8" title="1">switch f.engine.CN.NegotiateFormat(r) </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
-                        f.html.features(w, r, collectionID, newCursor, url, limit, propertyFilters, fc)</span>
+                        f.html.features(w, r, collectionID, newCursor, url, limit, &amp;referenceDate, propertyFilters, fc)</span>
                 case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
                         f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
@@ -4525,6 +4590,7 @@ import (
         "sort"
         "strconv"
         "strings"
+        "time"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
@@ -4583,7 +4649,7 @@ type featureCollectionURL struct {
 
 // parse the given URL to values required to delivery a set of Features
 func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int, inputSRID SRID, outputSRID SRID,
-        contentCrs ContentCrs, bbox *geom.Extent, propertyFilters map[string]string, err error) <span class="cov8" title="1">{
+        contentCrs ContentCrs, bbox *geom.Extent, referenceDate time.Time, propertyFilters map[string]string, err error) <span class="cov8" title="1">{
 
         err = fc.validateNoUnknownParams()
         if err != nil </span><span class="cov8" title="1">{
@@ -4595,7 +4661,7 @@ func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limi
         contentCrs = parseCrsToContentCrs(fc.params)
         propertyFilters, pfErr := parsePropertyFilters(fc.configuredPropertyFilters, fc.params)
         bbox, bboxSRID, bboxErr := parseBbox(fc.params)
-        dateTimeErr := parseDateTime(fc.params)
+        referenceDate, dateTimeErr := parseDateTime(fc.params)
         _, filterSRID, filterErr := parseFilter(fc.params)
         inputSRID, inputSRIDErr := consolidateSRIDs(bboxSRID, filterSRID)
 
@@ -4845,11 +4911,16 @@ func parsePropertyFilters(configuredPropertyFilters []engine.PropertyFilter, par
         <span class="cov8" title="1">return propertyFilters, nil</span>
 }
 
-func parseDateTime(params url.Values) error <span class="cov8" title="1">{
-        if params.Get(dateTimeParam) != "" </span><span class="cov8" title="1">{
-                return errors.New("datetime param is currently not supported")
+// Support filtering on datetime: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameter_datetime
+func parseDateTime(params url.Values) (time.Time, error) <span class="cov8" title="1">{
+        datetime := params.Get(dateTimeParam)
+        if strings.Contains(datetime, "/") </span><span class="cov8" title="1">{
+                return time.Time{}, fmt.Errorf("datetime param '%s' represents an interval, intervals are currently not supported", datetime)
         }</span>
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">if datetime != "" </span><span class="cov8" title="1">{
+                return time.Parse(time.RFC3339, datetime)
+        }</span>
+        <span class="cov8" title="1">return time.Time{}, nil</span>
 }
 
 func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) <span class="cov8" title="1">{
