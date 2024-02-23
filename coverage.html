@@ -83,7 +83,7 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (74.2%)</option>
+				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (81.2%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.2%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.9%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -2477,18 +2477,20 @@ func assertIndexesExist(
                 }</span>
                 <span class="cov8" title="1">for _, coll := range configuredCollections </span><span class="cov8" title="1">{
                         if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov8" title="1">{
-                                // assert spatial b-tree index exists, this index substitutes the r-tree when querying large bounding boxes
-                                if err := assertIndexExists(table.TableName, db, spatialBtreeColumns); err != nil </span><span class="cov0" title="0">{
-                                        return err
-                                }</span>
-
                                 // assert temporal columns are indexed if configured
-                                <span class="cov8" title="1">if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov0" title="0">{
+                                if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov8" title="1">{
                                         temporalBtreeColumns := strings.Join([]string{coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
+                                        spatialBtreeColumns = strings.Join([]string{spatialBtreeColumns, coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
                                         if err := assertIndexExists(table.TableName, db, temporalBtreeColumns); err != nil </span><span class="cov0" title="0">{
                                                 return err
                                         }</span>
                                 }
+
+                                // assert spatial b-tree index exists, this index substitutes the r-tree when querying large bounding boxes
+                                // if temporal columns are configured, they must be included in this index as well
+                                <span class="cov8" title="1">if err := assertIndexExists(table.TableName, db, spatialBtreeColumns); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
 
                                 // assert the column for each property filter is indexed.
                                 <span class="cov8" title="1">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov8" title="1">{
@@ -4252,7 +4254,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID)}
                 encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
                 var temporalCriteria ds.TemporalCriteria
-                if collection := collections[collectionID]; collection != nil &amp;&amp; collection.TemporalProperties != nil </span><span class="cov0" title="0">{
+                if collection := collections[collectionID]; collection != nil &amp;&amp; collection.TemporalProperties != nil </span><span class="cov8" title="1">{
                         temporalCriteria = ds.TemporalCriteria{
                                 ReferenceDate:     referenceDate,
                                 StartDateProperty: collection.TemporalProperties.StartDate,
