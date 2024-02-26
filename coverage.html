@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (77.6%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.0%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (71.9%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (72.3%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -3057,7 +3057,7 @@ func propertyFiltersToSQL(pf map[string]string) (sql string, namedParams map[str
 
 func temporalCriteriaToSQL(temporalCriteria datasources.TemporalCriteria) (sql string, namedParams map[string]any) <span class="cov8" title="1">{
         namedParams = make(map[string]any)
-        if !temporalCriteria.ReferenceDate.IsZero() </span><span class="cov0" title="0">{
+        if !temporalCriteria.ReferenceDate.IsZero() </span><span class="cov8" title="1">{
                 namedParams["referenceDate"] = temporalCriteria.ReferenceDate
                 startDate := temporalCriteria.StartDateProperty
                 endDate := temporalCriteria.EndDateProperty
@@ -4253,8 +4253,11 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
-                        cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID)}
-                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
+                        cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID), false}
+                if collection := collections[collectionID]; collection != nil &amp;&amp; collection.TemporalProperties != nil </span><span class="cov8" title="1">{
+                        url.supportsDatetime = true
+                }</span>
+                <span class="cov8" title="1">encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
                 var temporalCriteria ds.TemporalCriteria
                 if collection := collections[collectionID]; collection != nil &amp;&amp; collection.TemporalProperties != nil </span><span class="cov8" title="1">{
                         temporalCriteria = ds.TemporalCriteria{
@@ -4649,6 +4652,7 @@ type featureCollectionURL struct {
         params                    url.Values
         limit                     engine.Limit
         configuredPropertyFilters []engine.PropertyFilter
+        supportsDatetime          bool
 }
 
 // parse the given URL to values required to delivery a set of Features
@@ -4665,7 +4669,7 @@ func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limi
         contentCrs = parseCrsToContentCrs(fc.params)
         propertyFilters, pfErr := parsePropertyFilters(fc.configuredPropertyFilters, fc.params)
         bbox, bboxSRID, bboxErr := parseBbox(fc.params)
-        referenceDate, dateTimeErr := parseDateTime(fc.params)
+        referenceDate, dateTimeErr := parseDateTime(fc.params, fc.supportsDatetime)
         _, filterSRID, filterErr := parseFilter(fc.params)
         inputSRID, inputSRIDErr := consolidateSRIDs(bboxSRID, filterSRID)
 
@@ -4916,14 +4920,17 @@ func parsePropertyFilters(configuredPropertyFilters []engine.PropertyFilter, par
 }
 
 // Support filtering on datetime: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameter_datetime
-func parseDateTime(params url.Values) (time.Time, error) <span class="cov8" title="1">{
+func parseDateTime(params url.Values, datetimeSupported bool) (time.Time, error) <span class="cov8" title="1">{
         datetime := params.Get(dateTimeParam)
-        if strings.Contains(datetime, "/") </span><span class="cov8" title="1">{
-                return time.Time{}, fmt.Errorf("datetime param '%s' represents an interval, intervals are currently not supported", datetime)
-        }</span>
-        <span class="cov8" title="1">if datetime != "" </span><span class="cov8" title="1">{
-                return time.Parse(time.RFC3339, datetime)
-        }</span>
+        if datetime != "" </span><span class="cov8" title="1">{
+                if !datetimeSupported </span><span class="cov8" title="1">{
+                        return time.Time{}, errors.New("datetime param is currently not supported for this collection")
+                }</span>
+                <span class="cov8" title="1">if strings.Contains(datetime, "/") </span><span class="cov8" title="1">{
+                        return time.Time{}, fmt.Errorf("datetime param '%s' represents an interval, intervals are currently not supported", datetime)
+                }</span>
+                <span class="cov8" title="1">return time.Parse(time.RFC3339, datetime)</span>
+        }
         <span class="cov8" title="1">return time.Time{}, nil</span>
 }
 
