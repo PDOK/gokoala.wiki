@@ -83,7 +83,7 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (95.5%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (81.2%)</option>
+				<option value="file14">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (79.4%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
@@ -2481,20 +2481,20 @@ func assertIndexesExist(
                                 if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov8" title="1">{
                                         temporalBtreeColumns := strings.Join([]string{coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
                                         spatialBtreeColumns = strings.Join([]string{spatialBtreeColumns, coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
-                                        if err := assertIndexExists(table.TableName, db, temporalBtreeColumns); err != nil </span><span class="cov0" title="0">{
+                                        if err := assertIndexExists(table.TableName, db, temporalBtreeColumns, true); err != nil </span><span class="cov0" title="0">{
                                                 return err
                                         }</span>
                                 }
 
                                 // assert spatial b-tree index exists, this index substitutes the r-tree when querying large bounding boxes
                                 // if temporal columns are configured, they must be included in this index as well
-                                <span class="cov8" title="1">if err := assertIndexExists(table.TableName, db, spatialBtreeColumns); err != nil </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if err := assertIndexExists(table.TableName, db, spatialBtreeColumns, true); err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
 
                                 // assert the column for each property filter is indexed.
                                 <span class="cov8" title="1">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov8" title="1">{
-                                        if err := assertIndexExists(table.TableName, db, propertyFilter.Name); err != nil </span><span class="cov0" title="0">{
+                                        if err := assertIndexExists(table.TableName, db, propertyFilter.Name, false); err != nil </span><span class="cov0" title="0">{
                                                 return err
                                         }</span>
                                 }
@@ -2505,7 +2505,7 @@ func assertIndexesExist(
         <span class="cov8" title="1">return nil</span>
 }
 
-func assertIndexExists(tableName string, db *sqlx.DB, columns string) error <span class="cov8" title="1">{
+func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool) error <span class="cov8" title="1">{
         query := fmt.Sprintf(`
 select group_concat(info.name) as indexed_columns
 from pragma_index_list('%s') as list,
@@ -2521,7 +2521,9 @@ group by list.name`, tableName)
                 var indexedColumns string
                 _ = rows.Scan(&amp;indexedColumns)
                 if columns == indexedColumns </span><span class="cov8" title="1">{
-                        exists = true
+                        exists = true // index on expected columns
+                }</span> else<span class="cov8" title="1"> if prefixMatch &amp;&amp; strings.HasPrefix(indexedColumns, columns) </span><span class="cov0" title="0">{
+                        exists = true // index with expected prefix columns
                 }</span>
         }
         <span class="cov8" title="1">defer rows.Close()
