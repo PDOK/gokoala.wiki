@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (72.3%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (74.4%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -4178,6 +4178,7 @@ import (
         "net/http"
         "strconv"
         "strings"
+        "sync"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/common/geospatial"
@@ -4208,6 +4209,11 @@ type DatasourceKey struct {
         collectionID string
 }
 
+type DatasourceConfig struct {
+        collections engine.GeoSpatialCollections
+        ds          engine.Datasource
+}
+
 type Features struct {
         engine      *engine.Engine
         datasources map[DatasourceKey]ds.Datasource
@@ -4218,7 +4224,7 @@ type Features struct {
 
 func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
         collections = cacheCollectionsMetadata(e)
-        datasources := configureDatasources(e)
+        datasources := createDatasources(e)
 
         rebuildOpenAPIForFeatures(e, datasources)
 
@@ -4395,32 +4401,56 @@ func cacheCollectionsMetadata(e *engine.Engine) map[string]*engine.GeoSpatialCol
         <span class="cov8" title="1">return result</span>
 }
 
-func configureDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span class="cov8" title="1">{
-        result := make(map[DatasourceKey]ds.Datasource, len(e.Config.OgcAPI.Features.Collections))
+func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span class="cov8" title="1">{
+        configured := make(map[DatasourceKey]*DatasourceConfig, len(e.Config.OgcAPI.Features.Collections))
 
         // configure collection specific datasources first
-        configureCollectionDatasources(e, result)
+        configureCollectionDatasources(e, configured)
         // now configure top-level datasources, for the whole dataset. But only when
         // there's no collection specific datasource already configured
-        configureTopLevelDatasources(e, result)
+        configureTopLevelDatasources(e, configured)
 
-        if len(result) == 0 </span><span class="cov0" title="0">{
+        if len(configured) == 0 </span><span class="cov0" title="0">{
                 log.Fatal("no datasource(s) configured for OGC API Features, check config")
         }</span>
-        <span class="cov8" title="1">return result</span>
+
+        // create datasource in parallel to minimize startup time (especially relevant
+        // when using GeoPackage datasources with cache warmup enabled)
+        <span class="cov8" title="1">created := make(map[DatasourceKey]ds.Datasource, len(configured))
+        var mutex sync.Mutex
+        var wg sync.WaitGroup
+        for key, config := range configured </span><span class="cov8" title="1">{
+                if config == nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">wg.Add(1)
+
+                k := key
+                cfg := config
+                go func() </span><span class="cov8" title="1">{
+                        defer wg.Done()
+                        createdDatasource := newDatasource(e, cfg.collections, cfg.ds)
+
+                        mutex.Lock()
+                        created[k] = createdDatasource
+                        mutex.Unlock()
+                }</span>()
+        }
+        <span class="cov8" title="1">wg.Wait()
+        return created</span>
 }
 
-func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]ds.Datasource) <span class="cov8" title="1">{
+func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*DatasourceConfig) <span class="cov8" title="1">{
         cfg := e.Config.OgcAPI.Features
         if cfg.Datasources == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">var defaultDS ds.Datasource
+        <span class="cov8" title="1">var defaultDS *DatasourceConfig
         for _, coll := range cfg.Collections </span><span class="cov8" title="1">{
                 key := DatasourceKey{srid: wgs84SRID, collectionID: coll.ID}
                 if result[key] == nil </span><span class="cov8" title="1">{
                         if defaultDS == nil </span><span class="cov8" title="1">{
-                                defaultDS = newDatasource(e, cfg.Collections, cfg.Datasources.DefaultWGS84)
+                                defaultDS = &amp;DatasourceConfig{cfg.Collections, cfg.Datasources.DefaultWGS84}
                         }</span>
                         <span class="cov8" title="1">result[key] = defaultDS</span>
                 }
@@ -4434,19 +4464,19 @@ func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]ds.
                         }</span>
                         <span class="cov8" title="1">key := DatasourceKey{srid: srid, collectionID: coll.ID}
                         if result[key] == nil </span><span class="cov8" title="1">{
-                                result[key] = newDatasource(e, cfg.Collections, additional.Datasource)
+                                result[key] = &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
                         }</span>
                 }
         }
 }
 
-func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]ds.Datasource) <span class="cov8" title="1">{
+func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]*DatasourceConfig) <span class="cov8" title="1">{
         cfg := e.Config.OgcAPI.Features
         for _, coll := range cfg.Collections </span><span class="cov8" title="1">{
                 if coll.Features == nil || coll.Features.Datasources == nil </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov0" title="0">defaultDS := newDatasource(e, cfg.Collections, coll.Features.Datasources.DefaultWGS84)
+                <span class="cov0" title="0">defaultDS := &amp;DatasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
                 result[DatasourceKey{srid: wgs84SRID, collectionID: coll.ID}] = defaultDS
 
                 for _, additional := range coll.Features.Datasources.Additional </span><span class="cov0" title="0">{
@@ -4454,7 +4484,7 @@ func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]d
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
-                        <span class="cov0" title="0">additionalDS := newDatasource(e, cfg.Collections, additional.Datasource)
+                        <span class="cov0" title="0">additionalDS := &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
                         result[DatasourceKey{srid: srid, collectionID: coll.ID}] = additionalDS</span>
                 }
         }
