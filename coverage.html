@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (74.4%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (75.4%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -4176,6 +4176,7 @@ import (
         "fmt"
         "log"
         "net/http"
+        "os"
         "strconv"
         "strings"
         "sync"
@@ -4417,13 +4418,21 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
         // create datasource in parallel to minimize startup time (especially relevant
         // when using GeoPackage datasources with cache warmup enabled)
         <span class="cov8" title="1">created := make(map[DatasourceKey]ds.Datasource, len(configured))
+
+        concurrencyLimitEnv, exists := os.LookupEnv("INIT_DATASOURCES_PARALLELISM")
+        if !exists </span><span class="cov8" title="1">{
+                concurrencyLimitEnv = "5"
+        }</span>
+        <span class="cov8" title="1">concurrencyLimit, _ := strconv.Atoi(concurrencyLimitEnv)
+        semaphore := make(chan struct{}, concurrencyLimit)
         var mutex sync.Mutex
         var wg sync.WaitGroup
         for key, config := range configured </span><span class="cov8" title="1">{
                 if config == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov8" title="1">wg.Add(1)
+                <span class="cov8" title="1">semaphore &lt;- struct{}{} // acquire
+                wg.Add(1)
 
                 k := key
                 cfg := config
@@ -4434,6 +4443,7 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
                         mutex.Lock()
                         created[k] = createdDatasource
                         mutex.Unlock()
+                        &lt;-semaphore // release
                 }</span>()
         }
         <span class="cov8" title="1">wg.Wait()
