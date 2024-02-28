@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_local.go (55.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (80.0%)</option>
+				<option value="file17">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (79.5%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/PDOK/gokoala/ogc/features/json.go (70.9%)</option>
 				
-				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (75.4%)</option>
+				<option value="file29">github.com/PDOK/gokoala/ogc/features/main.go (72.5%)</option>
 				
 				<option value="file30">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -2761,9 +2761,12 @@ func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.G
                 log.Fatal(err)
         }</span>
         <span class="cov8" title="1">if warmUp </span><span class="cov0" title="0">{
-                if err = warmUpFeatureTables(collections, g.featureTableByCollectionID, g.backend.getDB()); err != nil </span><span class="cov0" title="0">{
-                        log.Fatal(err)
-                }</span>
+                // perform warmup async since it can take a long time
+                go func() </span><span class="cov0" title="0">{
+                        if err = warmUpFeatureTables(collections, g.featureTableByCollectionID, g.backend.getDB()); err != nil </span><span class="cov0" title="0">{
+                                log.Fatal(err)
+                        }</span>
+                }()
         }
         <span class="cov8" title="1">return g</span>
 }
@@ -4176,10 +4179,8 @@ import (
         "fmt"
         "log"
         "net/http"
-        "os"
         "strconv"
         "strings"
-        "sync"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/common/geospatial"
@@ -4415,39 +4416,14 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
                 log.Fatal("no datasource(s) configured for OGC API Features, check config")
         }</span>
 
-        // create datasource in parallel to minimize startup time (especially relevant
-        // when using GeoPackage datasources with cache warmup enabled)
         <span class="cov8" title="1">created := make(map[DatasourceKey]ds.Datasource, len(configured))
-
-        concurrencyLimitEnv, exists := os.LookupEnv("INIT_DATASOURCES_PARALLELISM")
-        if !exists </span><span class="cov8" title="1">{
-                concurrencyLimitEnv = "5"
-        }</span>
-        <span class="cov8" title="1">concurrencyLimit, _ := strconv.Atoi(concurrencyLimitEnv)
-        semaphore := make(chan struct{}, concurrencyLimit)
-        var mutex sync.Mutex
-        var wg sync.WaitGroup
-        for key, config := range configured </span><span class="cov8" title="1">{
-                if config == nil </span><span class="cov0" title="0">{
+        for k, cfg := range configured </span><span class="cov8" title="1">{
+                if cfg == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov8" title="1">semaphore &lt;- struct{}{} // acquire
-                wg.Add(1)
-
-                k := key
-                cfg := config
-                go func() </span><span class="cov8" title="1">{
-                        defer wg.Done()
-                        createdDatasource := newDatasource(e, cfg.collections, cfg.ds)
-
-                        mutex.Lock()
-                        created[k] = createdDatasource
-                        mutex.Unlock()
-                        &lt;-semaphore // release
-                }</span>()
+                <span class="cov8" title="1">created[k] = newDatasource(e, cfg.collections, cfg.ds)</span>
         }
-        <span class="cov8" title="1">wg.Wait()
-        return created</span>
+        <span class="cov8" title="1">return created</span>
 }
 
 func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*DatasourceConfig) <span class="cov8" title="1">{
