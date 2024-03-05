@@ -3,7 +3,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-		<title>engine: Go Coverage Report</title>
+		<title>config: Go Coverage Report</title>
 		<style>
 			body {
 				background: black;
@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/engine/config.go (90.1%)</option>
+				<option value="file0">github.com/PDOK/gokoala/config/config.go (90.1%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/engine/contentnegotiation.go (75.7%)</option>
 				
@@ -139,7 +139,7 @@
 		</div>
 		<div id="content">
 		
-		<pre class="file" id="file0" style="display: none">package engine
+		<pre class="file" id="file0" style="display: none">package config
 
 import (
         "errors"
@@ -165,7 +165,7 @@ import (
 )
 
 const (
-        cookieMaxAge = 60 * 60 * 24
+        CookieMaxAge = 60 * 60 * 24
 )
 
 func NewConfig(configFile string) (*Config, error) <span class="cov8" title="1">{
@@ -201,7 +201,7 @@ func setDefaults(config *Config) error <span class="cov8" title="1">{
                 return fmt.Errorf("failed to set default configuration: %w", err)
         }</span>
 
-        <span class="cov8" title="1">config.CookieMaxAge = cookieMaxAge
+        <span class="cov8" title="1">config.CookieMaxAge = CookieMaxAge
 
         if len(config.AvailableLanguages) == 0 </span><span class="cov8" title="1">{
                 config.AvailableLanguages = append(config.AvailableLanguages, language.Dutch) // default to Dutch only
@@ -710,6 +710,7 @@ import (
         "log"
         "net/http"
 
+        "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/engine/util"
         "github.com/elnormous/contenttype"
         "golang.org/x/text/language"
@@ -906,7 +907,7 @@ func setLanguageCookie(w http.ResponseWriter, lang string) <span class="cov8" ti
                 Name:     languageParam,
                 Value:    lang,
                 Path:     "/",
-                MaxAge:   cookieMaxAge,
+                MaxAge:   config.CookieMaxAge,
                 SameSite: http.SameSiteStrictMode,
                 Secure:   true,
         }
@@ -965,6 +966,8 @@ import (
         texttemplate "text/template"
         "time"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/go-chi/chi/v5"
         "github.com/go-chi/chi/v5/middleware"
 )
@@ -986,7 +989,7 @@ const (
 
 // Engine encapsulates shared non-OGC API specific logic
 type Engine struct {
-        Config    *Config
+        Config    *config.Config
         OpenAPI   *OpenAPI
         Templates *Templates
         CN        *ContentNegotiation
@@ -997,7 +1000,7 @@ type Engine struct {
 
 // NewEngine builds a new Engine
 func NewEngine(configFile string, openAPIFile string, enableTrailingSlash bool, enableCORS bool) (*Engine, error) <span class="cov8" title="1">{
-        config, err := NewConfig(configFile)
+        config, err := config.NewConfig(configFile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -1005,7 +1008,7 @@ func NewEngine(configFile string, openAPIFile string, enableTrailingSlash bool, 
 }
 
 // NewEngineWithConfig builds a new Engine
-func NewEngineWithConfig(config *Config, openAPIFile string, enableTrailingSlash bool, enableCORS bool) *Engine <span class="cov8" title="1">{
+func NewEngineWithConfig(config *config.Config, openAPIFile string, enableTrailingSlash bool, enableCORS bool) *Engine <span class="cov8" title="1">{
         contentNegotiation := newContentNegotiation(config.AvailableLanguages)
         templates := newTemplates(config)
         openAPI := newOpenAPI(config, []string{openAPIFile}, nil)
@@ -1341,6 +1344,8 @@ import (
         "strings"
         texttemplate "text/template"
 
+        gokoalaconfig "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine/util"
         "github.com/getkin/kin-openapi/openapi3"
         "github.com/getkin/kin-openapi/openapi3filter"
@@ -1364,12 +1369,12 @@ type OpenAPI struct {
         spec     *openapi3.T
         SpecJSON []byte
 
-        config            *Config
+        config            *gokoalaconfig.Config
         router            routers.Router
         extraOpenAPIFiles []string
 }
 
-func newOpenAPI(config *Config, extraOpenAPIFiles []string, openAPIParams any) *OpenAPI <span class="cov8" title="1">{
+func newOpenAPI(config *gokoalaconfig.Config, extraOpenAPIFiles []string, openAPIParams any) *OpenAPI <span class="cov8" title="1">{
         setupRequestResponseValidation()
         ctx := context.Background()
 
@@ -1453,7 +1458,7 @@ func setupRequestResponseValidation() <span class="cov8" title="1">{
 //
 // The OpenAPI spec optionally provided through the CLI should be the second (after preamble) item in the
 // `files` slice since it allows the user to override other/default specs.
-func mergeSpecs(ctx context.Context, config *Config, files []string, params any) (*openapi3.T, []byte) <span class="cov8" title="1">{
+func mergeSpecs(ctx context.Context, config *gokoalaconfig.Config, files []string, params any) (*openapi3.T, []byte) <span class="cov8" title="1">{
         loader := &amp;openapi3.Loader{Context: ctx, IsExternalRefsAllowed: false}
 
         if len(files) &lt; 1 </span><span class="cov0" title="0">{
@@ -1510,7 +1515,7 @@ func newOpenAPIRouter(doc *openapi3.T) routers.Router <span class="cov8" title="
         <span class="cov8" title="1">return openAPIRouter</span>
 }
 
-func renderOpenAPITemplate(config *Config, fileName string, params any) []byte <span class="cov8" title="1">{
+func renderOpenAPITemplate(config *gokoalaconfig.Config, fileName string, params any) []byte <span class="cov8" title="1">{
         file := filepath.Clean(fileName)
         parsed := texttemplate.Must(texttemplate.New(filepath.Base(file)).Funcs(globalTemplateFuncs).ParseFiles(file))
 
@@ -1680,6 +1685,8 @@ import (
         "strings"
         texttemplate "text/template"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine/util"
         sprig "github.com/go-task/slim-sprig"
         gomarkdown "github.com/gomarkdown/markdown"
@@ -1730,7 +1737,7 @@ type TemplateKey struct {
 // TemplateData the data/variables passed as an argument into the template.
 type TemplateData struct {
         // Config set during startup based on the given config file
-        Config *Config
+        Config *config.Config
 
         // Params optional parameters not part of GoKoala's config file. You can use
         // this to provide extra data to a template at rendering time.
@@ -1812,11 +1819,11 @@ type Templates struct {
         // We prefer pre-rendered templates whenever possible. These are stored in this map.
         RenderedTemplates map[TemplateKey][]byte
 
-        config     *Config
+        config     *config.Config
         localizers map[language.Tag]i18n.Localizer
 }
 
-func newTemplates(config *Config) *Templates <span class="cov8" title="1">{
+func newTemplates(config *config.Config) *Templates <span class="cov8" title="1">{
         templates := &amp;Templates{
                 ParsedTemplates:   make(map[TemplateKey]any),
                 RenderedTemplates: make(map[TemplateKey][]byte),
@@ -2458,13 +2465,14 @@ import (
         "fmt"
         "strings"
 
-        "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/config"
+
         "github.com/jmoiron/sqlx"
 )
 
 // assertIndexesExist asserts required indexes in the GeoPackage exists
 func assertIndexesExist(
-        configuredCollections engine.GeoSpatialCollections,
+        configuredCollections config.GeoSpatialCollections,
         featureTableByCollectionID map[string]*featureTable,
         db *sqlx.DB, fidColumn string) error <span class="cov8" title="1">{
 
@@ -2543,8 +2551,9 @@ import (
         "fmt"
         "log"
 
+        "github.com/PDOK/gokoala/config"
+
         cloudsqlitevfs "github.com/PDOK/go-cloud-sqlite-vfs"
-        "github.com/PDOK/gokoala/engine"
         "github.com/jmoiron/sqlx"
 )
 
@@ -2558,7 +2567,7 @@ type cloudGeoPackage struct {
         cloudVFS *cloudsqlitevfs.VFS
 }
 
-func newCloudBackedGeoPackage(gpkg *engine.GeoPackageCloud) geoPackageBackend <span class="cov0" title="0">{
+func newCloudBackedGeoPackage(gpkg *config.GeoPackageCloud) geoPackageBackend <span class="cov0" title="0">{
         cacheDir, err := gpkg.CacheDir()
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("invalid cache dir, error: %v", err)
@@ -2611,7 +2620,8 @@ import (
         "fmt"
         "log"
 
-        "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/config"
+
         "github.com/jmoiron/sqlx"
 )
 
@@ -2620,7 +2630,7 @@ type localGeoPackage struct {
         db *sqlx.DB
 }
 
-func newLocalGeoPackage(gpkg *engine.GeoPackageLocal) geoPackageBackend <span class="cov8" title="1">{
+func newLocalGeoPackage(gpkg *config.GeoPackageLocal) geoPackageBackend <span class="cov8" title="1">{
         db, err := sqlx.Open(sqliteDriverName, fmt.Sprintf("file:%s?mode=ro", gpkg.File))
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to open GeoPackage: %v", err)
@@ -2655,7 +2665,8 @@ import (
         "sync"
         "time"
 
-        "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine/util"
         "github.com/PDOK/gokoala/ogc/features/datasources"
         "github.com/PDOK/gokoala/ogc/features/domain"
@@ -2723,7 +2734,7 @@ type GeoPackage struct {
         maxBBoxSizeToUseWithRTree  int
 }
 
-func NewGeoPackage(collections engine.GeoSpatialCollections, gpkgConfig engine.GeoPackage) *GeoPackage <span class="cov8" title="1">{
+func NewGeoPackage(collections config.GeoSpatialCollections, gpkgConfig config.GeoPackage) *GeoPackage <span class="cov8" title="1">{
         loadDriver()
 
         g := &amp;GeoPackage{}
@@ -3076,7 +3087,8 @@ import (
         "errors"
         "fmt"
 
-        "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/config"
+
         "github.com/jmoiron/sqlx"
 )
 
@@ -3114,7 +3126,7 @@ spatialite_target_cpu() as arch`).StructScan(&amp;m)
 // collection ID -&gt; feature table metadata. We match each feature table to the collection ID by looking at the
 // 'identifier' column. Also in case there's no exact match between 'collection ID' and 'identifier' we use
 // the explicitly configured table name.
-func readGpkgContents(collections engine.GeoSpatialCollections, db *sqlx.DB) (map[string]*featureTable, error) <span class="cov8" title="1">{
+func readGpkgContents(collections config.GeoSpatialCollections, db *sqlx.DB) (map[string]*featureTable, error) <span class="cov8" title="1">{
         query := `
 select
         c.table_name, c.data_type, c.identifier, c.description, c.last_change,
@@ -3184,7 +3196,7 @@ func readFeatureTableInfo(db *sqlx.DB, table featureTable) error <span class="co
         <span class="cov8" title="1">return nil</span>
 }
 
-func hasMatchingTableName(collection engine.GeoSpatialCollection, row featureTable) bool <span class="cov8" title="1">{
+func hasMatchingTableName(collection config.GeoSpatialCollection, row featureTable) bool <span class="cov8" title="1">{
         return collection.Features != nil &amp;&amp; collection.Features.TableName != nil &amp;&amp;
                 row.Identifier == *collection.Features.TableName
 }</span>
@@ -3247,14 +3259,15 @@ import (
         "fmt"
         "log"
 
-        "github.com/PDOK/gokoala/engine"
+        "github.com/PDOK/gokoala/config"
+
         "github.com/jmoiron/sqlx"
 )
 
 // warmUpFeatureTables executes a warmup query to speedup subsequent queries.
 // This encompasses traversing index(es) to fill the local cache.
 func warmUpFeatureTables(
-        configuredCollections engine.GeoSpatialCollections,
+        configuredCollections config.GeoSpatialCollections,
         featureTableByCollectionID map[string]*featureTable,
         db *sqlx.DB) error <span class="cov0" title="0">{
 
@@ -3747,6 +3760,8 @@ import (
         "strconv"
         "time"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
 )
@@ -3784,7 +3799,7 @@ type featureCollectionPage struct {
         domain.FeatureCollection
 
         CollectionID    string
-        Metadata        *engine.GeoSpatialCollectionMetadata
+        Metadata        *config.GeoSpatialCollectionMetadata
         Cursor          domain.Cursors
         PrevLink        string
         NextLink        string
@@ -3799,7 +3814,7 @@ type featurePage struct {
 
         CollectionID string
         FeatureID    int64
-        Metadata     *engine.GeoSpatialCollectionMetadata
+        Metadata     *config.GeoSpatialCollectionMetadata
 }
 
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collectionID string,
@@ -3871,7 +3886,7 @@ func (hf *htmlFeatures) feature(w http.ResponseWriter, r *http.Request, collecti
         hf.engine.RenderAndServePage(w, r, engine.ExpandTemplateKey(featureKey, lang), pageContent, breadcrumbs)
 }</span>
 
-func getCollectionTitle(collectionID string, metadata *engine.GeoSpatialCollectionMetadata) string <span class="cov8" title="1">{
+func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollectionMetadata) string <span class="cov8" title="1">{
         title := collectionID
         if metadata != nil &amp;&amp; metadata.Title != nil </span><span class="cov8" title="1">{
                 title = *metadata.Title
@@ -4182,6 +4197,8 @@ import (
         "strconv"
         "strings"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/common/geospatial"
         ds "github.com/PDOK/gokoala/ogc/features/datasources"
@@ -4202,7 +4219,7 @@ const (
 )
 
 var (
-        collections            map[string]*engine.GeoSpatialCollectionMetadata
+        collections            map[string]*config.GeoSpatialCollectionMetadata
         emptyFeatureCollection = &amp;domain.FeatureCollection{Features: make([]*domain.Feature, 0)}
 )
 
@@ -4212,8 +4229,8 @@ type DatasourceKey struct {
 }
 
 type DatasourceConfig struct {
-        collections engine.GeoSpatialCollections
-        ds          engine.Datasource
+        collections config.GeoSpatialCollections
+        ds          config.Datasource
 }
 
 type Features struct {
@@ -4395,8 +4412,8 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
         }
 }
 
-func cacheCollectionsMetadata(e *engine.Engine) map[string]*engine.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
-        result := make(map[string]*engine.GeoSpatialCollectionMetadata)
+func cacheCollectionsMetadata(e *engine.Engine) map[string]*config.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
+        result := make(map[string]*config.GeoSpatialCollectionMetadata)
         for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov8" title="1">{
                 result[collection.ID] = collection.Metadata
         }</span>
@@ -4476,7 +4493,7 @@ func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]*
         }
 }
 
-func newDatasource(e *engine.Engine, coll engine.GeoSpatialCollections, dsConfig engine.Datasource) ds.Datasource <span class="cov8" title="1">{
+func newDatasource(e *engine.Engine, coll config.GeoSpatialCollections, dsConfig config.Datasource) ds.Datasource <span class="cov8" title="1">{
         var datasource ds.Datasource
         if dsConfig.GeoPackage != nil </span><span class="cov8" title="1">{
                 datasource = geopackage.NewGeoPackage(coll, *dsConfig.GeoPackage)
@@ -4522,6 +4539,8 @@ import (
         "log"
         "strings"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine"
         ds "github.com/PDOK/gokoala/ogc/features/datasources"
 )
@@ -4545,7 +4564,7 @@ func rebuildOpenAPIForFeatures(e *engine.Engine, datasources map[DatasourceKey]d
         })</span>
 }
 
-func createPropertyFiltersByCollection(config *engine.OgcAPIFeatures,
+func createPropertyFiltersByCollection(config *config.OgcAPIFeatures,
         datasources map[DatasourceKey]ds.Datasource) (map[string][]OpenAPIPropertyFilter, error) <span class="cov8" title="1">{
 
         result := make(map[string][]OpenAPIPropertyFilter)
@@ -4615,6 +4634,8 @@ import (
         "strings"
         "time"
 
+        "github.com/PDOK/gokoala/config"
+
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/features/domain"
         "github.com/go-spatial/geom"
@@ -4666,8 +4687,8 @@ func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
 type featureCollectionURL struct {
         baseURL                   url.URL
         params                    url.Values
-        limit                     engine.Limit
-        configuredPropertyFilters []engine.PropertyFilter
+        limit                     config.Limit
+        configuredPropertyFilters []config.PropertyFilter
         supportsDatetime          bool
 }
 
@@ -4835,7 +4856,7 @@ func consolidateSRIDs(bboxSRID SRID, filterSRID SRID) (inputSRID SRID, err error
         <span class="cov8" title="1">return inputSRID, err</span>
 }
 
-func parseLimit(params url.Values, limitCfg engine.Limit) (int, error) <span class="cov8" title="1">{
+func parseLimit(params url.Values, limitCfg config.Limit) (int, error) <span class="cov8" title="1">{
         limit := limitCfg.Default
         var err error
         if params.Get(limitParam) != "" </span><span class="cov8" title="1">{
@@ -4914,7 +4935,7 @@ func parseCrsToSRID(params url.Values, paramName string) (SRID, error) <span cla
 }
 
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
-func parsePropertyFilters(configuredPropertyFilters []engine.PropertyFilter, params url.Values) (map[string]string, error) <span class="cov8" title="1">{
+func parsePropertyFilters(configuredPropertyFilters []config.PropertyFilter, params url.Values) (map[string]string, error) <span class="cov8" title="1">{
         propertyFilters := make(map[string]string)
         for _, cpf := range configuredPropertyFilters </span><span class="cov8" title="1">{
                 pf := params.Get(cpf.Name)
@@ -4969,6 +4990,8 @@ import (
         "net/http"
         "net/url"
         "strings"
+
+        "github.com/PDOK/gokoala/config"
 
         "github.com/PDOK/gokoala/engine"
         "github.com/PDOK/gokoala/ogc/common/geospatial"
@@ -5094,7 +5117,7 @@ func (t *ThreeDimensionalGeoVolumes) reverseProxy(w http.ResponseWriter, r *http
         <span class="cov8" title="1">t.engine.ReverseProxy(w, r, target, prefer204, contentTypeOverwrite)</span>
 }
 
-func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpatialCollection, error) <span class="cov8" title="1">{
+func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpatialCollection, error) <span class="cov8" title="1">{
         for _, collection := range t.engine.Config.OgcAPI.GeoVolumes.Collections </span><span class="cov8" title="1">{
                 if collection.ID == cid </span><span class="cov8" title="1">{
                         return &amp;collection, nil
@@ -5108,6 +5131,8 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*engine.GeoSpat
 
 import (
         "net/http"
+
+        "github.com/PDOK/gokoala/config"
 
         "github.com/PDOK/gokoala/engine"
 )
@@ -5124,7 +5149,7 @@ func NewProcesses(e *engine.Engine) *Processes <span class="cov8" title="1">{
         return processes
 }</span>
 
-func (p *Processes) forwarder(processServer engine.YAMLURL) http.HandlerFunc <span class="cov8" title="1">{
+func (p *Processes) forwarder(processServer config.YAMLURL) http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                 targetURL := *processServer.URL
                 targetURL.Path = processServer.URL.Path + r.URL.Path
