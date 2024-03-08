@@ -732,15 +732,16 @@ const (
         MediaTypeJSONFG        = "application/vnd.ogc.fg+json" // https://docs.ogc.org/per/21-017r1.html#toc17
         MediaTypeQuantizedMesh = "application/vnd.quantized-mesh"
 
-        FormatHTML        = "html"
-        FormatJSON        = "json"
-        FormatTileJSON    = "tilejson"
-        FormatMVT         = "pbf" // could also be 'mvt', but 'pbf' is more widely used
-        FormatMapboxStyle = "mapbox"
-        FormatCustomStyle = "custom"
-        FormatSLD         = "sld10"
-        FormatGeoJSON     = "geojson" // ?=json should also work for geojson
-        FormatJSONFG      = "jsonfg"
+        FormatHTML           = "html"
+        FormatJSON           = "json"
+        FormatTileJSON       = "tilejson"
+        FormatMVT            = "mvt"
+        FormatMVTAlternative = "pbf"
+        FormatMapboxStyle    = "mapbox"
+        FormatCustomStyle    = "custom"
+        FormatSLD            = "sld10"
+        FormatGeoJSON        = "geojson" // ?=json should also work for geojson
+        FormatJSONFG         = "jsonfg"
 )
 
 var (
@@ -5320,7 +5321,7 @@ const (
         tilesLocalPath          = "tiles/"
         tileMatrixSetsPath      = "/tileMatrixSets"
         tileMatrixSetsLocalPath = "tileMatrixSets/"
-        defaultTilesTmpl        = "{tms}/{z}/{x}/{y}." + engine.FormatMVT
+        defaultTilesTmpl        = "{tms}/{z}/{x}/{y}." + engine.FormatMVTAlternative
 )
 
 type Tiles struct {
@@ -5445,7 +5446,8 @@ func (t *Tiles) Tile() http.HandlerFunc <span class="cov8" title="1">{
                 // We support content negotiation using Accept header and ?f= param, but also
                 // using the .pbf extension. This is for backwards compatibility.
                 if !strings.HasSuffix(tileCol, ".pbf") </span><span class="cov8" title="1">{
-                        if t.engine.CN.NegotiateFormat(r) != "mvt" </span><span class="cov8" title="1">{
+                        // if no format is specified, default to mvt
+                        if format := strings.Replace(t.engine.CN.NegotiateFormat(r), engine.FormatJSON, engine.FormatMVT, 1); format != engine.FormatMVT &amp;&amp; format != engine.FormatMVTAlternative </span><span class="cov8" title="1">{
                                 http.Error(w, "Specify tile format. Currently only"+
                                         " Mapbox Vector Tiles (?f=mvt) tiles are supported", http.StatusBadRequest)
                                 return
