@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file1">github.com/PDOK/gokoala/config/config.go (89.0%)</option>
+				<option value="file1">github.com/PDOK/gokoala/config/config.go (86.0%)</option>
 				
 				<option value="file2">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -245,6 +245,10 @@ func NewConfig(configFile string) (*Config, error) <span class="cov8" title="1">
         if err != nil </span><span class="cov8" title="1">{
                 return nil, fmt.Errorf("failed to unmarshal config file, error: %w", err)
         }</span>
+        <span class="cov8" title="1">err = validateLocalPaths(config)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("validation error in config file, error: %w", err)
+        }</span>
         <span class="cov8" title="1">return config, nil</span>
 }
 
@@ -264,6 +268,10 @@ func (c *Config) UnmarshalYAML(unmarshal func(interface{}) error) error <span cl
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
+
+func (c *Config) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
+        return yaml.Unmarshal(b, c)
+}</span>
 
 func setDefaults(config *Config) error <span class="cov8" title="1">{
         // process 'default' tags
@@ -317,6 +325,27 @@ func validateCollectionsTemporalConfig(collections GeoSpatialCollections) error 
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
+
+// validateLocalPaths validates the existence of local paths.
+// Not suitable for general validation while unmarshalling.
+// Because that could happen on another machine.
+func validateLocalPaths(config *Config) error <span class="cov8" title="1">{
+        // Could use a deep dive and reflection.
+        // But the settings with a path are not recursive and relatively limited in numbers.
+        // GeoPackageCloudCache.Path is not verified. It will be created anyway in cloud_sqlite_vfs.createCacheDir during startup time.
+        if config.Resources != nil &amp;&amp; config.Resources.Directory != "" &amp;&amp; !isExistingLocalDir(config.Resources.Directory) </span><span class="cov0" title="0">{
+                return errors.New("Config.Resources.Directory should be an existing directory: " + config.Resources.Directory)
+        }</span>
+        <span class="cov8" title="1">if config.OgcAPI.Styles != nil &amp;&amp; !isExistingLocalDir(config.OgcAPI.Styles.MapboxStylesPath) </span><span class="cov0" title="0">{
+                return errors.New("Config.OgcAPI.Styles.MapboxStylesPath should be an existing directory: " + config.OgcAPI.Styles.MapboxStylesPath)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func isExistingLocalDir(path string) bool <span class="cov8" title="1">{
+        fileInfo, err := os.Stat(path)
+        return err == nil &amp;&amp; fileInfo.IsDir()
+}</span>
 
 // +kubebuilder:object:generate=true
 type Config struct {
@@ -404,7 +433,7 @@ type Resources struct {
         URL URL `yaml:"url" json:"url" validate:"required_without=Directory,omitempty,url"`
         // This is optional if URL is set
         // +optional
-        Directory string `yaml:"directory" json:"directory" validate:"required_without=URL,omitempty,dir"`
+        Directory string `yaml:"directory" json:"directory" validate:"required_without=URL,omitempty,dirpath|filepath"`
 }
 
 // +kubebuilder:object:generate=true
@@ -539,7 +568,7 @@ type OgcAPITiles struct {
 // +kubebuilder:object:generate=true
 type OgcAPIStyles struct {
         Default          string `yaml:"default" json:"default" validate:"required"`
-        MapboxStylesPath string `yaml:"mapboxStylesPath" json:"mapboxStylesPath" validate:"required,dir"`
+        MapboxStylesPath string `yaml:"mapboxStylesPath" json:"mapboxStylesPath" validate:"required,dirpath|filepath"`
         // based on OGC API Styles Requirement 7B
         SupportedStyles []StyleMetadata `yaml:"supportedStyles" json:"supportedStyles" validate:"required"`
 }
@@ -721,7 +750,7 @@ func (gc *GeoPackageCloud) CacheDir() (string, error) <span class="cov8" title="
 type GeoPackageCloudCache struct {
         // optional path to directory for caching cloud-backed GeoPackage blocks, when omitted a temp dir will be used.
         // +optional
-        Path *string `yaml:"path" json:"path" validate:"omitempty,dir"`
+        Path *string `yaml:"path" json:"path" validate:"omitempty,dirpath|filepath"`
 
         // max size of the local cache. Accepts human-readable size such as 100Mb, 4Gb, 1Tb, etc. When omitted 1Gb is used.
         // +kubebuilder:default="1Gb"
@@ -881,7 +910,7 @@ type Duration struct {
         time.Duration
 }
 
-func (d *Duration) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+func (d Duration) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
         return json.Marshal(d.Duration.String())
 }</span>
 
@@ -889,7 +918,7 @@ func (d *Duration) UnmarshalJSON(b []byte) error <span class="cov8" title="1">{
         return yaml.Unmarshal(b, &amp;d.Duration)
 }</span>
 
-func (d *Duration) MarshalYAML() (interface{}, error) <span class="cov8" title="1">{
+func (d Duration) MarshalYAML() (interface{}, error) <span class="cov8" title="1">{
         return d.Duration, nil
 }</span>
 
@@ -928,7 +957,7 @@ type Language struct {
 }
 
 // MarshalJSON turn language tag into JSON
-func (l *Language) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+func (l Language) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
         return json.Marshal(l.Tag.String())
 }</span>
 
@@ -997,7 +1026,8 @@ func (u *URL) UnmarshalYAML(unmarshal func(any) error) error <span class="cov8" 
 }
 
 // MarshalJSON turns URL into JSON.
-func (u *URL) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+// Value instead of pointer receiver because only that way it can be used for both.
+func (u URL) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
         if u.URL == nil </span><span class="cov8" title="1">{
                 return json.Marshal("")
         }</span>
@@ -1011,7 +1041,8 @@ func (u *URL) UnmarshalJSON(b []byte) error <span class="cov8" title="1">{
 }</span>
 
 // MarshalYAML turns URL into YAML.
-func (u *URL) MarshalYAML() (interface{}, error) <span class="cov8" title="1">{
+// Value instead of pointer receiver because only that way it can be used for both.
+func (u URL) MarshalYAML() (interface{}, error) <span class="cov8" title="1">{
         if u.URL == nil </span><span class="cov8" title="1">{
                 return "", nil
         }</span>
