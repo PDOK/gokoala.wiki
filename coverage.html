@@ -61,7 +61,7 @@
 				
 				<option value="file2">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
-				<option value="file3">github.com/PDOK/gokoala/config/language.go (41.7%)</option>
+				<option value="file3">github.com/PDOK/gokoala/config/language.go (83.3%)</option>
 				
 				<option value="file4">github.com/PDOK/gokoala/config/url.go (87.0%)</option>
 				
@@ -1089,17 +1089,17 @@ type Language struct {
 
 // MarshalJSON turn language tag into JSON
 // Value instead of pointer receiver because only that way it can be used for both.
-func (l Language) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+func (l Language) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
         return json.Marshal(l.Tag.String())
 }</span>
 
 // UnmarshalJSON turn JSON into Language
-func (l *Language) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
+func (l *Language) UnmarshalJSON(b []byte) error <span class="cov8" title="1">{
         var s string
         if err := json.Unmarshal(b, &amp;s); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">*l = Language{language.Make(s)}
+        <span class="cov8" title="1">*l = Language{language.Make(s)}
         return nil</span>
 }
 
