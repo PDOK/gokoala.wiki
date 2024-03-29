@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/engine/openapi.go (87.1%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/engine/resources_endpoint.go (25.0%)</option>
+				<option value="file9">github.com/PDOK/gokoala/engine/resources_endpoint.go (44.4%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/engine/router.go (83.3%)</option>
 				
@@ -333,8 +333,9 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="1">{
         // Could use a deep dive and reflection.
         // But the settings with a path are not recursive and relatively limited in numbers.
         // GeoPackageCloudCache.Path is not verified. It will be created anyway in cloud_sqlite_vfs.createCacheDir during startup time.
-        if config.Resources != nil &amp;&amp; config.Resources.Directory != "" &amp;&amp; !isExistingLocalDir(config.Resources.Directory) </span><span class="cov0" title="0">{
-                return errors.New("Config.Resources.Directory should be an existing directory: " + config.Resources.Directory)
+        if config.Resources != nil &amp;&amp; config.Resources.Directory != nil &amp;&amp; *config.Resources.Directory != "" &amp;&amp;
+                !isExistingLocalDir(*config.Resources.Directory) </span><span class="cov0" title="0">{
+                return errors.New("Config.Resources.Directory should be an existing directory: " + *config.Resources.Directory)
         }</span>
         <span class="cov8" title="1">if config.OgcAPI.Styles != nil &amp;&amp; !isExistingLocalDir(config.OgcAPI.Styles.StylesDir) </span><span class="cov0" title="0">{
                 return errors.New("Config.OgcAPI.Styles.StylesDir should be an existing directory: " + config.OgcAPI.Styles.StylesDir)
@@ -475,11 +476,11 @@ type DatasetMetadata struct {
 type Resources struct {
         // Location where resources (e.g. thumbnails) specific to the given dataset are hosted. This is optional if Directory is set
         // +optional
-        URL URL `yaml:"url,omitempty" json:"url,omitempty" validate:"required_without=Directory,omitempty"`
+        URL *URL `yaml:"url,omitempty" json:"url,omitempty" validate:"required_without=Directory,omitempty"`
 
         // // Location where resources (e.g. thumbnails) specific to the given dataset are hosted. This is optional if URL is set
         // +optional
-        Directory string `yaml:"directory,omitempty" json:"directory,omitempty" validate:"required_without=URL,omitempty,dirpath|filepath"`
+        Directory *string `yaml:"directory,omitempty" json:"directory,omitempty" validate:"required_without=URL,omitempty,dirpath|filepath"`
 }
 
 // +kubebuilder:object:generate=true
@@ -2115,10 +2116,19 @@ import (
 
 func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
         // Serve static assets either from local storage or through reverse proxy
-        if resourcesDir := e.Config.Resources.Directory; resourcesDir != "" </span><span class="cov8" title="1">{
+        resourcesDir := ""
+        if e.Config.Resources.Directory != nil </span><span class="cov8" title="1">{
+                resourcesDir = *e.Config.Resources.Directory
+        }</span>
+        <span class="cov8" title="1">resourcesURL := ""
+        if e.Config.Resources.URL != nil </span><span class="cov0" title="0">{
+                resourcesURL = e.Config.Resources.URL.String()
+        }</span>
+
+        <span class="cov8" title="1">if resourcesDir != "" </span><span class="cov8" title="1">{
                 resourcesPath := strings.TrimSuffix(resourcesDir, "/resources")
                 e.Router.Handle("/resources/*", http.FileServer(http.Dir(resourcesPath)))
-        }</span> else<span class="cov0" title="0"> if resourcesURL := e.Config.Resources.URL.String(); resourcesURL != "" </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if resourcesURL != "" </span><span class="cov0" title="0">{
                 e.Router.Get("/resources/*",
                         func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                                 resourcePath, _ := url.JoinPath("/", chi.URLParam(r, "*"))
