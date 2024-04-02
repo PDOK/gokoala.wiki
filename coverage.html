@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file1">github.com/PDOK/gokoala/config/config.go (86.0%)</option>
+				<option value="file1">github.com/PDOK/gokoala/config/config.go (86.3%)</option>
 				
 				<option value="file2">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -209,6 +209,7 @@ func (g GeoSpatialCollections) toMap() map[string]GeoSpatialCollection <span cla
 package config
 
 import (
+        "encoding/json"
         "errors"
         "fmt"
         "math/rand"
@@ -509,7 +510,7 @@ type OgcAPI struct {
 // +kubebuilder:object:generate=true
 type GeoSpatialCollection struct {
         // Unique ID of the collection
-        ID string `yaml:"id" json:"id" validate:"required"`
+        ID string `yaml:"id" validate:"required" json:"id"`
 
         // Metadata describing the collection contents
         // +optional
@@ -527,6 +528,31 @@ type GeoSpatialCollection struct {
         // +optional
         Features *CollectionEntryFeatures `yaml:",inline" json:",inline"`
 }
+
+type GeoSpatialCollectionJSON struct {
+        ID                           string                        `json:"id"`
+        Metadata                     *GeoSpatialCollectionMetadata `json:"metadata,omitempty"`
+        *CollectionEntry3dGeoVolumes `json:",inline"`
+        *CollectionEntryTiles        `json:",inline"`
+        *CollectionEntryFeatures     `json:",inline"`
+}
+
+// MarshalJSON custom because inlining only works on embedded structs.
+// Value instead of pointer receiver because only that way it can be used for both.
+func (c GeoSpatialCollection) MarshalJSON() ([]byte, error) <span class="cov8" title="1">{
+        return json.Marshal(GeoSpatialCollectionJSON{
+                ID:                          c.ID,
+                Metadata:                    c.Metadata,
+                CollectionEntry3dGeoVolumes: c.GeoVolumes,
+                CollectionEntryTiles:        c.Tiles,
+                CollectionEntryFeatures:     c.Features,
+        })
+}</span>
+
+// UnmarshalJSON parses a string to GeoSpatialCollection
+func (c *GeoSpatialCollection) UnmarshalJSON(b []byte) error <span class="cov8" title="1">{
+        return yaml.Unmarshal(b, c)
+}</span>
 
 // +kubebuilder:object:generate=true
 type GeoSpatialCollectionMetadata struct {
