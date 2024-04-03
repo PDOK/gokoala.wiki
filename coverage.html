@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/PDOK/gokoala/engine/contentnegotiation.go (89.6%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (61.0%)</option>
+				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (61.2%)</option>
 				
 				<option value="file7">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -672,6 +672,13 @@ type OgcAPI3dGeoVolumes struct {
 
         // Collections to be served as 3D GeoVolumes
         Collections GeoSpatialCollections `yaml:"collections" json:"collections"`
+
+        // Whether JSON responses will be validated against the OpenAPI spec
+        // since it has significant performance impact when dealing with large JSON payloads.
+        //
+        // +kubebuilder:default=true
+        // +optional
+        ValidateResponses *bool `yaml:"validateResponses,omitempty" json:"validateResponses,omitempty" default:"true"` // ptr due to https://github.com/creasty/defaults/issues/49
 }
 
 // +kubebuilder:validation:Enum=raster;vector
@@ -1277,6 +1284,7 @@ const (
         FormatSLD            = "sld10"
         FormatGeoJSON        = "geojson" // ?=json should also work for geojson
         FormatJSONFG         = "jsonfg"
+        FormatGzip           = "gzip"
 )
 
 var (
@@ -1489,6 +1497,7 @@ func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.
 
 import (
         "bytes"
+        "compress/gzip"
         "context"
         "errors"
         "fmt"
@@ -1514,15 +1523,16 @@ const (
         templatesDir    = "engine/templates/"
         shutdownTimeout = 5 * time.Second
 
-        HeaderLink           = "Link"
-        HeaderAccept         = "Accept"
-        HeaderAcceptLanguage = "Accept-Language"
-        HeaderContentType    = "Content-Type"
-        HeaderContentLength  = "Content-Length"
-        HeaderContentCrs     = "Content-Crs"
-        HeaderBaseURL        = "X-BaseUrl"
-        HeaderRequestedWith  = "X-Requested-With"
-        HeaderAPIVersion     = "API-Version"
+        HeaderLink            = "Link"
+        HeaderAccept          = "Accept"
+        HeaderAcceptLanguage  = "Accept-Language"
+        HeaderContentType     = "Content-Type"
+        HeaderContentLength   = "Content-Length"
+        HeaderContentCrs      = "Content-Crs"
+        HeaderContentEncoding = "Content-Encoding"
+        HeaderBaseURL         = "X-BaseUrl"
+        HeaderRequestedWith   = "X-Requested-With"
+        HeaderAPIVersion      = "API-Version"
 )
 
 // Engine encapsulates shared non-OGC API specific logic
@@ -1786,6 +1796,12 @@ func (e *Engine) ServeResponse(w http.ResponseWriter, r *http.Request,
 // ReverseProxy forwards given HTTP request to given target server, and optionally tweaks response
 func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *url.URL,
         prefer204 bool, contentTypeOverwrite string) <span class="cov8" title="1">{
+        e.ReverseProxyAndValidate(w, r, target, prefer204, contentTypeOverwrite, false)
+}</span>
+
+// ReverseProxy forwards given HTTP request to given target server, and optionally tweaks and validates response
+func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request, target *url.URL,
+        prefer204 bool, contentTypeOverwrite string, validateResponse bool) <span class="cov8" title="1">{
 
         rewrite := func(r *httputil.ProxyRequest) </span><span class="cov8" title="1">{
                 r.Out.URL = target
@@ -1807,6 +1823,26 @@ func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *ur
                 <span class="cov8" title="1">if contentTypeOverwrite != "" </span><span class="cov8" title="1">{
                         proxyRes.Header.Set(HeaderContentType, contentTypeOverwrite)
                 }</span>
+                <span class="cov8" title="1">if contentType := proxyRes.Header.Get(HeaderContentType); contentType == MediaTypeJSON &amp;&amp; validateResponse </span><span class="cov8" title="1">{
+                        var reader io.ReadCloser
+                        var err error
+                        if proxyRes.Header.Get(HeaderContentEncoding) == FormatGzip </span><span class="cov0" title="0">{
+                                reader, err = gzip.NewReader(proxyRes.Body)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        log.Printf("%v", err.Error())
+                                        return err
+                                }</span>
+                        } else<span class="cov8" title="1"> {
+                                reader = proxyRes.Body
+                        }</span>
+                        <span class="cov8" title="1">defer reader.Close()
+                        res, err := io.ReadAll(reader)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Printf("%v", err.Error())
+                                return err
+                        }</span>
+                        <span class="cov8" title="1">e.ServeResponse(w, r, false, true, contentType, res)</span>
+                }
                 <span class="cov8" title="1">return nil</span>
         }
 
@@ -5622,7 +5658,8 @@ import (
 )
 
 type ThreeDimensionalGeoVolumes struct {
-        engine *engine.Engine
+        engine           *engine.Engine
+        validateResponse bool
 }
 
 func NewThreeDimensionalGeoVolumes(e *engine.Engine) *ThreeDimensionalGeoVolumes <span class="cov8" title="1">{
@@ -5632,7 +5669,8 @@ func NewThreeDimensionalGeoVolumes(e *engine.Engine) *ThreeDimensionalGeoVolumes
         }</span>
 
         <span class="cov8" title="1">geoVolumes := &amp;ThreeDimensionalGeoVolumes{
-                engine: e,
+                engine:           e,
+                validateResponse: *e.Config.OgcAPI.GeoVolumes.ValidateResponses,
         }
 
         // 3D Tiles
@@ -5736,7 +5774,7 @@ func (t *ThreeDimensionalGeoVolumes) reverseProxy(w http.ResponseWriter, r *http
                 engine.RenderProblem(engine.ProblemServerError, w)
                 return
         }</span>
-        <span class="cov8" title="1">t.engine.ReverseProxy(w, r, target, prefer204, contentTypeOverwrite)</span>
+        <span class="cov8" title="1">t.engine.ReverseProxyAndValidate(w, r, target, prefer204, contentTypeOverwrite, t.validateResponse)</span>
 }
 
 func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpatialCollection, error) <span class="cov8" title="1">{
