@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/PDOK/gokoala/engine/contentnegotiation.go (89.6%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (61.2%)</option>
+				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (78.3%)</option>
 				
 				<option value="file7">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/ogc/features/json.go (79.7%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/ogc/features/main.go (74.5%)</option>
+				<option value="file34">github.com/PDOK/gokoala/ogc/features/main.go (79.0%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/ogc/features/openapi.go (84.4%)</option>
 				
@@ -1580,10 +1580,10 @@ func NewEngineWithConfig(config *config.Config, openAPIFile string, enableTraili
 }
 
 // Start the engine by initializing all components and starting the server
-func (e *Engine) Start(address string, debugPort int, shutdownDelay int) error <span class="cov0" title="0">{
+func (e *Engine) Start(address string, debugPort int, shutdownDelay int) error <span class="cov8" title="1">{
         // debug server (binds to localhost).
-        if debugPort &gt; 0 </span><span class="cov0" title="0">{
-                go func() </span><span class="cov0" title="0">{
+        if debugPort &gt; 0 </span><span class="cov8" title="1">{
+                go func() </span><span class="cov8" title="1">{
                         debugAddress := fmt.Sprintf("localhost:%d", debugPort)
                         debugRouter := chi.NewRouter()
                         debugRouter.Use(middleware.Logger)
@@ -1596,11 +1596,11 @@ func (e *Engine) Start(address string, debugPort int, shutdownDelay int) error <
         }
 
         // main server
-        <span class="cov0" title="0">return e.startServer("main server", address, shutdownDelay, e.Router)</span>
+        <span class="cov8" title="1">return e.startServer("main server", address, shutdownDelay, e.Router)</span>
 }
 
 // startServer creates and starts an HTTP server, also takes care of graceful shutdown
-func (e *Engine) startServer(name string, address string, shutdownDelay int, router *chi.Mux) error <span class="cov0" title="0">{
+func (e *Engine) startServer(name string, address string, shutdownDelay int, router *chi.Mux) error <span class="cov8" title="1">{
         // create HTTP server
         server := http.Server{
                 Addr:    address,
@@ -1613,7 +1613,7 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT)
         defer stop()
 
-        go func() </span><span class="cov0" title="0">{
+        go func() </span><span class="cov8" title="1">{
                 log.Printf("%s listening on http://%2s", name, address)
                 // ListenAndServe always returns a non-nil error. After Shutdown or
                 // Close, the returned error is ErrServerClosed
@@ -1623,19 +1623,19 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         }()
 
         // listen for interrupt signal and then perform shutdown
-        <span class="cov0" title="0">&lt;-ctx.Done()
+        <span class="cov8" title="1">&lt;-ctx.Done()
         stop()
 
         // execute shutdown hooks
-        for _, shutdownHook := range e.shutdownHooks </span><span class="cov0" title="0">{
+        for _, shutdownHook := range e.shutdownHooks </span><span class="cov8" title="1">{
                 shutdownHook()
         }</span>
 
-        <span class="cov0" title="0">if shutdownDelay &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if shutdownDelay &gt; 0 </span><span class="cov8" title="1">{
                 log.Printf("stop signal received, initiating shutdown of %s after %d seconds delay", name, shutdownDelay)
                 time.Sleep(time.Duration(shutdownDelay) * time.Second)
         }</span>
-        <span class="cov0" title="0">log.Printf("shutting down %s gracefully", name)
+        <span class="cov8" title="1">log.Printf("shutting down %s gracefully", name)
 
         // shutdown with a max timeout.
         timeoutCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
@@ -1799,7 +1799,7 @@ func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *ur
         e.ReverseProxyAndValidate(w, r, target, prefer204, contentTypeOverwrite, false)
 }</span>
 
-// ReverseProxy forwards given HTTP request to given target server, and optionally tweaks and validates response
+// ReverseProxyAndValidate forwards given HTTP request to given target server, and optionally tweaks and validates response
 func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request, target *url.URL,
         prefer204 bool, contentTypeOverwrite string, validateResponse bool) <span class="cov8" title="1">{
 
@@ -5141,15 +5141,15 @@ func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]*
                 if coll.Features == nil || coll.Features.Datasources == nil </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov0" title="0">defaultDS := &amp;DatasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
+                <span class="cov8" title="1">defaultDS := &amp;DatasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
                 result[DatasourceKey{srid: wgs84SRID, collectionID: coll.ID}] = defaultDS
 
-                for _, additional := range coll.Features.Datasources.Additional </span><span class="cov0" title="0">{
+                for _, additional := range coll.Features.Datasources.Additional </span><span class="cov8" title="1">{
                         srid, err := epsgToSrid(additional.Srs)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
-                        <span class="cov0" title="0">additionalDS := &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
+                        <span class="cov8" title="1">additionalDS := &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
                         result[DatasourceKey{srid: srid, collectionID: coll.ID}] = additionalDS</span>
                 }
         }
@@ -5185,8 +5185,8 @@ func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span 
         engine.RenderProblem(engine.ProblemNotFound, w, msg)
 }</span>
 
+// log error, but send generic message to client to prevent possible information leakage from datasource
 func handleFeatureCollectionError(w http.ResponseWriter, collectionID string, err error) <span class="cov0" title="0">{
-        // log error, but sent generic message to client to prevent possible information leakage from datasource
         msg := "failed to retrieve feature collection " + collectionID
         log.Printf("%s, error: %v\n", msg, err)
         engine.RenderProblem(engine.ProblemServerError, w, msg)
