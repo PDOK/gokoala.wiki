@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/PDOK/gokoala/engine/contentnegotiation.go (89.6%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (61.2%)</option>
+				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (60.9%)</option>
 				
 				<option value="file7">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -1835,8 +1835,7 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                         } else<span class="cov8" title="1"> {
                                 reader = proxyRes.Body
                         }</span>
-                        <span class="cov8" title="1">defer reader.Close()
-                        res, err := io.ReadAll(reader)
+                        <span class="cov8" title="1">res, err := io.ReadAll(reader)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Printf("%v", err.Error())
                                 return err
