@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/PDOK/gokoala/engine/contentnegotiation.go (89.6%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (60.9%)</option>
+				<option value="file6">github.com/PDOK/gokoala/engine/engine.go (61.2%)</option>
 				
 				<option value="file7">github.com/PDOK/gokoala/engine/i18n.go (100.0%)</option>
 				
@@ -1810,6 +1810,11 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                 r.Out.Header.Set(HeaderBaseURL, e.Config.BaseURL.String())
         }</span>
 
+        <span class="cov8" title="1">errorHandler := func(w http.ResponseWriter, _ *http.Request, err error) </span><span class="cov0" title="0">{
+                log.Printf("failed to proxy request: %v", err)
+                RenderProblem(ProblemBadGateway, w)
+        }</span>
+
         <span class="cov8" title="1">modifyResponse := func(proxyRes *http.Response) error </span><span class="cov8" title="1">{
                 if prefer204 </span><span class="cov8" title="1">{
                         // OGC spec: If the tile has no content due to lack of data in the area, but is within the data
@@ -1829,7 +1834,6 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                         if proxyRes.Header.Get(HeaderContentEncoding) == FormatGzip </span><span class="cov0" title="0">{
                                 reader, err = gzip.NewReader(proxyRes.Body)
                                 if err != nil </span><span class="cov0" title="0">{
-                                        log.Printf("%v", err.Error())
                                         return err
                                 }</span>
                         } else<span class="cov8" title="1"> {
@@ -1837,7 +1841,6 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                         }</span>
                         <span class="cov8" title="1">res, err := io.ReadAll(reader)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Printf("%v", err.Error())
                                 return err
                         }</span>
                         <span class="cov8" title="1">e.ServeResponse(w, r, false, true, contentType, res)</span>
@@ -1845,7 +1848,11 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                 <span class="cov8" title="1">return nil</span>
         }
 
-        <span class="cov8" title="1">reverseProxy := &amp;httputil.ReverseProxy{Rewrite: rewrite, ModifyResponse: modifyResponse}
+        <span class="cov8" title="1">reverseProxy := &amp;httputil.ReverseProxy{
+                Rewrite:        rewrite,
+                ModifyResponse: modifyResponse,
+                ErrorHandler:   errorHandler,
+        }
         reverseProxy.ServeHTTP(w, r)</span>
 }
 
@@ -2184,16 +2191,20 @@ import (
 )
 
 const (
-        timestampKey          = "timestamp"
-        messageInternalServer = "An unexpected error has occurred, try again or contact support if the problem persists"
+        timestampKey             = "timestamp"
+        defaultMessageServerErr  = "An unexpected error has occurred, try again or contact support if the problem persists"
+        defaultMessageBadGateway = "Failed to proxy request, try again or contact support if the problem persists"
 )
 
+var Now = time.Now // allow mocking
+
+// The following problems should be added to openapi/problems.go.json
 var (
-        Now                  = time.Now // allow mocking
-        ProblemServerError   = problem.Of(http.StatusInternalServerError).Append(problem.Detail(messageInternalServer))
         ProblemBadRequest    = problem.Of(http.StatusBadRequest)
         ProblemNotFound      = problem.Of(http.StatusNotFound)
         ProblemNotAcceptable = problem.Of(http.StatusNotAcceptable)
+        ProblemServerError   = problem.Of(http.StatusInternalServerError).Append(problem.Detail(defaultMessageServerErr))
+        ProblemBadGateway    = problem.Of(http.StatusBadGateway).Append(problem.Detail(defaultMessageBadGateway))
 )
 
 func RenderProblem(p *problem.Problem, w http.ResponseWriter, details ...string) <span class="cov8" title="1">{
