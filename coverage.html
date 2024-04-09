@@ -93,7 +93,7 @@
 				
 				<option value="file18">github.com/PDOK/gokoala/ogc/common/geospatial/main.go (100.0%)</option>
 				
-				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (79.4%)</option>
+				<option value="file19">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/asserts.go (82.9%)</option>
 				
 				<option value="file20">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
@@ -101,7 +101,7 @@
 				
 				<option value="file22">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/geopackage.go (79.5%)</option>
 				
-				<option value="file23">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (79.6%)</option>
+				<option value="file23">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/metadata.go (80.8%)</option>
 				
 				<option value="file24">github.com/PDOK/gokoala/ogc/features/datasources/geopackage/stmtcache.go (92.9%)</option>
 				
@@ -318,7 +318,8 @@ func validate(config *Config) error <span class="cov8" title="1">{
 func validateCollectionsTemporalConfig(collections GeoSpatialCollections) error <span class="cov8" title="1">{
         var errMessages []string
         for _, collection := range collections </span><span class="cov8" title="1">{
-                if collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil &amp;&amp; collection.Metadata.Extent.Interval == nil </span><span class="cov0" title="0">{
+                if collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil &amp;&amp;
+                        (collection.Metadata.Extent == nil || collection.Metadata.Extent.Interval == nil) </span><span class="cov0" title="0">{
                         errMessages = append(errMessages, fmt.Sprintf("validation failed for collection '%s'; "+
                                 "field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
                 }</span>
@@ -3142,7 +3143,7 @@ func assertIndexesExist(
         db *sqlx.DB, fidColumn string) error <span class="cov8" title="1">{
 
         // index needs to contain these columns in the given order
-        spatialBtreeColumns := strings.Join([]string{fidColumn, "minx", "maxx", "miny", "maxy"}, ",")
+        defaultSpatialBtreeColumns := strings.Join([]string{fidColumn, "minx", "maxx", "miny", "maxy"}, ",")
 
         for collID, table := range featureTableByCollectionID </span><span class="cov8" title="1">{
                 if table == nil </span><span class="cov0" title="0">{
@@ -3150,10 +3151,12 @@ func assertIndexesExist(
                 }</span>
                 <span class="cov8" title="1">for _, coll := range configuredCollections </span><span class="cov8" title="1">{
                         if coll.ID == collID &amp;&amp; coll.Features != nil </span><span class="cov8" title="1">{
+                                spatialBtreeColumns := defaultSpatialBtreeColumns
+
                                 // assert temporal columns are indexed if configured
                                 if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov8" title="1">{
                                         temporalBtreeColumns := strings.Join([]string{coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
-                                        spatialBtreeColumns = strings.Join([]string{spatialBtreeColumns, coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
+                                        spatialBtreeColumns = strings.Join([]string{defaultSpatialBtreeColumns, coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
                                         if err := assertIndexExists(table.TableName, db, temporalBtreeColumns, true); err != nil </span><span class="cov0" title="0">{
                                                 return err
                                         }</span>
@@ -3195,7 +3198,7 @@ group by list.name`, tableName)
                 _ = rows.Scan(&amp;indexedColumns)
                 if columns == indexedColumns </span><span class="cov8" title="1">{
                         exists = true // index on expected columns
-                }</span> else<span class="cov8" title="1"> if prefixMatch &amp;&amp; strings.HasPrefix(indexedColumns, columns) </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if prefixMatch &amp;&amp; strings.HasPrefix(indexedColumns, columns) </span><span class="cov8" title="1">{
                         exists = true // index with expected prefix columns
                 }</span>
         }
@@ -3749,6 +3752,7 @@ func temporalCriteriaToSQL(temporalCriteria datasources.TemporalCriteria) (sql s
 import (
         "errors"
         "fmt"
+        "log"
 
         "github.com/PDOK/gokoala/config"
 
@@ -3824,11 +3828,9 @@ where
                 <span class="cov8" title="1">for _, collection := range collections </span><span class="cov8" title="1">{
                         if row.Identifier == collection.ID </span><span class="cov8" title="1">{
                                 result[collection.ID] = &amp;row
-                                break</span>
-                        } else<span class="cov8" title="1"> if hasMatchingTableName(collection, row) </span><span class="cov8" title="1">{
+                        }</span> else<span class="cov8" title="1"> if hasMatchingTableName(collection, row) </span><span class="cov8" title="1">{
                                 result[collection.ID] = &amp;row
-                                break</span>
-                        }
+                        }</span>
                 }
         }
 
@@ -3837,6 +3839,14 @@ where
         }</span>
         <span class="cov8" title="1">if len(result) == 0 </span><span class="cov0" title="0">{
                 return nil, errors.New("no records found in gpkg_contents, can't serve features")
+        }</span>
+        <span class="cov8" title="1">uniqueTables := make(map[string]struct{})
+        for _, table := range result </span><span class="cov8" title="1">{
+                uniqueTables[table.TableName] = struct{}{}
+        }</span>
+        <span class="cov8" title="1">if len(uniqueTables) != len(result) </span><span class="cov8" title="1">{
+                log.Printf("Warning: found %d unique table names for %d collections, "+
+                        "usually each collection is backed by its own unique table\n", len(uniqueTables), len(result))
         }</span>
         <span class="cov8" title="1">return result, nil</span>
 }
