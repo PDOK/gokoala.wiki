@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/internal/engine/i18n.go (100.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/internal/engine/openapi.go (87.0%)</option>
+				<option value="file9">github.com/PDOK/gokoala/internal/engine/openapi.go (88.0%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/internal/engine/problems.go (83.3%)</option>
 				
@@ -85,7 +85,7 @@
 				
 				<option value="file14">github.com/PDOK/gokoala/internal/engine/util/filereader.go (75.6%)</option>
 				
-				<option value="file15">github.com/PDOK/gokoala/internal/engine/util/json.go (70.6%)</option>
+				<option value="file15">github.com/PDOK/gokoala/internal/engine/util/json.go (73.7%)</option>
 				
 				<option value="file16">github.com/PDOK/gokoala/internal/engine/util/maps.go (100.0%)</option>
 				
@@ -2054,6 +2054,7 @@ import (
         texttemplate "text/template"
 
         gokoalaconfig "github.com/PDOK/gokoala/config"
+        orderedmap "github.com/wk8/go-ordered-map/v2"
 
         "github.com/PDOK/gokoala/internal/engine/util"
         "github.com/getkin/kin-openapi/openapi3"
@@ -2187,7 +2188,7 @@ func mergeSpecs(ctx context.Context, config *gokoalaconfig.Config, files []strin
                         mergedJSON = specJSON
                 }</span> else<span class="cov8" title="1"> {
                         var err error
-                        mergedJSON, err = util.MergeJSON(resultSpecJSON, specJSON)
+                        mergedJSON, err = util.MergeJSON(resultSpecJSON, specJSON, orderByOpenAPIConvention)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Print(string(mergedJSON))
                                 log.Fatalf("failed to merge OpenAPI specs: %v", err)
@@ -2197,6 +2198,24 @@ func mergeSpecs(ctx context.Context, config *gokoalaconfig.Config, files []strin
                 resultSpec = loadSpec(loader, mergedJSON)</span>
         }
         <span class="cov8" title="1">return resultSpec, resultSpecJSON</span>
+}
+
+func orderByOpenAPIConvention(output map[string]any) any <span class="cov8" title="1">{
+        result := orderedmap.New[string, any]()
+        // OpenAPI specs are commonly ordered according to the following sequence.
+        desiredOrder := []string{"openapi", "info", "servers", "paths", "components"}
+        for _, order := range desiredOrder </span><span class="cov8" title="1">{
+                for k, v := range output </span><span class="cov8" title="1">{
+                        if k == order </span><span class="cov8" title="1">{
+                                result.Set(k, v)
+                        }</span>
+                }
+        }
+        // add remaining keys
+        <span class="cov8" title="1">for k, v := range output </span><span class="cov8" title="1">{
+                result.Set(k, v)
+        }</span>
+        <span class="cov8" title="1">return result</span>
 }
 
 func loadSpec(loader *openapi3.Loader, mergedJSON []byte, fileName ...string) *openapi3.T <span class="cov8" title="1">{
@@ -2879,14 +2898,11 @@ func PrettyPrintJSON(content []byte, name string) []byte <span class="cov8" titl
         <span class="cov8" title="1">return pretty.Bytes()</span>
 }
 
-// MergeJSON merges the two JSON byte slices containing x1 and x2,
-// preferring x1 over x2 except where x1 and x2 are
-// JSON objects, in which case the keys from both objects
-// are included and their values merged recursively.
-//
-// It returns an error if x1 or x2 cannot be JSON-unmarshalled,
+// MergeJSON merges the two JSON byte slices. It returns an error if x1 or x2 cannot be JSON-unmarshalled,
 // or the merged JSON is invalid.
-func MergeJSON(x1, x2 []byte) ([]byte, error) <span class="cov8" title="1">{
+//
+// Optionally, an orderBy function can be provided to alter the key order in the resulting JSON
+func MergeJSON(x1, x2 []byte, orderBy func(output map[string]any) any) ([]byte, error) <span class="cov8" title="1">{
         var j1 map[string]any
         err := json.Unmarshal(x1, &amp;j1)
         if err != nil </span><span class="cov0" title="0">{
@@ -2900,6 +2916,9 @@ func MergeJSON(x1, x2 []byte) ([]byte, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">err = mergo.Merge(&amp;j1, &amp;j2)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
+        }</span>
+        <span class="cov8" title="1">if orderBy != nil </span><span class="cov8" title="1">{
+                return json.Marshal(orderBy(j1))
         }</span>
         <span class="cov8" title="1">return json.Marshal(j1)</span>
 }
