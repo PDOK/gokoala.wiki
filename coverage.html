@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/internal/engine/i18n.go (100.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/internal/engine/openapi.go (87.6%)</option>
+				<option value="file9">github.com/PDOK/gokoala/internal/engine/openapi.go (87.0%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/internal/engine/problems.go (83.3%)</option>
 				
@@ -2242,8 +2242,15 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov8" titl
         if requestValidationInput != nil </span><span class="cov8" title="1">{
                 err := openapi3filter.ValidateRequest(context.Background(), requestValidationInput)
                 if err != nil </span><span class="cov8" title="1">{
-                        return fmt.Errorf("request doesn't conform to OpenAPI spec: %w", err)
-                }</span>
+                        var schemaErr *openapi3.SchemaError
+                        // Don't fail on maximum constraints because OGC has decided these are soft limits, for instance
+                        // in features: "If the value of the limit parameter is larger than the maximum value, this
+                        // SHALL NOT result in an error (instead use the maximum as the parameter value)."
+                        if errors.As(err, &amp;schemaErr) &amp;&amp; schemaErr.SchemaField == "maximum" </span><span class="cov0" title="0">{
+                                return nil
+                        }</span>
+                        <span class="cov8" title="1">return fmt.Errorf("request doesn't conform to OpenAPI spec: %w", err)</span>
+                }
         }
         <span class="cov8" title="1">return nil</span>
 }
@@ -5524,7 +5531,8 @@ func parseLimit(params url.Values, limitCfg config.Limit) (int, error) <span cla
                 if err != nil </span><span class="cov8" title="1">{
                         err = errors.New("limit must be numeric")
                 }</span>
-                // OpenAPI validation already guards against exceeding max limit, this is just a defense in-depth measure.
+                // "If the value of the limit parameter is larger than the maximum value, this SHALL NOT result
+                //  in an error (instead use the maximum as the parameter value)."
                 <span class="cov8" title="1">if limit &gt; limitCfg.Max </span><span class="cov8" title="1">{
                         limit = limitCfg.Max
                 }</span>
