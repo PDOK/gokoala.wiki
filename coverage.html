@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/PDOK/gokoala/internal/engine/openapi.go (88.0%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/internal/engine/problems.go (81.8%)</option>
+				<option value="file10">github.com/PDOK/gokoala/internal/engine/problems.go (90.9%)</option>
 				
 				<option value="file11">github.com/PDOK/gokoala/internal/engine/resources_endpoint.go (44.4%)</option>
 				
@@ -2372,7 +2372,7 @@ func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <
         p := problem.Of(int(kind))
         if kind == ProblemServerError </span><span class="cov8" title="1">{ //nolint:gocritic // switch not handy here
                 p = p.Append(problem.Detail(defaultMessageServerErr))
-        }</span> else<span class="cov8" title="1"> if kind == ProblemBadGateway </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if kind == ProblemBadGateway </span><span class="cov8" title="1">{
                 p = p.Append(problem.Detail(defaultMessageBadGateway))
         }</span> else<span class="cov8" title="1"> if len(details) &gt; 0 </span><span class="cov8" title="1">{
                 p = p.Append(problem.Detail(details[0]))
