@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/PDOK/gokoala/internal/ogc/features/domain/jsonfg.go (100.0%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (80.9%)</option>
+				<option value="file31">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (79.2%)</option>
 				
 				<option value="file32">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
@@ -4384,16 +4384,17 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
         prevNextID := PrevNextFID{}
         for i, columnName := range columns </span><span class="cov8" title="1">{
                 columnValue := values[i]
-                if columnValue == nil </span><span class="cov8" title="1">{
-                        continue</span>
-                }
 
-                <span class="cov8" title="1">switch columnName </span>{
+                switch columnName </span>{
                 case fidColumn:<span class="cov8" title="1">
                         feature.ID = columnValue.(int64)</span>
 
                 case geomColumn:<span class="cov8" title="1">
-                        rawGeom, ok := columnValue.([]byte)
+                        if columnValue == nil </span><span class="cov0" title="0">{
+                                feature.Properties[columnName] = nil
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">rawGeom, ok := columnValue.([]byte)
                         if !ok </span><span class="cov0" title="0">{
                                 return nil, fmt.Errorf("failed to read geometry from %s column in datasource", geomColumn)
                         }</span>
@@ -4409,19 +4410,23 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 
                 case "prevfid":<span class="cov8" title="1">
                         // Only the first row in the result set contains the previous feature id
-                        if firstRow </span><span class="cov8" title="1">{
+                        if firstRow &amp;&amp; columnValue != nil </span><span class="cov8" title="1">{
                                 prevNextID.Prev = columnValue.(int64)
                         }</span>
 
                 case "nextfid":<span class="cov8" title="1">
                         // Only the first row in the result set contains the next feature id
-                        if firstRow </span><span class="cov8" title="1">{
+                        if firstRow &amp;&amp; columnValue != nil </span><span class="cov8" title="1">{
                                 prevNextID.Next = columnValue.(int64)
                         }</span>
 
                 default:<span class="cov8" title="1">
+                        if columnValue == nil </span><span class="cov8" title="1">{
+                                feature.Properties[columnName] = nil
+                                continue</span>
+                        }
                         // Grab any non-nil, non-id, non-bounding box, &amp; non-geometry column as a tag
-                        switch v := columnValue.(type) </span>{
+                        <span class="cov8" title="1">switch v := columnValue.(type) </span>{
                         case []uint8:<span class="cov0" title="0">
                                 asBytes := make([]byte, len(v))
                                 copy(asBytes, v)
