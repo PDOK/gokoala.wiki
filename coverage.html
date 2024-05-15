@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (85.3%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (86.3%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -99,7 +99,7 @@
 				
 				<option value="file21">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
-				<option value="file22">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (42.9%)</option>
+				<option value="file22">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
 				
 				<option value="file23">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (79.5%)</option>
 				
@@ -1006,25 +1006,12 @@ type GeoPackageCommon struct {
         // +optional
         MaxBBoxSizeToUseWithRTree int `yaml:"maxBBoxSizeToUseWithRTree,omitempty" json:"maxBBoxSizeToUseWithRTree,omitempty" validate:"required" default:"30000"`
 
-        // Sets the SQLite "cache_size" pragma which determines how many pages are cached in-memory.
+        // ADVANCED SETTING. Sets the SQLite "cache_size" pragma which determines how many pages are cached in-memory.
         // See https://sqlite.org/pragma.html#pragma_cache_size for details.
-        // Default in SQLite is 2000 pages, which equates to 2000KiB (2048000 bytes). We use 15MiB as default.
-        // +kubebuilder:default="15MiB"
+        // Default in SQLite is 2000 pages, which equates to 2000KiB (2048000 bytes). Which is denoted as -2000.
+        // +kubebuilder:default=-2000
         // +optional
-        InMemoryCacheSize string `yaml:"inMemoryCacheSize,omitempty" json:"inMemoryCacheSize,omitempty" validate:"required" default:"15MiB"`
-}
-
-func (common *GeoPackageCommon) InMemoryCacheSizeSqlite() (int64, error) <span class="cov8" title="1">{
-        size, err := units.RAMInBytes(common.InMemoryCacheSize)
-        if err != nil </span><span class="cov0" title="0">{
-                return size, err
-        }</span>
-        <span class="cov8" title="1">sqliteDefault := int64(2000 * units.KiB)
-        if size &lt; sqliteDefault </span><span class="cov0" title="0">{
-                return -1, fmt.Errorf("%d in-memory cache size is less than SQLite default"+
-                        " of %d, only higher or equal value is allowed", size, sqliteDefault)
-        }</span>
-        <span class="cov8" title="1">return size, nil</span>
+        InMemoryCacheSize int `yaml:"inMemoryCacheSize,omitempty" json:"inMemoryCacheSize,omitempty" validate:"required" default:"-2000"`
 }
 
 // +kubebuilder:object:generate=true
@@ -3521,11 +3508,7 @@ func newCloudBackedGeoPackage(gpkg *config.GeoPackageCloud) geoPackageBackend <s
         }</span>
         <span class="cov0" title="0">log.Printf("connected to %s\n", msg)
 
-        inMemCacheSize, err := gpkg.InMemoryCacheSizeSqlite()
-        if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("invalid in-memory cache size provided, error: %v", err)
-        }</span>
-        <span class="cov0" title="0">conn := fmt.Sprintf("/%s/%s?vfs=%s&amp;mode=ro&amp;_cache_size=%d", gpkg.Container, gpkg.File, vfsName, inMemCacheSize)
+        conn := fmt.Sprintf("/%s/%s?vfs=%s&amp;mode=ro&amp;_cache_size=%d", gpkg.Container, gpkg.File, vfsName, gpkg.InMemoryCacheSize)
         db, err := sqlx.Open(sqliteDriverName, conn)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to open %s, error: %v", msg, err)
@@ -3573,11 +3556,7 @@ func newLocalGeoPackage(gpkg *config.GeoPackageLocal) geoPackageBackend <span cl
         if gpkg.Download != nil </span><span class="cov0" title="0">{
                 downloadGeoPackage(gpkg)
         }</span>
-        <span class="cov8" title="1">inMemCacheSize, err := gpkg.InMemoryCacheSizeSqlite()
-        if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("invalid in-memory cache size provided, error: %v", err)
-        }</span>
-        <span class="cov8" title="1">conn := fmt.Sprintf("file:%s?mode=ro&amp;_cache_size=%d", gpkg.File, inMemCacheSize)
+        <span class="cov8" title="1">conn := fmt.Sprintf("file:%s?mode=ro&amp;_cache_size=%d", gpkg.File, gpkg.InMemoryCacheSize)
         db, err := sqlx.Open(sqliteDriverName, conn)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to open GeoPackage: %v", err)
