@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/PDOK/gokoala/cmd/main.go (38.2%)</option>
+				<option value="file0">github.com/PDOK/gokoala/cmd/main.go (0.0%)</option>
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/json.go (79.7%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/json.go (84.8%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/main.go (79.0%)</option>
 				
@@ -135,9 +135,11 @@
 				
 				<option value="file39">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file40">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				<option value="file40">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file41">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
+				<option value="file41">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -160,13 +162,7 @@ import (
         "strconv"
 
         eng "github.com/PDOK/gokoala/internal/engine"
-        "github.com/PDOK/gokoala/internal/ogc/common/core"
-        "github.com/PDOK/gokoala/internal/ogc/common/geospatial"
-        "github.com/PDOK/gokoala/internal/ogc/features"
-        "github.com/PDOK/gokoala/internal/ogc/geovolumes"
-        "github.com/PDOK/gokoala/internal/ogc/processes"
-        "github.com/PDOK/gokoala/internal/ogc/styles"
-        "github.com/PDOK/gokoala/internal/ogc/tiles"
+        "github.com/PDOK/gokoala/internal/ogc"
         "github.com/urfave/cli/v2"
 
         _ "go.uber.org/automaxprocs"
@@ -253,7 +249,7 @@ func main() <span class="cov0" title="0">{
                         return err
                 }</span>
                 // Each OGC API building block makes use of said Engine
-                <span class="cov0" title="0">setupOGCBuildingBlocks(engine)
+                <span class="cov0" title="0">ogc.SetupBuildingBlocks(engine)
 
                 return engine.Start(address, debugPort, shutdownDelay)</span>
         }
@@ -261,36 +257,6 @@ func main() <span class="cov0" title="0">{
         <span class="cov0" title="0">err := app.Run(os.Args)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
-        }</span>
-}
-
-func setupOGCBuildingBlocks(engine *eng.Engine) <span class="cov8" title="1">{
-        // OGC Common Part 1, will always be started
-        core.NewCommonCore(engine)
-
-        // OGC Common part 2
-        if engine.Config.HasCollections() </span><span class="cov8" title="1">{
-                geospatial.NewCollections(engine)
-        }</span>
-        // OGC 3D GeoVolumes API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
-                geovolumes.NewThreeDimensionalGeoVolumes(engine)
-        }</span>
-        // OGC Tiles API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
-                tiles.NewTiles(engine)
-        }</span>
-        // OGC Styles API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.Styles != nil </span><span class="cov8" title="1">{
-                styles.NewStyles(engine)
-        }</span>
-        // OGC Features API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
-                features.NewFeatures(engine)
-        }</span>
-        // OGC Processes API
-        <span class="cov8" title="1">if engine.Config.OgcAPI.Processes != nil </span><span class="cov8" title="1">{
-                processes.NewProcesses(engine)
         }</span>
 }
 </pre>
@@ -519,10 +485,12 @@ type Config struct {
         BaseURL URL `yaml:"baseUrl" json:"baseUrl" validate:"required"`
 
         // Optional reference to a catalog/portal/registry that lists all datasets, not just this one
-        DatasetCatalogURL URL `yaml:"datasetCatalogUrl" json:"datasetCatalogUrl"`
+        // +optional
+        DatasetCatalogURL URL `yaml:"datasetCatalogUrl,omitempty" json:"datasetCatalogUrl,omitempty"`
 
         // The languages/translations to offer, valid options are Dutch (nl) and English (en). Dutch is the default.
-        AvailableLanguages []Language `yaml:"availableLanguages" json:"availableLanguages"`
+        // +optional
+        AvailableLanguages []Language `yaml:"availableLanguages,omitempty" json:"availableLanguages,omitempty"`
 
         // Define which OGC API building blocks this API supports
         OgcAPI OgcAPI `yaml:"ogcApi" json:"ogcApi" validate:"required"`
@@ -4888,7 +4856,7 @@ func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request
 
         if jf.validateResponse </span><span class="cov8" title="1">{
                 jf.serveAndValidateJSON(&amp;fc, engine.MediaTypeGeoJSON, r, w)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 serveJSON(&amp;fc, engine.MediaTypeGeoJSON, w)
         }</span>
 }
@@ -4899,7 +4867,7 @@ func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request,
         feat.Links = jf.createFeatureLinks(engine.FormatGeoJSON, url, collectionID, feat.ID)
         if jf.validateResponse </span><span class="cov8" title="1">{
                 jf.serveAndValidateJSON(&amp;feat, engine.MediaTypeGeoJSON, r, w)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 serveJSON(&amp;feat, engine.MediaTypeGeoJSON, w)
         }</span>
 }
@@ -5093,7 +5061,7 @@ func (jf *jsonFeatures) serveAndValidateJSON(input any, contentType string, r *h
 }
 
 // serveJSON serves JSON *WITHOUT* OpenAPI validation by writing directly to the response output stream
-func serveJSON(input any, contentType string, w http.ResponseWriter) <span class="cov0" title="0">{
+func serveJSON(input any, contentType string, w http.ResponseWriter) <span class="cov8" title="1">{
         w.Header().Set(engine.HeaderContentType, contentType)
 
         if err := getEncoder(w).Encode(input); err != nil </span><span class="cov0" title="0">{
@@ -6116,7 +6084,51 @@ func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span c
 }
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">package styles
+		<pre class="file" id="file40" style="display: none">package ogc
+
+import (
+        "github.com/PDOK/gokoala/internal/engine"
+        "github.com/PDOK/gokoala/internal/ogc/common/core"
+        "github.com/PDOK/gokoala/internal/ogc/common/geospatial"
+        "github.com/PDOK/gokoala/internal/ogc/features"
+        "github.com/PDOK/gokoala/internal/ogc/geovolumes"
+        "github.com/PDOK/gokoala/internal/ogc/processes"
+        "github.com/PDOK/gokoala/internal/ogc/styles"
+        "github.com/PDOK/gokoala/internal/ogc/tiles"
+)
+
+func SetupBuildingBlocks(engine *engine.Engine) <span class="cov8" title="1">{
+        // OGC Common Part 1, will always be started
+        core.NewCommonCore(engine)
+
+        // OGC Common part 2
+        if engine.Config.HasCollections() </span><span class="cov8" title="1">{
+                geospatial.NewCollections(engine)
+        }</span>
+        // OGC 3D GeoVolumes API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
+                geovolumes.NewThreeDimensionalGeoVolumes(engine)
+        }</span>
+        // OGC Tiles API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
+                tiles.NewTiles(engine)
+        }</span>
+        // OGC Styles API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Styles != nil </span><span class="cov8" title="1">{
+                styles.NewStyles(engine)
+        }</span>
+        // OGC Features API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
+                features.NewFeatures(engine)
+        }</span>
+        // OGC Processes API
+        <span class="cov8" title="1">if engine.Config.OgcAPI.Processes != nil </span><span class="cov8" title="1">{
+                processes.NewProcesses(engine)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file41" style="display: none">package styles
 
 import (
         "log"
@@ -6297,7 +6309,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">package tiles
+		<pre class="file" id="file42" style="display: none">package tiles
 
 import (
         "log"
