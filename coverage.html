@@ -127,7 +127,7 @@
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
 				
-				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (81.2%)</option>
+				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (81.9%)</option>
 				
 				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -5640,14 +5640,28 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
                 log.Fatal("no datasource(s) configured for OGC API Features, check config")
         }</span>
 
-        <span class="cov8" title="1">created := make(map[DatasourceKey]ds.Datasource, len(configured))
+        // now we have a mapping from collection+projection =&gt; desired datasource (the 'configured' map).
+        // but the actual datasource connection still needs to be CREATED and associated with these collections.
+        // this is what we'll going to do now, but in the process we need to make sure no duplicate datasources
+        // are instantiated, since multiple collection can point to the same datasource and we only what to have a single
+        // datasource/connection-pool serving those collections.
+        <span class="cov8" title="1">createdDatasources := make(map[config.Datasource]ds.Datasource)
+        result := make(map[DatasourceKey]ds.Datasource, len(configured))
         for k, cfg := range configured </span><span class="cov8" title="1">{
                 if cfg == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov8" title="1">created[k] = newDatasource(e, cfg.collections, cfg.ds)</span>
+                <span class="cov8" title="1">existing, ok := createdDatasources[cfg.ds]
+                if !ok </span><span class="cov8" title="1">{
+                        // make sure to only create a new datasource when it hasn't already been done before (for another collection)
+                        created := newDatasource(e, cfg.collections, cfg.ds)
+                        createdDatasources[cfg.ds] = created
+                        result[k] = created
+                }</span> else<span class="cov8" title="1"> {
+                        result[k] = existing
+                }</span>
         }
-        <span class="cov8" title="1">return created</span>
+        <span class="cov8" title="1">return result</span>
 }
 
 func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.Datasource) map[string]ds.PropertyFiltersWithAllowedValues <span class="cov8" title="1">{
