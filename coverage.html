@@ -85,7 +85,7 @@
 				
 				<option value="file14">github.com/PDOK/gokoala/internal/engine/router.go (90.0%)</option>
 				
-				<option value="file15">github.com/PDOK/gokoala/internal/engine/template.go (88.2%)</option>
+				<option value="file15">github.com/PDOK/gokoala/internal/engine/template.go (87.5%)</option>
 				
 				<option value="file16">github.com/PDOK/gokoala/internal/engine/util/filereader.go (75.6%)</option>
 				
@@ -822,6 +822,9 @@ type MapSheetDownloadProperties struct {
 
         // Property containing file media type
         MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
+
+        // Property containing the map sheet identifier
+        MapSheetID string `yaml:"mapSheetId" json:"mapSheetId" validate:"required"`
 }
 
 // +kubebuilder:object:generate=true
@@ -2868,6 +2871,7 @@ import (
         "path/filepath"
         "strings"
         texttemplate "text/template"
+        "time"
 
         "github.com/PDOK/gokoala/config"
         "github.com/docker/go-units"
@@ -2897,6 +2901,7 @@ func init() <span class="cov8" title="1">{
                 "unmarkdown": unmarkdown,
                 "humansize":  humanSize,
                 "bytessize":  bytesSize,
+                "isdate":     isDate,
         }
         sprigFuncs := sprig.FuncMap() // we also support https://github.com/go-task/slim-sprig functions
         globalTemplateFuncs = combineFuncMaps(customFuncs, sprigFuncs)
@@ -3179,6 +3184,13 @@ func bytesSize(s string) int64 <span class="cov0" title="0">{
                 return 0
         }</span>
         <span class="cov0" title="0">return i</span>
+}
+
+func isDate(v any) bool <span class="cov8" title="1">{
+        if _, ok := v.(time.Time); ok </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov8" title="1">return false</span>
 }
 </pre>
 		
