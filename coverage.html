@@ -2375,10 +2375,10 @@ func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov8" 
 		<pre class="file" id="file10" style="display: none">package engine
 
 import (
-        "github.com/BurntSushi/toml"
         "github.com/PDOK/gokoala/config"
         "github.com/nicksnyder/go-i18n/v2/i18n"
         "golang.org/x/text/language"
+        "gopkg.in/yaml.v3"
 )
 
 func newLocalizers(availableLanguages []config.Language) map[language.Tag]i18n.Localizer <span class="cov8" title="1">{
@@ -2386,8 +2386,8 @@ func newLocalizers(availableLanguages []config.Language) map[language.Tag]i18n.L
         // add localizer for each available language
         for _, lang := range availableLanguages </span><span class="cov8" title="1">{
                 bundle := i18n.NewBundle(lang.Tag)
-                bundle.RegisterUnmarshalFunc("toml", toml.Unmarshal)
-                bundle.MustLoadMessageFile("assets/i18n/active." + lang.String() + ".toml")
+                bundle.RegisterUnmarshalFunc("yaml", yaml.Unmarshal)
+                bundle.MustLoadMessageFile("assets/i18n/" + lang.String() + ".yaml")
                 localizers[lang.Tag] = *i18n.NewLocalizer(bundle, lang.String())
         }</span>
         <span class="cov8" title="1">return localizers</span>
