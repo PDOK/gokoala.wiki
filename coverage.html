@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (79.4%)</option>
+				<option value="file24">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (79.1%)</option>
 				
 				<option value="file25">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (85.1%)</option>
 				
@@ -121,13 +121,13 @@
 				
 				<option value="file32">github.com/PDOK/gokoala/internal/ogc/features/domain/jsonfg.go (100.0%)</option>
 				
-				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (79.2%)</option>
+				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (79.7%)</option>
 				
 				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
 				
-				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (81.9%)</option>
+				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (82.2%)</option>
 				
 				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -1037,6 +1037,11 @@ type GeoPackageCommon struct {
         // +kubebuilder:default="fid"
         // +optional
         Fid string `yaml:"fid,omitempty" json:"fid,omitempty" validate:"required" default:"fid"`
+
+        // External feature id column name. When specified this ID column will be exposed to clients instead of the regular FID column.
+        // It allows one to offer a more stable ID to clients instead of an auto-generated FID. External FID column should contain UUIDs.
+        // +optional
+        ExternalFid string `yaml:"externalFid" json:"externalFid"`
 
         // Optional timeout after which queries are canceled
         // +kubebuilder:default="15s"
@@ -3759,6 +3764,7 @@ import (
         "github.com/go-spatial/geom"
         "github.com/go-spatial/geom/encoding/gpkg"
         "github.com/go-spatial/geom/encoding/wkt"
+        "github.com/google/uuid"
         "github.com/jmoiron/sqlx"
         "github.com/mattn/go-sqlite3"
         "github.com/qustavo/sqlhooks/v2"
@@ -3815,6 +3821,7 @@ type GeoPackage struct {
         preparedStmtCache *PreparedStatementCache
 
         fidColumn                     string
+        externalFidColumn             string
         featureTableByCollectionID    map[string]*featureTable
         propertyFiltersByCollectionID map[string]datasources.PropertyFiltersWithAllowedValues
         queryTimeout                  time.Duration
@@ -3832,11 +3839,13 @@ func NewGeoPackage(collections config.GeoSpatialCollections, gpkgConfig config.G
         case gpkgConfig.Local != nil:<span class="cov8" title="1">
                 g.backend = newLocalGeoPackage(gpkgConfig.Local)
                 g.fidColumn = gpkgConfig.Local.Fid
+                g.externalFidColumn = gpkgConfig.Local.ExternalFid
                 g.queryTimeout = gpkgConfig.Local.QueryTimeout.Duration
                 g.maxBBoxSizeToUseWithRTree = gpkgConfig.Local.MaxBBoxSizeToUseWithRTree</span>
         case gpkgConfig.Cloud != nil:<span class="cov0" title="0">
                 g.backend = newCloudBackedGeoPackage(gpkgConfig.Cloud)
                 g.fidColumn = gpkgConfig.Cloud.Fid
+                g.externalFidColumn = gpkgConfig.Cloud.ExternalFid
                 g.queryTimeout = gpkgConfig.Cloud.QueryTimeout.Duration
                 g.maxBBoxSizeToUseWithRTree = gpkgConfig.Cloud.MaxBBoxSizeToUseWithRTree
                 warmUp = gpkgConfig.Cloud.Cache.WarmUp</span>
@@ -3934,7 +3943,7 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
         <span class="cov8" title="1">defer rows.Close()
 
         fc := domain.FeatureCollection{}
-        fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, table.GeometryColumnName, readGpkgGeometry)
+        fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -3964,7 +3973,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
 
         var prevNext *domain.PrevNextFID
         fc := domain.FeatureCollection{}
-        fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, table.GeometryColumnName, readGpkgGeometry)
+        fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
         }</span>
@@ -3975,7 +3984,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
         return &amp;fc, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), nil</span>
 }
 
-func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureID int64) (*domain.Feature, error) <span class="cov8" title="1">{
+func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureID any) (*domain.Feature, error) <span class="cov8" title="1">{
         table, err := g.getFeatureTable(collection)
         if err != nil </span><span class="cov8" title="1">{
                 return nil, err
@@ -3984,14 +3993,32 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
         <span class="cov8" title="1">queryCtx, cancel := context.WithTimeout(ctx, g.queryTimeout) // https://go.dev/doc/database/cancel-operations
         defer cancel()
 
-        query := fmt.Sprintf("select * from %s f where f.%s = :fid limit 1", table.TableName, g.fidColumn)
+        var fidColumn string
+        switch featureID.(type) </span>{
+        case int64:<span class="cov8" title="1">
+                if g.externalFidColumn != "" </span><span class="cov8" title="1">{
+                        // Features should be retrieved by UUID
+                        log.Println("feature requested by int while external fid column is defined")
+                        return nil, nil
+                }</span>
+                <span class="cov8" title="1">fidColumn = g.fidColumn</span>
+        case uuid.UUID:<span class="cov8" title="1">
+                if g.externalFidColumn == "" </span><span class="cov0" title="0">{
+                        // Features should be retrieved by int64
+                        log.Println("feature requested by UUID while external fid column is not defined")
+                        return nil, nil
+                }</span>
+                <span class="cov8" title="1">fidColumn = g.externalFidColumn</span>
+        }
+
+        <span class="cov8" title="1">query := fmt.Sprintf("select * from %s f where f.%s = :fid limit 1", table.TableName, fidColumn)
         rows, err := g.backend.getDB().NamedQueryContext(queryCtx, query, map[string]any{"fid": featureID})
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("query '%s' failed: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
 
-        features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, table.GeometryColumnName, readGpkgGeometry)
+        features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -4480,7 +4507,7 @@ func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.Feature
         return nil, domain.Cursors{}, nil
 }</span>
 
-func (pg PostGIS) GetFeature(_ context.Context, _ string, _ int64) (*domain.Feature, error) <span class="cov8" title="1">{
+func (pg PostGIS) GetFeature(_ context.Context, _ string, _ any) (*domain.Feature, error) <span class="cov8" title="1">{
         log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, nil
 }</span>
@@ -4694,11 +4721,11 @@ type FeatureCollection struct {
 // Feature is a GeoJSON Feature with extras such as links
 type Feature struct {
         geojson.Feature
-        Links []Link `json:"links,omitempty"`
 
         // we overwrite ID since we want to make it a required attribute. We also expect feature ids to be
         // auto-incrementing integers (which is the default in geopackages) since we use it for cursor-based pagination.
-        ID int64 `json:"id"`
+        ID    string `json:"id"`
+        Links []Link `json:"links,omitempty"`
 }
 
 // Link according to RFC 8288, https://datatracker.ietf.org/doc/html/rfc8288
@@ -4741,6 +4768,9 @@ type JSONFGFeatureCollection struct {
 }
 
 type JSONFGFeature struct {
+        // We expect feature ids to be auto-incrementing integers (which is the default in geopackages)
+        // since we use it for cursor-based pagination.
+        ID   string      `json:"id"`
         Type featureType `json:"type"`
         Time any         `json:"time"`
         // we don't implement the JSON-FG "3D" conformance class. So Place only
@@ -4751,9 +4781,6 @@ type JSONFGFeature struct {
         CoordRefSys string         `json:"coordRefSys,omitempty"`
         Links       []Link         `json:"links,omitempty"`
         ConformsTo  []string       `json:"conformsTo,omitempty"`
-        // We expect feature ids to be auto-incrementing integers (which is the default in geopackages)
-        // since we use it for cursor-based pagination.
-        ID int64 `json:"id"`
 }
 </pre>
 		
@@ -4799,7 +4826,7 @@ func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevN
 }
 
 // MapRowsToFeatures datasource agnostic mapper from SQL rows/result set to Features domain model
-func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, geomColumn string,
+func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn string, geomColumn string,
         geomMapper func([]byte) (geom.Geometry, error)) ([]*Feature, *PrevNextFID, error) <span class="cov8" title="1">{
 
         result := make([]*Feature, 0)
@@ -4817,7 +4844,7 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, geomColumn string,
                 }</span>
 
                 <span class="cov8" title="1">feature := &amp;Feature{Feature: geojson.Feature{Properties: make(map[string]any)}}
-                np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, geomColumn, geomMapper)
+                np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, externalFidColumn, geomColumn, geomMapper)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
                 }</span> else<span class="cov8" title="1"> if firstRow </span><span class="cov8" title="1">{
@@ -4830,8 +4857,8 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, geomColumn string,
 }
 
 //nolint:cyclop,funlen
-func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []any,
-        fidColumn string, geomColumn string, geomMapper func([]byte) (geom.Geometry, error)) (*PrevNextFID, error) <span class="cov8" title="1">{
+func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []any, fidColumn string,
+        externalFidColum string, geomColumn string, geomMapper func([]byte) (geom.Geometry, error)) (*PrevNextFID, error) <span class="cov8" title="1">{
 
         prevNextID := PrevNextFID{}
         for i, columnName := range columns </span><span class="cov8" title="1">{
@@ -4839,7 +4866,13 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 
                 switch columnName </span>{
                 case fidColumn:<span class="cov8" title="1">
-                        feature.ID = columnValue.(int64)</span>
+                        // Assumes that `fid` column is first column in the table
+                        feature.ID = fmt.Sprint(columnValue)</span>
+
+                case externalFidColum:<span class="cov8" title="1">
+                        // If externalFidColumn is configured, overwrite feature ID and drop column from feature
+                        feature.ID = fmt.Sprint(columnValue)
+                        delete(feature.Properties, columnName)</span>
 
                 case geomColumn:<span class="cov8" title="1">
                         if columnValue == nil </span><span class="cov0" title="0">{
@@ -4906,7 +4939,6 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 
 import (
         "net/http"
-        "strconv"
         "time"
 
         "github.com/PDOK/gokoala/config"
@@ -4968,7 +5000,7 @@ type featurePage struct {
         domain.Feature
 
         CollectionID       string
-        FeatureID          int64
+        FeatureID          string
         Metadata           *config.GeoSpatialCollectionMetadata
         MapSheetProperties *config.MapSheetDownloadProperties
 }
@@ -5029,8 +5061,8 @@ func (hf *htmlFeatures) feature(w http.ResponseWriter, r *http.Request, collecti
                         Path: collectionsCrumb + collectionID + "/items",
                 },
                 {
-                        Name: strconv.FormatInt(feat.ID, 10),
-                        Path: collectionsCrumb + collectionID + "/items/" + strconv.FormatInt(feat.ID, 10),
+                        Name: feat.ID,
+                        Path: collectionsCrumb + collectionID + "/items/" + feat.ID,
                 },
         }...)
 
@@ -5274,7 +5306,7 @@ func (jf *jsonFeatures) createFeatureCollectionLinks(currentFormat string, colle
 }
 
 func (jf *jsonFeatures) createFeatureLinks(currentFormat string, url featureURL,
-        collectionID string, featureID int64) []domain.Link <span class="cov8" title="1">{
+        collectionID string, featureID string) []domain.Link <span class="cov8" title="1">{
 
         links := make([]domain.Link, 0)
         switch currentFormat </span>{
@@ -5415,6 +5447,7 @@ import (
         "time"
 
         "github.com/PDOK/gokoala/config"
+        "github.com/google/uuid"
 
         "github.com/PDOK/gokoala/internal/engine"
         "github.com/PDOK/gokoala/internal/ogc/common/geospatial"
@@ -5586,11 +5619,16 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
-                <span class="cov8" title="1">featureID, err := strconv.Atoi(chi.URLParam(r, "featureId"))
-                if err != nil </span><span class="cov0" title="0">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, "feature ID must be a number")
-                        return
-                }</span>
+                <span class="cov8" title="1">var featureID any
+                featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
+                if err != nil </span><span class="cov8" title="1">{
+                        // fallback to numerical feature id
+                        featureID, err = strconv.ParseInt(chi.URLParam(r, "featureId"), 10, 0)
+                        if err != nil </span><span class="cov0" title="0">{
+                                engine.RenderProblem(engine.ProblemBadRequest, w, "feature ID must be a UUID or number")
+                                return
+                        }</span>
+                }
                 <span class="cov8" title="1">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
                 outputSRID, contentCrs, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
@@ -5601,16 +5639,16 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 mapSheetProperties := cfg.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID)
 
                 datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                feat, err := datasource.GetFeature(r.Context(), collectionID, int64(featureID))
+                feat, err := datasource.GetFeature(r.Context(), collectionID, featureID)
                 if err != nil </span><span class="cov0" title="0">{
                         // log error, but sent generic message to client to prevent possible information leakage from datasource
-                        msg := fmt.Sprintf("failed to retrieve feature %d in collection %s", featureID, collectionID)
+                        msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
                         log.Printf("%s, error: %v\n", msg, err)
                         engine.RenderProblem(engine.ProblemServerError, w, msg)
                         return
                 }</span>
                 <span class="cov8" title="1">if feat == nil </span><span class="cov8" title="1">{
-                        msg := fmt.Sprintf("the requested feature with id: %d does not exist in collection '%s'", featureID, collectionID)
+                        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%s'", featureID, collectionID)
                         log.Println(msg)
                         engine.RenderProblem(engine.ProblemNotFound, w, msg)
                         return
@@ -6074,11 +6112,11 @@ func (f featureURL) parse() (srid SRID, contentCrs ContentCrs, err error) <span 
         return</span>
 }
 
-func (f featureURL) toSelfURL(collectionID string, featureID int64, format string) string <span class="cov8" title="1">{
+func (f featureURL) toSelfURL(collectionID string, featureID string, format string) string <span class="cov8" title="1">{
         newParams := url.Values{}
         newParams.Set(engine.FormatParam, format)
 
-        result := f.baseURL.JoinPath("collections", collectionID, "items", strconv.FormatInt(featureID, 10))
+        result := f.baseURL.JoinPath("collections", collectionID, "items", featureID)
         result.RawQuery = newParams.Encode()
         return result.String()
 }</span>
