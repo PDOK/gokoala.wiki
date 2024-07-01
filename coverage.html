@@ -103,11 +103,11 @@
 				
 				<option value="file23">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (79.1%)</option>
+				<option value="file24">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (80.0%)</option>
 				
 				<option value="file25">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (85.1%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/stmtcache.go (92.9%)</option>
+				<option value="file26">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/stmtcache.go (100.0%)</option>
 				
 				<option value="file27">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/warmup.go (81.2%)</option>
 				
@@ -127,7 +127,7 @@
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
 				
-				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (82.2%)</option>
+				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.1%)</option>
 				
 				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -2731,12 +2731,12 @@ var (
 // include sensitive information in the details string!
 func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <span class="cov8" title="1">{
         p := problem.Of(int(kind))
-        if kind == ProblemServerError </span><span class="cov8" title="1">{ //nolint:gocritic // switch not handy here
+        if len(details) &gt; 0 </span><span class="cov8" title="1">{ //nolint:gocritic // switch not handy her
+                p = p.Append(problem.Detail(details[0]))
+        }</span> else<span class="cov8" title="1"> if kind == ProblemServerError </span><span class="cov8" title="1">{
                 p = p.Append(problem.Detail(defaultMessageServerErr))
         }</span> else<span class="cov8" title="1"> if kind == ProblemBadGateway </span><span class="cov8" title="1">{
                 p = p.Append(problem.Detail(defaultMessageBadGateway))
-        }</span> else<span class="cov8" title="1"> if len(details) &gt; 0 </span><span class="cov8" title="1">{
-                p = p.Append(problem.Detail(details[0]))
         }</span>
         <span class="cov8" title="1">p = p.Append(problem.Custom(timestampKey, Now().UTC().Format(time.RFC3339)))
         _, err := p.WriteTo(w)
@@ -3897,7 +3897,7 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
         defer cancel()
 
         stmt, query, queryArgs, err := g.makeFeaturesQuery(queryCtx, table, true, criteria) //nolint:sqlclosecheck // prepared statement is cached, will be closed when evicted from cache
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, domain.Cursors{}, fmt.Errorf("failed to create query '%s' error: %w", query, err)
         }</span>
 
@@ -3906,8 +3906,11 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
+        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
+                return nil, domain.Cursors{}, queryCtx.Err()
+        }</span>
 
-        featureIDs, prevNext, err := domain.MapRowsToFeatureIDs(rows)
+        <span class="cov8" title="1">featureIDs, prevNext, err := domain.MapRowsToFeatureIDs(rows)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
         }</span>
@@ -3941,8 +3944,11 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
                 return nil, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
+        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
+                return nil, queryCtx.Err()
+        }</span>
 
-        fc := domain.FeatureCollection{}
+        <span class="cov8" title="1">fc := domain.FeatureCollection{}
         fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -3961,7 +3967,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
         defer cancel()
 
         stmt, query, queryArgs, err := g.makeFeaturesQuery(queryCtx, table, false, criteria) //nolint:sqlclosecheck // prepared statement is cached, will be closed when evicted from cache
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, domain.Cursors{}, fmt.Errorf("failed to create query '%s' error: %w", query, err)
         }</span>
 
@@ -3970,14 +3976,17 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
+        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
+                return nil, domain.Cursors{}, queryCtx.Err()
+        }</span>
 
-        var prevNext *domain.PrevNextFID
+        <span class="cov8" title="1">var prevNext *domain.PrevNextFID
         fc := domain.FeatureCollection{}
         fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
         }</span>
-        <span class="cov8" title="1">if prevNext == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if prevNext == nil </span><span class="cov8" title="1">{
                 return nil, domain.Cursors{}, nil
         }</span>
         <span class="cov8" title="1">fc.NumberReturned = len(fc.Features)
@@ -4013,12 +4022,15 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
 
         <span class="cov8" title="1">query := fmt.Sprintf("select * from %s f where f.%s = :fid limit 1", table.TableName, fidColumn)
         rows, err := g.backend.getDB().NamedQueryContext(queryCtx, query, map[string]any{"fid": featureID})
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, fmt.Errorf("query '%s' failed: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
+        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
+                return nil, queryCtx.Err()
+        }</span>
 
-        features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
+        <span class="cov8" title="1">features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -4404,7 +4416,7 @@ func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query 
         cachedStmt, ok := c.cache.Get(query)
         if !ok </span><span class="cov8" title="1">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
-                if err != nil </span><span class="cov0" title="0">{
+                if err != nil </span><span class="cov8" title="1">{
                         return nil, err
                 }</span>
                 <span class="cov8" title="1">c.cache.Add(query, stmt)
@@ -5439,6 +5451,8 @@ func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domai
 		<pre class="file" id="file36" style="display: none">package features
 
 import (
+        "context"
+        "errors"
         "fmt"
         "log"
         "net/http"
@@ -5556,8 +5570,8 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                                 PropertyFilters:  propertyFilters,
                                 // Add filter, filter-lang
                         })
-                        if err != nil </span><span class="cov0" title="0">{
-                                handleFeatureCollectionError(w, collectionID, err)
+                        if err != nil </span><span class="cov8" title="1">{
+                                handleFeaturesQueryError(w, collectionID, err)
                                 return
                         }</span>
                 } else<span class="cov8" title="1"> {
@@ -5578,12 +5592,12 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                                 datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                                 fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids)
                         }</span>
-                        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
-                                handleFeatureCollectionError(w, collectionID, err)
+                        <span class="cov8" title="1">if err != nil </span><span class="cov8" title="1">{
+                                handleFeaturesQueryError(w, collectionID, err)
                                 return
                         }</span>
                 }
-                <span class="cov8" title="1">if fc == nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if fc == nil </span><span class="cov8" title="1">{
                         fc = emptyFeatureCollection
                 }</span>
 
@@ -5597,7 +5611,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
                         f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, fc, contentCrs)</span>
-                default:<span class="cov0" title="0">
+                default:<span class="cov8" title="1">
                         engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
                         return</span>
                 }
@@ -5609,26 +5623,21 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
         cfg := f.engine.Config
 
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
+                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
                         return
                 }</span>
 
                 <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
-                if _, ok := collections[collectionID]; !ok </span><span class="cov0" title="0">{
+                if _, ok := collections[collectionID]; !ok </span><span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
-                <span class="cov8" title="1">var featureID any
-                featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
+                <span class="cov8" title="1">featureID, err := getFeatureID(r)
                 if err != nil </span><span class="cov8" title="1">{
-                        // fallback to numerical feature id
-                        featureID, err = strconv.ParseInt(chi.URLParam(r, "featureId"), 10, 0)
-                        if err != nil </span><span class="cov0" title="0">{
-                                engine.RenderProblem(engine.ProblemBadRequest, w, "feature ID must be a UUID or number")
-                                return
-                        }</span>
-                }
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
                 <span class="cov8" title="1">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
                 outputSRID, contentCrs, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
@@ -5640,17 +5649,12 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
 
                 datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                 feat, err := datasource.GetFeature(r.Context(), collectionID, featureID)
-                if err != nil </span><span class="cov0" title="0">{
-                        // log error, but sent generic message to client to prevent possible information leakage from datasource
-                        msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
-                        log.Printf("%s, error: %v\n", msg, err)
-                        engine.RenderProblem(engine.ProblemServerError, w, msg)
+                if err != nil </span><span class="cov8" title="1">{
+                        handleFeatureQueryError(w, collectionID, featureID, err)
                         return
                 }</span>
                 <span class="cov8" title="1">if feat == nil </span><span class="cov8" title="1">{
-                        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%s'", featureID, collectionID)
-                        log.Println(msg)
-                        engine.RenderProblem(engine.ProblemNotFound, w, msg)
+                        handleFeatureNotFound(w, collectionID, featureID)
                         return
                 }</span>
 
@@ -5662,11 +5666,24 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         f.json.featureAsGeoJSON(w, r, collectionID, feat, url)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
                         f.json.featureAsJSONFG(w, r, collectionID, feat, url, contentCrs)</span>
-                default:<span class="cov0" title="0">
+                default:<span class="cov8" title="1">
                         engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
                         return</span>
                 }
         }
+}
+
+func getFeatureID(r *http.Request) (any, error) <span class="cov8" title="1">{
+        var featureID any
+        featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
+        if err != nil </span><span class="cov8" title="1">{
+                // fallback to numerical feature id
+                featureID, err = strconv.ParseInt(chi.URLParam(r, "featureId"), 10, 0)
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, errors.New("feature ID must be a UUID or number")
+                }</span>
+        }
+        <span class="cov8" title="1">return featureID, nil</span>
 }
 
 func cacheCollectionsMetadata(e *engine.Engine) map[string]*config.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
@@ -5802,12 +5819,33 @@ func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span 
         engine.RenderProblem(engine.ProblemNotFound, w, msg)
 }</span>
 
-// log error, but send generic message to client to prevent possible information leakage from datasource
-func handleFeatureCollectionError(w http.ResponseWriter, collectionID string, err error) <span class="cov0" title="0">{
-        msg := "failed to retrieve feature collection " + collectionID
-        log.Printf("%s, error: %v\n", msg, err)
-        engine.RenderProblem(engine.ProblemServerError, w, msg)
+func handleFeatureNotFound(w http.ResponseWriter, collectionID string, featureID any) <span class="cov8" title="1">{
+        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%v'", featureID, collectionID)
+        log.Println(msg)
+        engine.RenderProblem(engine.ProblemNotFound, w, msg)
 }</span>
+
+// log error, but send generic message to client to prevent possible information leakage from datasource
+func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov8" title="1">{
+        msg := "failed to retrieve feature collection " + collectionID
+        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
+                // provide more context when user hits the query timeout
+                msg += ": querying the features took too long (timeout encountered). Simplify your request and try again, or contact support"
+        }</span>
+        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
+        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+}
+
+// log error, but sent generic message to client to prevent possible information leakage from datasource
+func handleFeatureQueryError(w http.ResponseWriter, collectionID string, featureID any, err error) <span class="cov8" title="1">{
+        msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
+        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
+                // provide more context when user hits the query timeout
+                msg += ": querying the feature took too long (timeout encountered). Try again, or contact support"
+        }</span>
+        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
+        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+}
 
 func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <span class="cov8" title="1">{
         return bbox == nil ||
