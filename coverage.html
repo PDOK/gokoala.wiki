@@ -123,25 +123,27 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (79.7%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
-				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
+				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.1%)</option>
+				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
 				
-				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
+				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.0%)</option>
 				
-				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.6%)</option>
+				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
-				<option value="file39">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.5%)</option>
 				
-				<option value="file40">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
+				<option value="file40">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file41">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
+				<option value="file41">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file42">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file43">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
+				<option value="file43">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				
+				<option value="file44">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -4947,7 +4949,61 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 }
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">package features
+		<pre class="file" id="file34" style="display: none">package domain
+
+import (
+        "fmt"
+        "strconv"
+        "strings"
+)
+
+const (
+        CrsURIPrefix  = "http://www.opengis.net/def/crs/"
+        UndefinedSRID = 0
+        WGS84SRID     = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time, we may need to read this value dynamically from the GeoPackage.
+        WGS84CodeOGC  = "CRS84"
+        WGS84CrsURI   = CrsURIPrefix + "OGC/1.3/" + WGS84CodeOGC
+)
+
+// SRID Spatial Reference System Identifier: a unique value to unambiguously identify a spatial coordinate system.
+// For example '28992' in https://www.opengis.net/def/crs/EPSG/0/28992
+type SRID int
+
+func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
+        val := int(s)
+        if val &lt;= 0 </span><span class="cov8" title="1">{
+                return WGS84SRID
+        }</span>
+        <span class="cov8" title="1">return val</span>
+}
+
+func EpsgToSrid(srs string) (SRID, error) <span class="cov8" title="1">{
+        prefix := "EPSG:"
+        srsCode, found := strings.CutPrefix(srs, prefix)
+        if !found </span><span class="cov8" title="1">{
+                return -1, fmt.Errorf("expected SRS to start with '%s', got %s", prefix, srs)
+        }</span>
+        <span class="cov8" title="1">srid, err := strconv.Atoi(srsCode)
+        if err != nil </span><span class="cov8" title="1">{
+                return -1, fmt.Errorf("expected EPSG code to have numeric value, got %s", srsCode)
+        }</span>
+        <span class="cov8" title="1">return SRID(srid), nil</span>
+}
+
+// ContentCrs the coordinate reference system (represented as a URI) of the content/output to return.
+type ContentCrs string
+
+// ToLink returns link target conforming to RFC 8288
+func (c ContentCrs) ToLink() string <span class="cov8" title="1">{
+        return fmt.Sprintf("&lt;%s&gt;", c)
+}</span>
+
+func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
+        return string(c) == WGS84CrsURI
+}</span>
+</pre>
+		
+		<pre class="file" id="file35" style="display: none">package features
 
 import (
         "net/http"
@@ -5099,7 +5155,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file35" style="display: none">package features
+		<pre class="file" id="file36" style="display: none">package features
 
 import (
         "bytes"
@@ -5177,7 +5233,7 @@ func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request,
 
 // JSON-FG
 func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
-        cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection, crs ContentCrs) <span class="cov8" title="1">{
+        cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection, crs domain.ContentCrs) <span class="cov8" title="1">{
 
         fgFC := domain.JSONFGFeatureCollection{}
         fgFC.ConformsTo = []string{domain.ConformanceJSONFGCore}
@@ -5210,7 +5266,7 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
 
 // JSON-FG
 func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
-        f *domain.Feature, url featureURL, crs ContentCrs) <span class="cov8" title="1">{
+        f *domain.Feature, url featureURL, crs domain.ContentCrs) <span class="cov8" title="1">{
 
         fgF := domain.JSONFGFeature{
                 ID:          f.ID,
@@ -5439,7 +5495,7 @@ func handleJSONEncodingFailure(err error, w http.ResponseWriter) <span class="co
         engine.RenderProblem(engine.ProblemServerError, w, "Failed to write JSON response")
 }</span>
 
-func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domain.Feature) <span class="cov8" title="1">{
+func setGeom(crs domain.ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domain.Feature) <span class="cov8" title="1">{
         if crs.IsWGS84() </span><span class="cov8" title="1">{
                 jsonfgFeature.Geometry = feature.Geometry
         }</span> else<span class="cov8" title="1"> {
@@ -5448,7 +5504,7 @@ func setGeom(crs ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature *domai
 }
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">package features
+		<pre class="file" id="file37" style="display: none">package features
 
 import (
         "context"
@@ -5457,7 +5513,6 @@ import (
         "log"
         "net/http"
         "strconv"
-        "strings"
         "time"
 
         "github.com/PDOK/gokoala/config"
@@ -5474,12 +5529,7 @@ import (
 )
 
 const (
-        templatesDir  = "internal/ogc/features/templates/"
-        crsURIPrefix  = "http://www.opengis.net/def/crs/"
-        undefinedSRID = 0
-        wgs84SRID     = 100000 // We use the SRID for CRS84 (WGS84) as defined in the GeoPackage, instead of EPSG:4326 (due to axis order). In time, we may need to read this value dynamically from the GeoPackage.
-        wgs84CodeOGC  = "CRS84"
-        wgs84CrsURI   = crsURIPrefix + "OGC/1.3/" + wgs84CodeOGC
+        templatesDir = "internal/ogc/features/templates/"
 )
 
 var (
@@ -5633,7 +5683,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
-                <span class="cov8" title="1">featureID, err := getFeatureID(r)
+                <span class="cov8" title="1">featureID, err := parseFeatureID(r)
                 if err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
                         return
@@ -5673,7 +5723,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
         }
 }
 
-func getFeatureID(r *http.Request) (any, error) <span class="cov8" title="1">{
+func parseFeatureID(r *http.Request) (any, error) <span class="cov8" title="1">{
         var featureID any
         featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
         if err != nil </span><span class="cov8" title="1">{
@@ -5746,7 +5796,7 @@ func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*Da
         }</span>
         <span class="cov8" title="1">var defaultDS *DatasourceConfig
         for _, coll := range cfg.Collections </span><span class="cov8" title="1">{
-                key := DatasourceKey{srid: wgs84SRID, collectionID: coll.ID}
+                key := DatasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}
                 if result[key] == nil </span><span class="cov8" title="1">{
                         if defaultDS == nil </span><span class="cov8" title="1">{
                                 defaultDS = &amp;DatasourceConfig{cfg.Collections, cfg.Datasources.DefaultWGS84}
@@ -5757,11 +5807,11 @@ func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*Da
 
         <span class="cov8" title="1">for _, additional := range cfg.Datasources.Additional </span><span class="cov8" title="1">{
                 for _, coll := range cfg.Collections </span><span class="cov8" title="1">{
-                        srid, err := epsgToSrid(additional.Srs)
+                        srid, err := domain.EpsgToSrid(additional.Srs)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
-                        <span class="cov8" title="1">key := DatasourceKey{srid: srid, collectionID: coll.ID}
+                        <span class="cov8" title="1">key := DatasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}
                         if result[key] == nil </span><span class="cov8" title="1">{
                                 result[key] = &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
                         }</span>
@@ -5776,15 +5826,15 @@ func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]*
                         continue</span>
                 }
                 <span class="cov8" title="1">defaultDS := &amp;DatasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
-                result[DatasourceKey{srid: wgs84SRID, collectionID: coll.ID}] = defaultDS
+                result[DatasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}] = defaultDS
 
                 for _, additional := range coll.Features.Datasources.Additional </span><span class="cov8" title="1">{
-                        srid, err := epsgToSrid(additional.Srs)
+                        srid, err := domain.EpsgToSrid(additional.Srs)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
                         <span class="cov8" title="1">additionalDS := &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
-                        result[DatasourceKey{srid: srid, collectionID: coll.ID}] = additionalDS</span>
+                        result[DatasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}] = additionalDS</span>
                 }
         }
 }
@@ -5798,19 +5848,6 @@ func newDatasource(e *engine.Engine, coll config.GeoSpatialCollections, dsConfig
         }</span>
         <span class="cov8" title="1">e.RegisterShutdownHook(datasource.Close)
         return datasource</span>
-}
-
-func epsgToSrid(srs string) (int, error) <span class="cov8" title="1">{
-        prefix := "EPSG:"
-        srsCode, found := strings.CutPrefix(srs, prefix)
-        if !found </span><span class="cov0" title="0">{
-                return -1, fmt.Errorf("expected configured SRS to start with '%s', got %s", prefix, srs)
-        }</span>
-        <span class="cov8" title="1">srid, err := strconv.Atoi(srsCode)
-        if err != nil </span><span class="cov0" title="0">{
-                return -1, fmt.Errorf("expected EPSG code to have numeric value, got %s", srsCode)
-        }</span>
-        <span class="cov8" title="1">return srid, nil</span>
 }
 
 func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span class="cov8" title="1">{
@@ -5847,11 +5884,11 @@ func handleFeatureQueryError(w http.ResponseWriter, collectionID string, feature
         engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
 }
 
-func querySingleDatasource(input SRID, output SRID, bbox *geom.Extent) bool <span class="cov8" title="1">{
+func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Extent) bool <span class="cov8" title="1">{
         return bbox == nil ||
                 int(input) == int(output) ||
-                (int(input) == undefinedSRID &amp;&amp; int(output) == wgs84SRID) ||
-                (int(input) == wgs84SRID &amp;&amp; int(output) == undefinedSRID)
+                (int(input) == domain.UndefinedSRID &amp;&amp; int(output) == domain.WGS84SRID) ||
+                (int(input) == domain.WGS84SRID &amp;&amp; int(output) == domain.UndefinedSRID)
 }</span>
 
 func getTemporalCriteria(collection *config.GeoSpatialCollectionMetadata, referenceDate time.Time) ds.TemporalCriteria <span class="cov8" title="1">{
@@ -5870,7 +5907,7 @@ func hasDateTime(collection *config.GeoSpatialCollectionMetadata) bool <span cla
 }</span>
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">package features
+		<pre class="file" id="file38" style="display: none">package features
 
 import (
         "fmt"
@@ -5962,7 +5999,7 @@ func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file38" style="display: none">package features
+		<pre class="file" id="file39" style="display: none">package features
 
 import (
         "bytes"
@@ -5977,9 +6014,8 @@ import (
         "time"
 
         "github.com/PDOK/gokoala/config"
-
         "github.com/PDOK/gokoala/internal/engine"
-        "github.com/PDOK/gokoala/internal/ogc/features/domain"
+        d "github.com/PDOK/gokoala/internal/ogc/features/domain"
         "github.com/go-spatial/geom"
 )
 
@@ -6001,30 +6037,6 @@ var (
         checksumExcludedParams = []string{engine.FormatParam, cursorParam} // don't include these in checksum
 )
 
-// SRID Spatial Reference System Identifier: a unique value to unambiguously identify a spatial coordinate system.
-// For example '28992' in https://www.opengis.net/def/crs/EPSG/0/28992
-type SRID int
-
-func (s SRID) GetOrDefault() int <span class="cov8" title="1">{
-        val := int(s)
-        if val &lt;= 0 </span><span class="cov8" title="1">{
-                return wgs84SRID
-        }</span>
-        <span class="cov8" title="1">return val</span>
-}
-
-// ContentCrs the coordinate reference system (represented as a URI) of the content/output to return.
-type ContentCrs string
-
-// ToLink returns link target conforming to RFC 8288
-func (c ContentCrs) ToLink() string <span class="cov8" title="1">{
-        return fmt.Sprintf("&lt;%s&gt;", c)
-}</span>
-
-func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
-        return string(c) == wgs84CrsURI
-}</span>
-
 // URL to a page in a collection of features
 type featureCollectionURL struct {
         baseURL                   url.URL
@@ -6035,14 +6047,14 @@ type featureCollectionURL struct {
 }
 
 // parse the given URL to values required to delivery a set of Features
-func (fc featureCollectionURL) parse() (encodedCursor domain.EncodedCursor, limit int, inputSRID SRID, outputSRID SRID,
-        contentCrs ContentCrs, bbox *geom.Extent, referenceDate time.Time, propertyFilters map[string]string, err error) <span class="cov8" title="1">{
+func (fc featureCollectionURL) parse() (encodedCursor d.EncodedCursor, limit int, inputSRID d.SRID, outputSRID d.SRID,
+        contentCrs d.ContentCrs, bbox *geom.Extent, referenceDate time.Time, propertyFilters map[string]string, err error) <span class="cov8" title="1">{
 
         err = fc.validateNoUnknownParams()
         if err != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">encodedCursor = domain.EncodedCursor(fc.params.Get(cursorParam))
+        <span class="cov8" title="1">encodedCursor = d.EncodedCursor(fc.params.Get(cursorParam))
         limit, limitErr := parseLimit(fc.params, fc.limit)
         outputSRID, outputSRIDErr := parseCrsToSRID(fc.params, crsParam)
         contentCrs = parseCrsToContentCrs(fc.params)
@@ -6101,7 +6113,7 @@ func (fc featureCollectionURL) toSelfURL(collectionID string, format string) str
         return result.String()
 }</span>
 
-func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor domain.EncodedCursor, format string) string <span class="cov8" title="1">{
+func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.EncodedCursor, format string) string <span class="cov8" title="1">{
         copyParams := clone(fc.params)
         copyParams.Set(engine.FormatParam, format)
         copyParams.Set(cursorParam, cursor.String())
@@ -6139,7 +6151,7 @@ type featureURL struct {
 }
 
 // parse the given URL to values required to delivery a specific Feature
-func (f featureURL) parse() (srid SRID, contentCrs ContentCrs, err error) <span class="cov8" title="1">{
+func (f featureURL) parse() (srid d.SRID, contentCrs d.ContentCrs, err error) <span class="cov8" title="1">{
         err = f.validateNoUnknownParams()
         if err != nil </span><span class="cov8" title="1">{
                 return
@@ -6187,12 +6199,12 @@ func clone(params url.Values) url.Values <span class="cov8" title="1">{
         <span class="cov8" title="1">return copyParams</span>
 }
 
-func consolidateSRIDs(bboxSRID SRID, filterSRID SRID) (inputSRID SRID, err error) <span class="cov8" title="1">{
-        if bboxSRID != undefinedSRID &amp;&amp; filterSRID != undefinedSRID &amp;&amp; bboxSRID != filterSRID </span><span class="cov8" title="1">{
+func consolidateSRIDs(bboxSRID d.SRID, filterSRID d.SRID) (inputSRID d.SRID, err error) <span class="cov8" title="1">{
+        if bboxSRID != d.UndefinedSRID &amp;&amp; filterSRID != d.UndefinedSRID &amp;&amp; bboxSRID != filterSRID </span><span class="cov8" title="1">{
                 return 0, errors.New("bbox-crs and filter-crs need to be equal. " +
                         "Can't use more than one CRS as input, but input and output CRS may differ")
         }</span>
-        <span class="cov8" title="1">if bboxSRID != undefinedSRID || filterSRID != undefinedSRID </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if bboxSRID != d.UndefinedSRID || filterSRID != d.UndefinedSRID </span><span class="cov8" title="1">{
                 inputSRID = bboxSRID // or filterCrs, both the same
         }</span>
         <span class="cov8" title="1">return inputSRID, err</span>
@@ -6218,14 +6230,14 @@ func parseLimit(params url.Values, limitCfg config.Limit) (int, error) <span cla
         <span class="cov8" title="1">return limit, err</span>
 }
 
-func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8" title="1">{
+func parseBbox(params url.Values) (*geom.Extent, d.SRID, error) <span class="cov8" title="1">{
         bboxSRID, err := parseCrsToSRID(params, bboxCrsParam)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, undefinedSRID, err
+                return nil, d.UndefinedSRID, err
         }</span>
 
         <span class="cov8" title="1">if params.Get(bboxParam) == "" </span><span class="cov8" title="1">{
-                return nil, undefinedSRID, nil
+                return nil, d.UndefinedSRID, nil
         }</span>
         <span class="cov8" title="1">bboxValues := strings.Split(params.Get(bboxParam), ",")
         if len(bboxValues) != 4 </span><span class="cov8" title="1">{
@@ -6244,35 +6256,35 @@ func parseBbox(params url.Values) (*geom.Extent, SRID, error) <span class="cov8"
         <span class="cov8" title="1">return &amp;extent, bboxSRID, nil</span>
 }
 
-func parseCrsToContentCrs(params url.Values) ContentCrs <span class="cov8" title="1">{
+func parseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov8" title="1">{
         param := params.Get(crsParam)
         if param == "" </span><span class="cov8" title="1">{
-                return wgs84CrsURI
+                return d.WGS84CrsURI
         }</span>
-        <span class="cov8" title="1">return ContentCrs(param)</span>
+        <span class="cov8" title="1">return d.ContentCrs(param)</span>
 }
 
-func parseCrsToSRID(params url.Values, paramName string) (SRID, error) <span class="cov8" title="1">{
+func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span class="cov8" title="1">{
         param := params.Get(paramName)
         if param == "" </span><span class="cov8" title="1">{
-                return undefinedSRID, nil
+                return d.UndefinedSRID, nil
         }</span>
         <span class="cov8" title="1">param = strings.TrimSpace(param)
-        if !strings.HasPrefix(param, crsURIPrefix) </span><span class="cov8" title="1">{
-                return undefinedSRID, fmt.Errorf("%s param should start with %s, got: %s", paramName, crsURIPrefix, param)
+        if !strings.HasPrefix(param, d.CrsURIPrefix) </span><span class="cov8" title="1">{
+                return d.UndefinedSRID, fmt.Errorf("%s param should start with %s, got: %s", paramName, d.CrsURIPrefix, param)
         }</span>
-        <span class="cov8" title="1">var srid SRID
+        <span class="cov8" title="1">var srid d.SRID
         lastIndex := strings.LastIndex(param, "/")
         if lastIndex != -1 </span><span class="cov8" title="1">{
                 crsCode := param[lastIndex+1:]
-                if crsCode == wgs84CodeOGC </span><span class="cov8" title="1">{
-                        return wgs84SRID, nil // CRS84 is WGS84, just like EPSG:4326 (only axis order differs but SRID is the same)
+                if crsCode == d.WGS84CodeOGC </span><span class="cov8" title="1">{
+                        return d.WGS84SRID, nil // CRS84 is WGS84, just like EPSG:4326 (only axis order differs but SRID is the same)
                 }</span>
                 <span class="cov8" title="1">val, err := strconv.Atoi(crsCode)
                 if err != nil </span><span class="cov0" title="0">{
                         return 0, fmt.Errorf("expected numerical CRS code, received: %s", crsCode)
                 }</span>
-                <span class="cov8" title="1">srid = SRID(val)</span>
+                <span class="cov8" title="1">srid = d.SRID(val)</span>
         }
         <span class="cov8" title="1">return srid, nil</span>
 }
@@ -6314,7 +6326,7 @@ func parseDateTime(params url.Values, datetimeSupported bool) (time.Time, error)
         <span class="cov8" title="1">return time.Time{}, nil</span>
 }
 
-func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) <span class="cov8" title="1">{
+func parseFilter(params url.Values) (filter string, filterSRID d.SRID, err error) <span class="cov8" title="1">{
         filter = params.Get(filterParam)
         filterSRID, _ = parseCrsToSRID(params, filterCrsParam)
 
@@ -6325,7 +6337,7 @@ func parseFilter(params url.Values) (filter string, filterSRID SRID, err error) 
 }
 </pre>
 		
-		<pre class="file" id="file39" style="display: none">package geovolumes
+		<pre class="file" id="file40" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -6472,7 +6484,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">package processes
+		<pre class="file" id="file41" style="display: none">package processes
 
 import (
         "net/http"
@@ -6504,7 +6516,7 @@ func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span c
 }
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">package ogc
+		<pre class="file" id="file42" style="display: none">package ogc
 
 import (
         "github.com/PDOK/gokoala/internal/engine"
@@ -6548,7 +6560,7 @@ func SetupBuildingBlocks(engine *engine.Engine) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file42" style="display: none">package styles
+		<pre class="file" id="file43" style="display: none">package styles
 
 import (
         "log"
@@ -6729,7 +6741,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file43" style="display: none">package tiles
+		<pre class="file" id="file44" style="display: none">package tiles
 
 import (
         "log"
