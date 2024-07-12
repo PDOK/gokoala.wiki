@@ -121,29 +121,31 @@
 				
 				<option value="file32">github.com/PDOK/gokoala/internal/ogc/features/domain/jsonfg.go (100.0%)</option>
 				
-				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (79.7%)</option>
+				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (85.5%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (94.7%)</option>
 				
-				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
+				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
-				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
+				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.0%)</option>
+				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/json.go (76.8%)</option>
 				
-				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
+				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.0%)</option>
 				
-				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.5%)</option>
+				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
-				<option value="file40">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.5%)</option>
 				
-				<option value="file41">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
+				<option value="file41">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file42">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file43">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				<option value="file43">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file44">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
+				<option value="file44">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.3%)</option>
+				
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.6%)</option>
 				
 				</select>
 			</div>
@@ -3922,7 +3924,7 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
         <span class="cov8" title="1">return featureIDs, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), nil</span>
 }
 
-func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, featureIDs []int64) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
+func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, featureIDs []int64, profile domain.Profile) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
         table, err := g.getFeatureTable(collection)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -3951,7 +3953,7 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
         }</span>
 
         <span class="cov8" title="1">fc := domain.FeatureCollection{}
-        fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
+        fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -3959,7 +3961,7 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
         return &amp;fc, nil</span>
 }
 
-func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteria datasources.FeaturesCriteria) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
+func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteria datasources.FeaturesCriteria, profile domain.Profile) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
         table, err := g.getFeatureTable(collection)
         if err != nil </span><span class="cov8" title="1">{
                 return nil, domain.Cursors{}, err
@@ -3984,7 +3986,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
 
         <span class="cov8" title="1">var prevNext *domain.PrevNextFID
         fc := domain.FeatureCollection{}
-        fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
+        fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
         }</span>
@@ -3995,7 +3997,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
         return &amp;fc, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), nil</span>
 }
 
-func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureID any) (*domain.Feature, error) <span class="cov8" title="1">{
+func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureID any, profile domain.Profile) (*domain.Feature, error) <span class="cov8" title="1">{
         table, err := g.getFeatureTable(collection)
         if err != nil </span><span class="cov8" title="1">{
                 return nil, err
@@ -4032,7 +4034,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
                 return nil, queryCtx.Err()
         }</span>
 
-        <span class="cov8" title="1">features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, readGpkgGeometry)
+        <span class="cov8" title="1">features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -4181,7 +4183,7 @@ func (g *GeoPackage) getFeatureTable(collection string) (*featureTable, error) <
         <span class="cov8" title="1">return table, nil</span>
 }
 
-func readGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" title="1">{
+func mapGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" title="1">{
         geometry, err := gpkg.DecodeGeometry(rawGeom)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -4511,17 +4513,17 @@ func (pg PostGIS) GetFeatureIDs(_ context.Context, _ string, _ datasources.Featu
         return []int64{}, domain.Cursors{}, nil
 }</span>
 
-func (pg PostGIS) GetFeaturesByID(_ context.Context, _ string, _ []int64) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
+func (pg PostGIS) GetFeaturesByID(_ context.Context, _ string, _ []int64, _ domain.Profile) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
         log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return &amp;domain.FeatureCollection{}, nil
 }</span>
 
-func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.FeaturesCriteria) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
+func (pg PostGIS) GetFeatures(_ context.Context, _ string, _ datasources.FeaturesCriteria, _ domain.Profile) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
         log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, domain.Cursors{}, nil
 }</span>
 
-func (pg PostGIS) GetFeature(_ context.Context, _ string, _ any) (*domain.Feature, error) <span class="cov8" title="1">{
+func (pg PostGIS) GetFeature(_ context.Context, _ string, _ any, _ domain.Profile) (*domain.Feature, error) <span class="cov8" title="1">{
         log.Println("PostGIS support is not implemented yet, this just serves to demonstrate that we can support multiple types of datasources")
         return nil, nil
 }</span>
@@ -4802,12 +4804,19 @@ type JSONFGFeature struct {
 
 import (
         "fmt"
+        "strings"
         "time"
 
         "github.com/go-spatial/geom"
         "github.com/go-spatial/geom/encoding/geojson"
         "github.com/jmoiron/sqlx"
 )
+
+// MapRelation abstract function type to map feature relations
+type MapRelation func(columnName string, columnValue any, externalFidColumn string) (newColumnName string, newColumnValue any)
+
+// MapGeom abstract function type to map geometry from bytes to Geometry
+type MapGeom func([]byte) (geom.Geometry, error)
 
 // MapRowsToFeatureIDs datasource agnostic mapper from SQL rows set feature IDs, including prev/next feature ID
 func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevNextFID, err error) <span class="cov8" title="1">{
@@ -4841,7 +4850,7 @@ func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevN
 
 // MapRowsToFeatures datasource agnostic mapper from SQL rows/result set to Features domain model
 func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn string, geomColumn string,
-        geomMapper func([]byte) (geom.Geometry, error)) ([]*Feature, *PrevNextFID, error) <span class="cov8" title="1">{
+        mapGeom MapGeom, mapRel MapRelation) ([]*Feature, *PrevNextFID, error) <span class="cov8" title="1">{
 
         result := make([]*Feature, 0)
         columns, err := rows.Columns()
@@ -4858,7 +4867,8 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn stri
                 }</span>
 
                 <span class="cov8" title="1">feature := &amp;Feature{Feature: geojson.Feature{Properties: make(map[string]any)}}
-                np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, externalFidColumn, geomColumn, geomMapper)
+                np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, externalFidColumn,
+                        geomColumn, mapGeom, mapRel)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
                 }</span> else<span class="cov8" title="1"> if firstRow </span><span class="cov8" title="1">{
@@ -4872,7 +4882,7 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn stri
 
 //nolint:cyclop,funlen
 func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []any, fidColumn string,
-        externalFidColum string, geomColumn string, geomMapper func([]byte) (geom.Geometry, error)) (*PrevNextFID, error) <span class="cov8" title="1">{
+        externalFidColumn string, geomColumn string, mapGeom MapGeom, mapRel MapRelation) (*PrevNextFID, error) <span class="cov8" title="1">{
 
         prevNextID := PrevNextFID{}
         for i, columnName := range columns </span><span class="cov8" title="1">{
@@ -4880,13 +4890,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
 
                 switch columnName </span>{
                 case fidColumn:<span class="cov8" title="1">
-                        // Assumes that `fid` column is first column in the table
                         feature.ID = fmt.Sprint(columnValue)</span>
-
-                case externalFidColum:<span class="cov8" title="1">
-                        // If externalFidColumn is configured, overwrite feature ID and drop column from feature
-                        feature.ID = fmt.Sprint(columnValue)
-                        delete(feature.Properties, columnName)</span>
 
                 case geomColumn:<span class="cov8" title="1">
                         if columnValue == nil </span><span class="cov0" title="0">{
@@ -4897,8 +4901,8 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
                         if !ok </span><span class="cov0" title="0">{
                                 return nil, fmt.Errorf("failed to read geometry from %s column in datasource", geomColumn)
                         }</span>
-                        <span class="cov8" title="1">mappedGeom, err := geomMapper(rawGeom)
-                        if err != nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">mappedGeom, err := mapGeom(rawGeom)
+                        if err != nil </span><span class="cov8" title="1">{
                                 return nil, fmt.Errorf("failed to map/decode geometry from datasource, error: %w", err)
                         }</span>
                         <span class="cov8" title="1">feature.Geometry = geojson.Geometry{Geometry: mappedGeom}</span>
@@ -4932,7 +4936,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
                                 feature.Properties[columnName] = string(asBytes)</span>
                         case int64:<span class="cov8" title="1">
                                 feature.Properties[columnName] = v</span>
-                        case float64:<span class="cov0" title="0">
+                        case float64:<span class="cov8" title="1">
                                 feature.Properties[columnName] = v</span>
                         case time.Time:<span class="cov8" title="1">
                                 feature.Properties[columnName] = v</span>
@@ -4940,16 +4944,114 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
                                 feature.Properties[columnName] = v</span>
                         case bool:<span class="cov8" title="1">
                                 feature.Properties[columnName] = v</span>
-                        default:<span class="cov0" title="0">
+                        default:<span class="cov8" title="1">
                                 return nil, fmt.Errorf("unexpected type for sqlite column data: %v: %T", columns[i], v)</span>
                         }
                 }
         }
-        <span class="cov8" title="1">return &amp;prevNextID, nil</span>
+
+        <span class="cov8" title="1">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
+        return &amp;prevNextID, nil</span>
+}
+
+// mapExternalFid run a second pass over columns to map external feature ID, including relations to other features
+func mapExternalFid(columns []string, values []any, externalFidColumn string, feature *Feature, mapRel MapRelation) <span class="cov8" title="1">{
+        for i, columnName := range columns </span><span class="cov8" title="1">{
+                columnValue := values[i]
+
+                switch </span>{
+                case externalFidColumn == "":<span class="cov8" title="1">
+                        continue</span>
+                case columnName == externalFidColumn:<span class="cov8" title="1">
+                        // When externalFidColumn is configured, overwrite feature ID and drop externalFidColumn.
+                        // Note: This happens in a second pass over the feature, since we want to overwrite the
+                        // feature ID irrespective of the order of columns in the table
+                        feature.ID = fmt.Sprint(columnValue)
+                        delete(feature.Properties, columnName)</span>
+                case strings.Contains(columnName, externalFidColumn):<span class="cov8" title="1">
+                        // When externalFidColumn is part of the column name (e.g. 'foobar_external_fid') we treat
+                        // it as a relation to another feature.
+                        newColumnName, newColumnValue := mapRel(columnName, columnValue, externalFidColumn)
+                        if newColumnName != "" </span><span class="cov8" title="1">{
+                                feature.Properties[newColumnName] = newColumnValue
+                                delete(feature.Properties, columnName)
+                        }</span>
+                }
+        }
 }
 </pre>
 		
 		<pre class="file" id="file34" style="display: none">package domain
+
+import (
+        "fmt"
+        "net/url"
+        "regexp"
+        "strings"
+)
+
+const regexRemoveSeparators = "[^a-z0-9]?"
+const featurePath = "%s/collections/%s/items/%s"
+
+type ProfileName string
+
+// Profiles from OAF Part 5 as specified in https://docs.ogc.org/DRAFTS/23-058r1.html#rc_profile-parameter
+const (
+        RelAsKey  ProfileName = "rel-as-key"  // RelAsKey a feature reference in the response SHALL be represented by: The featureId
+        RelAsURI  ProfileName = "rel-as-uri"  // RelAsURI a feature reference in the response SHALL be represented by: an HTTP(S) URI.
+        RelAsLink ProfileName = "rel-as-link" // RelAsLink a feature reference in the response SHALL be represented by: an object with the property "href" and, optionally a "title"
+)
+
+// Profile from OAF Part 5, used to express relations between features
+type Profile struct {
+        profileName     ProfileName
+        baseURL         string
+        collectionNames []string
+}
+
+func NewProfile(profileName ProfileName, baseURL url.URL, collectionNames []string) Profile <span class="cov8" title="1">{
+        return Profile{
+                profileName:     profileName,
+                baseURL:         baseURL.String(),
+                collectionNames: collectionNames,
+        }
+}</span>
+
+func (p *Profile) MapRelationUsingProfile(columnName string, columnValue any, externalFidColumn string) (newColumnName string, newColumnValue any) <span class="cov8" title="1">{
+        regex, _ := regexp.Compile(regexRemoveSeparators + externalFidColumn + regexRemoveSeparators)
+        switch p.profileName </span>{
+        case RelAsLink:<span class="cov8" title="1">
+                newColumnName = regex.ReplaceAllString(columnName, "")
+                collectionName := p.findCollectionWithPrefix(newColumnName)
+                newColumnName += ".href"
+                if columnValue != nil &amp;&amp; collectionName != "" </span><span class="cov8" title="1">{
+                        newColumnValue = fmt.Sprintf(featurePath, p.baseURL, collectionName, columnValue)
+                }</span>
+        case RelAsKey:<span class="cov8" title="1">
+                newColumnName = regex.ReplaceAllString(columnName, "")
+                newColumnValue = columnValue</span>
+        case RelAsURI:<span class="cov8" title="1">
+                // almost identical to rel-as-link except that there's no ".href" suffix (and potentially a title in the future)
+                newColumnName = regex.ReplaceAllString(columnName, "")
+                collectionName := p.findCollectionWithPrefix(newColumnName)
+                if columnValue != nil </span><span class="cov8" title="1">{
+                        newColumnValue = fmt.Sprintf(featurePath, p.baseURL, collectionName, columnValue)
+                }</span>
+        }
+        <span class="cov8" title="1">return</span>
+}
+
+func (p *Profile) findCollectionWithPrefix(prefix string) string <span class="cov8" title="1">{
+        for _, collName := range p.collectionNames </span><span class="cov8" title="1">{
+                if strings.HasPrefix(prefix, collName) </span><span class="cov8" title="1">{
+                        return collName
+                }</span>
+        }
+        <span class="cov0" title="0">return ""</span>
+}
+</pre>
+		
+		<pre class="file" id="file35" style="display: none">package domain
 
 import (
         "fmt"
@@ -5003,7 +5105,7 @@ func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file35" style="display: none">package features
+		<pre class="file" id="file36" style="display: none">package features
 
 import (
         "net/http"
@@ -5155,7 +5257,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">package features
+		<pre class="file" id="file37" style="display: none">package features
 
 import (
         "bytes"
@@ -5451,7 +5553,6 @@ func (jf *jsonFeatures) createJSONFGFeatureDownloadLinks(collectionID string, fc
 }
 
 // serveAndValidateJSON serves JSON after performing OpenAPI response validation.
-// Note: this requires reading first marshalling to the result to JSON in-memory.
 func (jf *jsonFeatures) serveAndValidateJSON(input any, contentType string, r *http.Request, w http.ResponseWriter) <span class="cov8" title="1">{
         json := &amp;bytes.Buffer{}
         if err := getEncoder(json).Encode(input); err != nil </span><span class="cov0" title="0">{
@@ -5504,7 +5605,7 @@ func setGeom(crs domain.ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature
 }
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">package features
+		<pre class="file" id="file38" style="display: none">package features
 
 import (
         "context"
@@ -5516,6 +5617,7 @@ import (
         "time"
 
         "github.com/PDOK/gokoala/config"
+        "github.com/PDOK/gokoala/internal/engine/util"
         "github.com/google/uuid"
 
         "github.com/PDOK/gokoala/internal/engine"
@@ -5551,6 +5653,7 @@ type Features struct {
         engine                    *engine.Engine
         datasources               map[DatasourceKey]ds.Datasource
         configuredPropertyFilters map[string]ds.PropertyFiltersWithAllowedValues
+        defaultProfile            domain.Profile
 
         html *htmlFeatures
         json *jsonFeatures
@@ -5567,6 +5670,7 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
                 engine:                    e,
                 datasources:               datasources,
                 configuredPropertyFilters: configuredPropertyFilters,
+                defaultProfile:            domain.NewProfile(domain.RelAsLink, *e.Config.BaseURL.URL, util.Keys(collections)),
                 html:                      newHTMLFeatures(e),
                 json:                      newJSONFeatures(e),
         }
@@ -5619,7 +5723,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                                 TemporalCriteria: getTemporalCriteria(collection, referenceDate),
                                 PropertyFilters:  propertyFilters,
                                 // Add filter, filter-lang
-                        })
+                        }, f.defaultProfile)
                         if err != nil </span><span class="cov8" title="1">{
                                 handleFeaturesQueryError(w, collectionID, err)
                                 return
@@ -5640,7 +5744,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         })
                         if err == nil &amp;&amp; fids != nil </span><span class="cov8" title="1">{
                                 datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                                fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids)
+                                fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids, f.defaultProfile)
                         }</span>
                         <span class="cov8" title="1">if err != nil </span><span class="cov8" title="1">{
                                 handleFeaturesQueryError(w, collectionID, err)
@@ -5698,7 +5802,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 mapSheetProperties := cfg.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID)
 
                 datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                feat, err := datasource.GetFeature(r.Context(), collectionID, featureID)
+                feat, err := datasource.GetFeature(r.Context(), collectionID, featureID, f.defaultProfile)
                 if err != nil </span><span class="cov8" title="1">{
                         handleFeatureQueryError(w, collectionID, featureID, err)
                         return
@@ -5907,7 +6011,7 @@ func hasDateTime(collection *config.GeoSpatialCollectionMetadata) bool <span cla
 }</span>
 </pre>
 		
-		<pre class="file" id="file38" style="display: none">package features
+		<pre class="file" id="file39" style="display: none">package features
 
 import (
         "fmt"
@@ -5999,7 +6103,7 @@ func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file39" style="display: none">package features
+		<pre class="file" id="file40" style="display: none">package features
 
 import (
         "bytes"
@@ -6337,7 +6441,7 @@ func parseFilter(params url.Values) (filter string, filterSRID d.SRID, err error
 }
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">package geovolumes
+		<pre class="file" id="file41" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -6484,7 +6588,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">package processes
+		<pre class="file" id="file42" style="display: none">package processes
 
 import (
         "net/http"
@@ -6516,7 +6620,7 @@ func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span c
 }
 </pre>
 		
-		<pre class="file" id="file42" style="display: none">package ogc
+		<pre class="file" id="file43" style="display: none">package ogc
 
 import (
         "github.com/PDOK/gokoala/internal/engine"
@@ -6560,7 +6664,7 @@ func SetupBuildingBlocks(engine *engine.Engine) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file43" style="display: none">package styles
+		<pre class="file" id="file44" style="display: none">package styles
 
 import (
         "log"
@@ -6741,7 +6845,7 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file44" style="display: none">package tiles
+		<pre class="file" id="file45" style="display: none">package tiles
 
 import (
         "log"
