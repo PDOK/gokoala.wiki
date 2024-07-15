@@ -125,13 +125,13 @@
 				
 				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (85.5%)</option>
 				
-				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (94.7%)</option>
+				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (95.8%)</option>
 				
 				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
 				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
 				
-				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/json.go (81.1%)</option>
+				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.3%)</option>
 				
 				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.0%)</option>
 				
@@ -5014,6 +5014,7 @@ import (
         "fmt"
         "net/url"
         "regexp"
+        "sort"
         "strings"
 )
 
@@ -5037,19 +5038,22 @@ type Profile struct {
 }
 
 func NewProfile(profileName ProfileName, baseURL url.URL, collectionNames []string) Profile <span class="cov8" title="1">{
-        return Profile{
+        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov8" title="1">{
+                return len(collectionNames[i]) &gt; len(collectionNames[j])
+        }</span>)
+        <span class="cov8" title="1">return Profile{
                 profileName:     profileName,
                 baseURL:         baseURL.String(),
                 collectionNames: collectionNames,
-        }
-}</span>
+        }</span>
+}
 
 func (p *Profile) MapRelationUsingProfile(columnName string, columnValue any, externalFidColumn string) (newColumnName string, newColumnValue any) <span class="cov8" title="1">{
         regex, _ := regexp.Compile(regexRemoveSeparators + externalFidColumn + regexRemoveSeparators)
         switch p.profileName </span>{
         case RelAsLink:<span class="cov8" title="1">
                 newColumnName = regex.ReplaceAllString(columnName, "")
-                collectionName := p.findCollectionWithPrefix(newColumnName)
+                collectionName := p.findCollection(newColumnName)
                 newColumnName += ".href"
                 if columnValue != nil &amp;&amp; collectionName != "" </span><span class="cov8" title="1">{
                         newColumnValue = fmt.Sprintf(featurePath, p.baseURL, collectionName, columnValue)
@@ -5060,7 +5064,7 @@ func (p *Profile) MapRelationUsingProfile(columnName string, columnValue any, ex
         case RelAsURI:<span class="cov8" title="1">
                 // almost identical to rel-as-link except that there's no ".href" suffix (and potentially a title in the future)
                 newColumnName = regex.ReplaceAllString(columnName, "")
-                collectionName := p.findCollectionWithPrefix(newColumnName)
+                collectionName := p.findCollection(newColumnName)
                 if columnValue != nil </span><span class="cov8" title="1">{
                         newColumnValue = fmt.Sprintf(featurePath, p.baseURL, collectionName, columnValue)
                 }</span>
@@ -5068,9 +5072,16 @@ func (p *Profile) MapRelationUsingProfile(columnName string, columnValue any, ex
         <span class="cov8" title="1">return</span>
 }
 
-func (p *Profile) findCollectionWithPrefix(prefix string) string <span class="cov8" title="1">{
+func (p *Profile) findCollection(name string) string <span class="cov8" title="1">{
+        // prefer exact matches first
         for _, collName := range p.collectionNames </span><span class="cov8" title="1">{
-                if strings.HasPrefix(prefix, collName) </span><span class="cov8" title="1">{
+                if name == collName </span><span class="cov8" title="1">{
+                        return collName
+                }</span>
+        }
+        // then prefer fuzzy match (to support infix)
+        <span class="cov8" title="1">for _, collName := range p.collectionNames </span><span class="cov8" title="1">{
+                if strings.HasPrefix(name, collName) </span><span class="cov8" title="1">{
                         return collName
                 }</span>
         }
@@ -5565,8 +5576,8 @@ func (jf *jsonFeatures) createFeatureDownloadLinks(collectionID string, fc *doma
 }
 
 func (jf *jsonFeatures) createJSONFGFeatureDownloadLinks(collectionID string, fc *domain.JSONFGFeatureCollection) <span class="cov8" title="1">{
-        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov0" title="0">{
-                for _, feature := range fc.Features </span><span class="cov0" title="0">{
+        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov8" title="1">{
+                for _, feature := range fc.Features </span><span class="cov8" title="1">{
                         links := make([]domain.Link, 0)
                         links = append(links, domain.Link{
                                 Rel:   "enclosure",
