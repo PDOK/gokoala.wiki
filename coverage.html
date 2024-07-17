@@ -6394,7 +6394,9 @@ func parseBbox(params url.Values) (*geom.Extent, d.SRID, error) <span class="cov
                         return nil, bboxSRID, fmt.Errorf("failed to parse value %s in bbox, error: %w", v, err)
                 }</span>
         }
-
+        <span class="cov8" title="1">if extent.Area() &lt;= 0 </span><span class="cov8" title="1">{
+                return nil, bboxSRID, errors.New("bbox has no surface area")
+        }</span>
         <span class="cov8" title="1">return &amp;extent, bboxSRID, nil</span>
 }
 
