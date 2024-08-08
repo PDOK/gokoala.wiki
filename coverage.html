@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (86.4%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (85.3%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -129,11 +129,11 @@
 				
 				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
-				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/html.go (100.0%)</option>
+				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/html.go (97.0%)</option>
 				
-				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.3%)</option>
+				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.0%)</option>
+				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.1%)</option>
 				
 				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -769,9 +769,14 @@ type CollectionEntryFeatures struct {
         // +optional
         Filters FeatureFilters `yaml:"filters,omitempty" json:"filters,omitempty"`
 
-        // Downloads available for this collection
+        // Downloads available for this collection through map sheets. Note that 'map sheets' refer to a map
+        // divided in rectangle areas that can be downloaded individually.
         // +optional
         MapSheetDownloads *MapSheetDownloads `yaml:"mapSheetDownloads,omitempty" json:"mapSheetDownloads,omitempty"`
+
+        // Configuration specifically related to HTML/Web representation
+        // +optional
+        Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
 }
 
 // +kubebuilder:object:generate=true
@@ -814,23 +819,48 @@ type DownloadLink struct {
 
 // +kubebuilder:object:generate=true
 type MapSheetDownloads struct {
-        // Properties that provide the download details per map sheet
+        // Properties that provide the download details per map sheet. Note that 'map sheets' refer to a map
+        // divided in rectangle areas that can be downloaded individually.
         Properties MapSheetDownloadProperties `yaml:"properties" json:"properties" validate:"required"`
 }
 
 // +kubebuilder:object:generate=true
 type MapSheetDownloadProperties struct {
-        // Property containing file download URL
+        // Property/column containing file download URL
         AssetURL string `yaml:"assetUrl" json:"assetUrl" validate:"required"`
 
-        // Property containing file size
+        // Property/column containing file size
         Size string `yaml:"size" json:"size" validate:"required"`
 
-        // Property containing file media type
+        // The actual media type (not a property/column) of the download, like application/zip.
         MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
 
-        // Property containing the map sheet identifier
+        // Property/column containing the map sheet identifier
         MapSheetID string `yaml:"mapSheetId" json:"mapSheetId" validate:"required"`
+}
+
+// +kubebuilder:object:generate=true
+type WebConfig struct {
+        // Viewer config for displaying multiple features on a map
+        // +optional
+        FeaturesViewer *FeaturesViewer `yaml:"featuresViewer,omitempty" json:"featuresViewer,omitempty"`
+
+        // Viewer config for displaying a single feature on a map
+        // +optional
+        FeatureViewer *FeaturesViewer `yaml:"featureViewer,omitempty" json:"featureViewer,omitempty"`
+}
+
+// +kubebuilder:object:generate=true
+type FeaturesViewer struct {
+        // Maximum initial zoom level of the viewer when rendering features, specified by scale denominator.
+        // Defaults to 1000 (= scale 1:1000).
+        // +optional
+        MinScale int `yaml:"minScale,omitempty" json:"minScale,omitempty" validate:"gt=0" default:"1000"`
+
+        // Minimal initial zoom level of the viewer when rendering features, specified by scale denominator
+        // (not set by default).
+        // +optional
+        MaxScale *int `yaml:"maxScale,omitempty" json:"maxScale,omitempty" validate:"omitempty,gt=0,gtefield=MinScale"`
 }
 
 // +kubebuilder:object:generate=true
@@ -939,24 +969,6 @@ func (oaf *OgcAPIFeatures) ProjectionsForCollection(collectionID string) []strin
         <span class="cov8" title="1">result := util.Keys(uniqueSRSs)
         slices.Sort(result)
         return result</span>
-}
-
-func (oaf *OgcAPIFeatures) PropertyFiltersForCollection(collectionID string) []PropertyFilter <span class="cov8" title="1">{
-        for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
-                if coll.ID == collectionID &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
-                        return coll.Features.Filters.Properties
-                }</span>
-        }
-        <span class="cov8" title="1">return []PropertyFilter{}</span>
-}
-
-func (oaf *OgcAPIFeatures) MapSheetPropertiesForCollection(collectionID string) *MapSheetDownloadProperties <span class="cov8" title="1">{
-        for _, coll := range oaf.Collections </span><span class="cov8" title="1">{
-                if coll.ID == collectionID &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.MapSheetDownloads != nil </span><span class="cov8" title="1">{
-                        return &amp;coll.Features.MapSheetDownloads.Properties
-                }</span>
-        }
-        <span class="cov8" title="1">return nil</span>
 }
 
 // +kubebuilder:object:generate=true
@@ -5196,6 +5208,7 @@ type featureCollectionPage struct {
         Limit              int
         ReferenceDate      *time.Time
         MapSheetProperties *config.MapSheetDownloadProperties
+        WebConfig          *config.WebConfig
 
         // Property filters as supplied by the user in the URL: filter name + value(s)
         PropertyFilters map[string]string
@@ -5211,19 +5224,20 @@ type featurePage struct {
         FeatureID          string
         Metadata           *config.GeoSpatialCollectionMetadata
         MapSheetProperties *config.MapSheetDownloadProperties
+        WebConfig          *config.WebConfig
 }
 
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collectionID string, cursor domain.Cursors,
-        featuresURL featureCollectionURL, limit int, referenceDate *time.Time,
-        propertyFilters map[string]string, configuredPropertyFilters datasources.PropertyFiltersWithAllowedValues,
-        mapSheetProperties *config.MapSheetDownloadProperties, fc *domain.FeatureCollection) <span class="cov8" title="1">{
+        featuresURL featureCollectionURL, limit int, referenceDate *time.Time, propertyFilters map[string]string,
+        configuredPropertyFilters datasources.PropertyFiltersWithAllowedValues, configuredFC *config.CollectionEntryFeatures,
+        fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
-        collectionMetadata := collections[collectionID]
+        collection := configuredCollections[collectionID]
 
         breadcrumbs := collectionsBreadcrumb
         breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
                 {
-                        Name: getCollectionTitle(collectionID, collectionMetadata),
+                        Name: getCollectionTitle(collectionID, collection.Metadata),
                         Path: collectionsCrumb + collectionID,
                 },
                 {
@@ -5235,17 +5249,26 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collect
         if referenceDate.IsZero() </span><span class="cov8" title="1">{
                 referenceDate = nil
         }</span>
+        <span class="cov8" title="1">var mapSheetProps *config.MapSheetDownloadProperties
+        var wc *config.WebConfig
+        if configuredFC != nil </span><span class="cov8" title="1">{
+                if configuredFC.MapSheetDownloads != nil </span><span class="cov8" title="1">{
+                        mapSheetProps = &amp;configuredFC.MapSheetDownloads.Properties
+                }</span>
+                <span class="cov8" title="1">wc = configuredFC.Web</span>
+        }
 
         <span class="cov8" title="1">pageContent := &amp;featureCollectionPage{
                 *fc,
                 collectionID,
-                collectionMetadata,
+                collection.Metadata,
                 cursor,
                 featuresURL.toPrevNextURL(collectionID, cursor.Prev, engine.FormatHTML),
                 featuresURL.toPrevNextURL(collectionID, cursor.Next, engine.FormatHTML),
                 limit,
                 referenceDate,
-                mapSheetProperties,
+                mapSheetProps,
+                wc,
                 propertyFilters,
                 configuredPropertyFilters,
         }
@@ -5255,13 +5278,13 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request, collect
 }
 
 func (hf *htmlFeatures) feature(w http.ResponseWriter, r *http.Request, collectionID string,
-        mapSheetProperties *config.MapSheetDownloadProperties, feat *domain.Feature) <span class="cov8" title="1">{
-        collectionMetadata := collections[collectionID]
+        configuredFC *config.CollectionEntryFeatures, feat *domain.Feature) <span class="cov8" title="1">{
+        collection := configuredCollections[collectionID]
 
         breadcrumbs := collectionsBreadcrumb
         breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
                 {
-                        Name: getCollectionTitle(collectionID, collectionMetadata),
+                        Name: getCollectionTitle(collectionID, collection.Metadata),
                         Path: collectionsCrumb + collectionID,
                 },
                 {
@@ -5274,17 +5297,27 @@ func (hf *htmlFeatures) feature(w http.ResponseWriter, r *http.Request, collecti
                 },
         }...)
 
-        pageContent := &amp;featurePage{
+        var mapSheetProps *config.MapSheetDownloadProperties
+        var wc *config.WebConfig
+        if configuredFC != nil </span><span class="cov8" title="1">{
+                if configuredFC.MapSheetDownloads != nil </span><span class="cov0" title="0">{
+                        mapSheetProps = &amp;configuredFC.MapSheetDownloads.Properties
+                }</span>
+                <span class="cov8" title="1">wc = configuredFC.Web</span>
+        }
+
+        <span class="cov8" title="1">pageContent := &amp;featurePage{
                 *feat,
                 collectionID,
                 feat.ID,
-                collectionMetadata,
-                mapSheetProperties,
+                collection.Metadata,
+                mapSheetProps,
+                wc,
         }
 
         lang := hf.engine.CN.NegotiateLanguage(w, r)
-        hf.engine.RenderAndServePage(w, r, engine.ExpandTemplateKey(featureKey, lang), pageContent, breadcrumbs)
-}</span>
+        hf.engine.RenderAndServePage(w, r, engine.ExpandTemplateKey(featureKey, lang), pageContent, breadcrumbs)</span>
+}
 
 func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollectionMetadata) string <span class="cov8" title="1">{
         title := collectionID
@@ -5308,6 +5341,7 @@ import (
         "strconv"
         "time"
 
+        "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
         "github.com/PDOK/gokoala/internal/ogc/features/domain"
         perfjson "github.com/goccy/go-json"
@@ -5335,13 +5369,13 @@ func newJSONFeatures(e *engine.Engine) *jsonFeatures <span class="cov8" title="1
 }
 
 // GeoJSON
-func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
-        cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection) <span class="cov8" title="1">{
+func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string, cursor domain.Cursors,
+        featuresURL featureCollectionURL, configuredFC *config.CollectionEntryFeatures, fc *domain.FeatureCollection) <span class="cov8" title="1">{
 
         fc.Timestamp = now().Format(time.RFC3339)
         fc.Links = jf.createFeatureCollectionLinks(engine.FormatGeoJSON, collectionID, cursor, featuresURL)
 
-        jf.createFeatureDownloadLinks(collectionID, fc)
+        jf.createFeatureDownloadLinks(configuredFC, fc)
 
         if jf.validateResponse </span><span class="cov8" title="1">{
                 jf.serveAndValidateJSON(&amp;fc, engine.MediaTypeGeoJSON, r, w)
@@ -5352,10 +5386,10 @@ func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request
 
 // GeoJSON
 func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
-        feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
+        configuredFC *config.CollectionEntryFeatures, feat *domain.Feature, url featureURL) <span class="cov8" title="1">{
 
         feat.Links = jf.createFeatureLinks(engine.FormatGeoJSON, url, collectionID, feat.ID)
-        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov0" title="0">{
+        if mapSheetProperties := getMapSheetProperties(configuredFC); mapSheetProperties != nil </span><span class="cov0" title="0">{
                 feat.Links = append(feat.Links, domain.Link{
                         Rel:   "enclosure",
                         Title: "Download feature",
@@ -5372,8 +5406,8 @@ func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request,
 }
 
 // JSON-FG
-func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
-        cursor domain.Cursors, featuresURL featureCollectionURL, fc *domain.FeatureCollection, crs domain.ContentCrs) <span class="cov8" title="1">{
+func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string, cursor domain.Cursors,
+        featuresURL featureCollectionURL, configuredFC *config.CollectionEntryFeatures, fc *domain.FeatureCollection, crs domain.ContentCrs) <span class="cov8" title="1">{
 
         fgFC := domain.JSONFGFeatureCollection{}
         fgFC.ConformsTo = []string{domain.ConformanceJSONFGCore}
@@ -5395,7 +5429,7 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
         fgFC.Timestamp = now().Format(time.RFC3339)
         fgFC.Links = jf.createFeatureCollectionLinks(engine.FormatJSONFG, collectionID, cursor, featuresURL)
 
-        jf.createJSONFGFeatureDownloadLinks(collectionID, &amp;fgFC)
+        jf.createJSONFGFeatureDownloadLinks(configuredFC, &amp;fgFC)
 
         if jf.validateResponse </span><span class="cov8" title="1">{
                 jf.serveAndValidateJSON(&amp;fgFC, engine.MediaTypeJSONFG, r, w)
@@ -5406,7 +5440,7 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
 
 // JSON-FG
 func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
-        f *domain.Feature, url featureURL, crs domain.ContentCrs) <span class="cov8" title="1">{
+        configuredFC *config.CollectionEntryFeatures, f *domain.Feature, url featureURL, crs domain.ContentCrs) <span class="cov8" title="1">{
 
         fgF := domain.JSONFGFeature{
                 ID:          f.ID,
@@ -5417,7 +5451,7 @@ func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, 
         }
         setGeom(crs, &amp;fgF, f)
         fgF.Links = jf.createFeatureLinks(engine.FormatJSONFG, url, collectionID, fgF.ID)
-        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov0" title="0">{
+        if mapSheetProperties := getMapSheetProperties(configuredFC); mapSheetProperties != nil </span><span class="cov0" title="0">{
                 fgF.Links = append(fgF.Links, domain.Link{
                         Rel:   "enclosure",
                         Title: "Download feature",
@@ -5560,8 +5594,8 @@ func (jf *jsonFeatures) createFeatureLinks(currentFormat string, url featureURL,
         return links</span>
 }
 
-func (jf *jsonFeatures) createFeatureDownloadLinks(collectionID string, fc *domain.FeatureCollection) <span class="cov8" title="1">{
-        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov8" title="1">{
+func (jf *jsonFeatures) createFeatureDownloadLinks(configuredFC *config.CollectionEntryFeatures, fc *domain.FeatureCollection) <span class="cov8" title="1">{
+        if mapSheetProperties := getMapSheetProperties(configuredFC); mapSheetProperties != nil </span><span class="cov8" title="1">{
                 for _, feature := range fc.Features </span><span class="cov8" title="1">{
                         links := make([]domain.Link, 0)
                         links = append(links, domain.Link{
@@ -5575,8 +5609,8 @@ func (jf *jsonFeatures) createFeatureDownloadLinks(collectionID string, fc *doma
         }
 }
 
-func (jf *jsonFeatures) createJSONFGFeatureDownloadLinks(collectionID string, fc *domain.JSONFGFeatureCollection) <span class="cov8" title="1">{
-        if mapSheetProperties := jf.engine.Config.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID); mapSheetProperties != nil </span><span class="cov8" title="1">{
+func (jf *jsonFeatures) createJSONFGFeatureDownloadLinks(configuredFC *config.CollectionEntryFeatures, fc *domain.JSONFGFeatureCollection) <span class="cov8" title="1">{
+        if mapSheetProperties := getMapSheetProperties(configuredFC); mapSheetProperties != nil </span><span class="cov8" title="1">{
                 for _, feature := range fc.Features </span><span class="cov8" title="1">{
                         links := make([]domain.Link, 0)
                         links = append(links, domain.Link{
@@ -5641,6 +5675,13 @@ func setGeom(crs domain.ContentCrs, jsonfgFeature *domain.JSONFGFeature, feature
                 jsonfgFeature.Place = feature.Geometry
         }</span>
 }
+
+func getMapSheetProperties(configuredFC *config.CollectionEntryFeatures) *config.MapSheetDownloadProperties <span class="cov8" title="1">{
+        if configuredFC != nil &amp;&amp; configuredFC.MapSheetDownloads != nil </span><span class="cov8" title="1">{
+                return &amp;configuredFC.MapSheetDownloads.Properties
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
 </pre>
 		
 		<pre class="file" id="file39" style="display: none">package features
@@ -5673,7 +5714,7 @@ const (
 )
 
 var (
-        collections            map[string]*config.GeoSpatialCollectionMetadata
+        configuredCollections  map[string]config.GeoSpatialCollection
         emptyFeatureCollection = &amp;domain.FeatureCollection{Features: make([]*domain.Feature, 0)}
 )
 
@@ -5698,7 +5739,7 @@ type Features struct {
 }
 
 func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
-        collections = cacheCollectionsMetadata(e)
+        configuredCollections = cacheConfiguredFeatureCollections(e)
         datasources := createDatasources(e)
         configuredPropertyFilters := configurePropertyFiltersWithAllowedValues(datasources)
 
@@ -5708,7 +5749,7 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
                 engine:                    e,
                 datasources:               datasources,
                 configuredPropertyFilters: configuredPropertyFilters,
-                defaultProfile:            domain.NewProfile(domain.RelAsLink, *e.Config.BaseURL.URL, util.Keys(collections)),
+                defaultProfile:            domain.NewProfile(domain.RelAsLink, *e.Config.BaseURL.URL, util.Keys(configuredCollections)),
                 html:                      newHTMLFeatures(e),
                 json:                      newJSONFeatures(e),
         }
@@ -5733,13 +5774,13 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                 }</span>
 
                 <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
-                collection, ok := collections[collectionID]
+                collection, ok := configuredCollections[collectionID]
                 if !ok </span><span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
                 <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
-                        cfg.OgcAPI.Features.PropertyFiltersForCollection(collectionID), hasDateTime(collection)}
+                        getConfiguredPropertyFilters(collection), hasDateTime(collection)}
                 encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
@@ -5797,12 +5838,11 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                 switch format </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
                         f.html.features(w, r, collectionID, newCursor, url, limit, &amp;referenceDate,
-                                propertyFilters, f.configuredPropertyFilters[collectionID],
-                                cfg.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID), fc)</span>
+                                propertyFilters, f.configuredPropertyFilters[collectionID], collection.Features, fc)</span>
                 case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
-                        f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, fc)</span>
+                        f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, collection.Features, fc)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
-                        f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, fc, contentCrs)</span>
+                        f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, collection.Features, fc, contentCrs)</span>
                 default:<span class="cov8" title="1">
                         engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
                         return</span>
@@ -5812,8 +5852,6 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
 
 // Feature serves a single Feature
 func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
-        cfg := f.engine.Config
-
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
@@ -5821,7 +5859,8 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 }</span>
 
                 <span class="cov8" title="1">collectionID := chi.URLParam(r, "collectionId")
-                if _, ok := collections[collectionID]; !ok </span><span class="cov8" title="1">{
+                collection, ok := configuredCollections[collectionID]
+                if !ok </span><span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
@@ -5837,7 +5876,6 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
-                mapSheetProperties := cfg.OgcAPI.Features.MapSheetPropertiesForCollection(collectionID)
 
                 datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                 feat, err := datasource.GetFeature(r.Context(), collectionID, featureID, f.defaultProfile)
@@ -5853,11 +5891,11 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 <span class="cov8" title="1">format := f.engine.CN.NegotiateFormat(r)
                 switch format </span>{
                 case engine.FormatHTML:<span class="cov8" title="1">
-                        f.html.feature(w, r, collectionID, mapSheetProperties, feat)</span>
+                        f.html.feature(w, r, collectionID, collection.Features, feat)</span>
                 case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov8" title="1">
-                        f.json.featureAsGeoJSON(w, r, collectionID, feat, url)</span>
+                        f.json.featureAsGeoJSON(w, r, collectionID, collection.Features, feat, url)</span>
                 case engine.FormatJSONFG:<span class="cov8" title="1">
-                        f.json.featureAsJSONFG(w, r, collectionID, feat, url, contentCrs)</span>
+                        f.json.featureAsJSONFG(w, r, collectionID, collection.Features, feat, url, contentCrs)</span>
                 default:<span class="cov8" title="1">
                         engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
                         return</span>
@@ -5878,10 +5916,10 @@ func parseFeatureID(r *http.Request) (any, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">return featureID, nil</span>
 }
 
-func cacheCollectionsMetadata(e *engine.Engine) map[string]*config.GeoSpatialCollectionMetadata <span class="cov8" title="1">{
-        result := make(map[string]*config.GeoSpatialCollectionMetadata)
+func cacheConfiguredFeatureCollections(e *engine.Engine) map[string]config.GeoSpatialCollection <span class="cov8" title="1">{
+        result := make(map[string]config.GeoSpatialCollection)
         for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov8" title="1">{
-                result[collection.ID] = collection.Metadata
+                result[collection.ID] = collection
         }</span>
         <span class="cov8" title="1">return result</span>
 }
@@ -6033,19 +6071,26 @@ func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Ext
                 (int(input) == domain.WGS84SRID &amp;&amp; int(output) == domain.UndefinedSRID)
 }</span>
 
-func getTemporalCriteria(collection *config.GeoSpatialCollectionMetadata, referenceDate time.Time) ds.TemporalCriteria <span class="cov8" title="1">{
+func getConfiguredPropertyFilters(collection config.GeoSpatialCollection) []config.PropertyFilter <span class="cov8" title="1">{
+        if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
+                return collection.Features.Filters.Properties
+        }</span>
+        <span class="cov8" title="1">return []config.PropertyFilter{}</span>
+}
+
+func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate time.Time) ds.TemporalCriteria <span class="cov8" title="1">{
         var temporalCriteria ds.TemporalCriteria
         if hasDateTime(collection) </span><span class="cov8" title="1">{
                 temporalCriteria = ds.TemporalCriteria{
                         ReferenceDate:     referenceDate,
-                        StartDateProperty: collection.TemporalProperties.StartDate,
-                        EndDateProperty:   collection.TemporalProperties.EndDate}
+                        StartDateProperty: collection.Metadata.TemporalProperties.StartDate,
+                        EndDateProperty:   collection.Metadata.TemporalProperties.EndDate}
         }</span>
         <span class="cov8" title="1">return temporalCriteria</span>
 }
 
-func hasDateTime(collection *config.GeoSpatialCollectionMetadata) bool <span class="cov8" title="1">{
-        return collection != nil &amp;&amp; collection.TemporalProperties != nil
+func hasDateTime(collection config.GeoSpatialCollection) bool <span class="cov8" title="1">{
+        return collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil
 }</span>
 </pre>
 		
