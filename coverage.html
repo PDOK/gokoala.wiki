@@ -147,7 +147,7 @@
 				
 				<option value="file45">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.2%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.3%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.4%)</option>
 				
 				</select>
 			</div>
@@ -1269,13 +1269,19 @@ type PropertyFilter struct {
 
 // +kubebuilder:object:generate=true
 type Tiles struct {
-        // Reference to the server (or object storage) hosting the tiles
+        // Reference to the server (or object storage) hosting the tiles.
+        // Note: Only marked as optional in CRD to support top-level OR collection-level tiles
+        // +optional
         TileServer URL `yaml:"tileServer" json:"tileServer" validate:"required"`
 
         // Could be 'vector' and/or 'raster' to indicate the types of tiles offered
+        // Note: Only marked as optional in CRD to support top-level OR collection-level tiles
+        // +optional
         Types []TilesType `yaml:"types" json:"types" validate:"required"`
 
         // Specifies in what projections (SRS/CRS) the tiles are offered
+        // Note: Only marked as optional in CRD to support top-level OR collection-level tiles
+        // +optional
         SupportedSrs []SupportedSrs `yaml:"supportedSrs" json:"supportedSrs" validate:"required,dive"`
 
         // Optional template to the vector tiles on the tileserver. Defaults to {tms}/{z}/{x}/{y}.pbf.
@@ -7238,9 +7244,11 @@ func renderTileMatrixTemplates(e *engine.Engine) <span class="cov8" title="1">{
 func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollection, data templateData) <span class="cov8" title="1">{
 
         var breadcrumbs []engine.Breadcrumb
+        path := tilesPath
         collectionID := ""
         if collection != nil </span><span class="cov8" title="1">{
                 collectionID = collection.ID
+                path = g.CollectionsPath + "/" + collectionID + tilesPath
 
                 breadcrumbs = collectionsBreadcrumb
                 breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
@@ -7257,7 +7265,7 @@ func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollect
                 breadcrumbs = tilesBreadcrumbs
         }</span>
 
-        <span class="cov8" title="1">e.RenderTemplatesWithParams(tilesPath,
+        <span class="cov8" title="1">e.RenderTemplatesWithParams(path,
                 data,
                 breadcrumbs,
                 engine.NewTemplateKeyWithName(templatesDir+"tiles.go.json", collectionID),
@@ -7273,7 +7281,7 @@ func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollect
                         },
                 }...)
 
-                path := tilesPath + "/" + projection
+                path = tilesPath + "/" + projection
                 if collection != nil </span><span class="cov8" title="1">{
                         path = g.CollectionsPath + "/" + collectionID + tilesPath + "/" + projection
                 }</span>
