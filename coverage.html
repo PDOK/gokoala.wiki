@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (88.1%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (88.5%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -79,7 +79,7 @@
 				
 				<option value="file11">github.com/PDOK/gokoala/internal/engine/openapi.go (88.0%)</option>
 				
-				<option value="file12">github.com/PDOK/gokoala/internal/engine/problems.go (90.9%)</option>
+				<option value="file12">github.com/PDOK/gokoala/internal/engine/problems.go (92.3%)</option>
 				
 				<option value="file13">github.com/PDOK/gokoala/internal/engine/resources_endpoint.go (44.4%)</option>
 				
@@ -147,7 +147,7 @@
 				
 				<option value="file45">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.2%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.4%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.1%)</option>
 				
 				</select>
 			</div>
@@ -433,6 +433,13 @@ func validate(config *Config) error <span class="cov8" title="1">{
         <span class="cov8" title="1">if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
                 return validateFeatureCollections(config.OgcAPI.Features.Collections)
         }</span>
+        <span class="cov8" title="1">if config.OgcAPI.Tiles != nil &amp;&amp; len(config.OgcAPI.Tiles.Collections) &gt; 0 </span><span class="cov8" title="1">{
+                for _, coll := range config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
+                        if coll.Tiles == nil </span><span class="cov8" title="1">{
+                                return errors.New("invalid tiles config provided: no tileserver(s) configured for collection-level tiles")
+                        }</span>
+                }
+        }
         <span class="cov8" title="1">return nil</span>
 }
 
@@ -2830,6 +2837,12 @@ func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <
                 log.Printf("failed to write response: %v", err)
         }</span>
 }
+
+// RenderProblemAndLog writes RFC 7807 (https://tools.ietf.org/html/rfc7807) problem to client + logs message to stdout.
+func RenderProblemAndLog(kind ProblemKind, w http.ResponseWriter, err error, details ...string) <span class="cov8" title="1">{
+        log.Printf("%v", err.Error())
+        RenderProblem(kind, w, details...)
+}</span>
 </pre>
 		
 		<pre class="file" id="file13" style="display: none">package engine
@@ -7028,7 +7041,8 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
 		<pre class="file" id="file46" style="display: none">package tiles
 
 import (
-        "log"
+        "errors"
+        "fmt"
         "net/http"
         "net/url"
         "strings"
@@ -7117,7 +7131,8 @@ func NewTiles(e *engine.Engine) *Tiles <span class="cov8" title="1">{
         }</span>
 
         // Collection-level tiles (geodata tiles in OGC spec)
-        <span class="cov8" title="1">for _, coll := range e.Config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">geoDataTiles := map[string]config.Tiles{}
+        for _, coll := range e.Config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
                 if coll.Tiles == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -7126,11 +7141,15 @@ func NewTiles(e *engine.Engine) *Tiles <span class="cov8" title="1">{
                         e.Config.BaseURL.String() + g.CollectionsPath + "/" + coll.ID,
                         util.Cast(AllProjections),
                 })
+                geoDataTiles[coll.ID] = coll.Tiles.GeoDataTiles</span>
+        }
+        <span class="cov8" title="1">if len(geoDataTiles) != 0 </span><span class="cov8" title="1">{
                 e.Router.Get(g.CollectionsPath+"/{collectionId}"+tilesPath, tiles.TilesetsListForCollection())
                 e.Router.Get(g.CollectionsPath+"/{collectionId}"+tilesPath+"/{tileMatrixSetId}", tiles.TilesetForCollection())
-                e.Router.Head(g.CollectionsPath+"/{collectionId}"+tilesPath+"/{tileMatrixSetId}/{tileMatrix}/{tileRow}/{tileCol}", tiles.Tile(coll.Tiles.GeoDataTiles))
-                e.Router.Get(g.CollectionsPath+"/{collectionId}"+tilesPath+"/{tileMatrixSetId}/{tileMatrix}/{tileRow}/{tileCol}", tiles.Tile(coll.Tiles.GeoDataTiles))</span>
-        }
+                e.Router.Head(g.CollectionsPath+"/{collectionId}"+tilesPath+"/{tileMatrixSetId}/{tileMatrix}/{tileRow}/{tileCol}", tiles.TileForCollection(geoDataTiles))
+                e.Router.Get(g.CollectionsPath+"/{collectionId}"+tilesPath+"/{tileMatrixSetId}/{tileMatrix}/{tileRow}/{tileCol}", tiles.TileForCollection(geoDataTiles))
+        }</span>
+
         <span class="cov8" title="1">return tiles</span>
 }
 
@@ -7181,42 +7200,88 @@ func (t *Tiles) TilesetForCollection() http.HandlerFunc <span class="cov8" title
         }</span>
 }
 
-// Tile reverse proxy to configured tileserver/object storage. Assumes the backing resources is publicly accessible.
-func (t *Tiles) Tile(tileConfig config.Tiles) http.HandlerFunc <span class="cov8" title="1">{
+// Tile reverse proxy to configured tileserver/object storage. Assumes the backing resource is publicly accessible.
+func (t *Tiles) Tile(tilesConfig config.Tiles) http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
                 tileMatrixSetID := chi.URLParam(r, "tileMatrixSetId")
                 tileMatrix := chi.URLParam(r, "tileMatrix")
                 tileRow := chi.URLParam(r, "tileRow")
-                tileCol := chi.URLParam(r, "tileCol")
-
-                // We support content negotiation using Accept header and ?f= param, but also
-                // using the .pbf extension. This is for backwards compatibility.
-                if !strings.HasSuffix(tileCol, "."+engine.FormatMVTAlternative) </span><span class="cov8" title="1">{
-                        // if no format is specified, default to mvt
-                        if format := strings.Replace(t.engine.CN.NegotiateFormat(r), engine.FormatJSON, engine.FormatMVT, 1); format != engine.FormatMVT &amp;&amp; format != engine.FormatMVTAlternative </span><span class="cov8" title="1">{
-                                engine.RenderProblem(engine.ProblemBadRequest, w, "Specify tile format. Currently only Mapbox Vector Tiles (?f=mvt) tiles are supported")
-                                return
-                        }</span>
-                } else<span class="cov8" title="1"> {
-                        tileCol = tileCol[:len(tileCol)-4] // remove .pbf extension
+                tileCol, err := getTileColumn(r, t.engine.CN.NegotiateFormat(r))
+                if err != nil </span><span class="cov8" title="1">{
+                        engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+                        return
                 }</span>
 
-                // ogc spec is (default) z/row/col but tileserver is z/col/row (z/x/y)
-                <span class="cov8" title="1">replacer := strings.NewReplacer("{tms}", tileMatrixSetID, "{z}", tileMatrix, "{x}", tileCol, "{y}", tileRow)
-                tilesTmpl := defaultTilesTmpl
-                if tileConfig.URITemplateTiles != nil </span><span class="cov8" title="1">{
-                        tilesTmpl = *tileConfig.URITemplateTiles
-                }</span>
-                <span class="cov8" title="1">path, _ := url.JoinPath("/", replacer.Replace(tilesTmpl))
-
-                target, err := url.Parse(tileConfig.TileServer.String() + path)
+                <span class="cov8" title="1">target, err := createTilesURL(tileMatrixSetID, tileMatrix, tileCol, tileRow, tilesConfig)
                 if err != nil </span><span class="cov0" title="0">{
-                        log.Printf("invalid target url, can't proxy tiles: %v", err)
-                        engine.RenderProblem(engine.ProblemServerError, w)
+                        engine.RenderProblemAndLog(engine.ProblemServerError, w, err)
                         return
                 }</span>
                 <span class="cov8" title="1">t.engine.ReverseProxy(w, r, target, true, engine.MediaTypeMVT)</span>
         }
+}
+
+// TileForCollection reverse proxy to configured tileserver/object storage for tiles within a given collection.
+// Assumes the backing resource is publicly accessible.
+func (t *Tiles) TileForCollection(tilesConfigByCollection map[string]config.Tiles) http.HandlerFunc <span class="cov8" title="1">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                collectionID := chi.URLParam(r, "collectionId")
+                tileMatrixSetID := chi.URLParam(r, "tileMatrixSetId")
+                tileMatrix := chi.URLParam(r, "tileMatrix")
+                tileRow := chi.URLParam(r, "tileRow")
+                tileCol, err := getTileColumn(r, t.engine.CN.NegotiateFormat(r))
+                if err != nil </span><span class="cov8" title="1">{
+                        engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+                        return
+                }</span>
+
+                <span class="cov8" title="1">tilesConfig, ok := tilesConfigByCollection[collectionID]
+                if !ok </span><span class="cov8" title="1">{
+                        err = fmt.Errorf("no tiles available for collection: %s", collectionID)
+                        engine.RenderProblemAndLog(engine.ProblemNotFound, w, err, err.Error())
+                        return
+                }</span>
+                <span class="cov8" title="1">target, err := createTilesURL(tileMatrixSetID, tileMatrix, tileCol, tileRow, tilesConfig)
+                if err != nil </span><span class="cov0" title="0">{
+                        engine.RenderProblemAndLog(engine.ProblemServerError, w, err)
+                        return
+                }</span>
+                <span class="cov8" title="1">t.engine.ReverseProxy(w, r, target, true, engine.MediaTypeMVT)</span>
+        }
+}
+
+func getTileColumn(r *http.Request, format string) (string, error) <span class="cov8" title="1">{
+        tileCol := chi.URLParam(r, "tileCol")
+
+        // We support content negotiation using Accept header and ?f= param, but also
+        // using the .pbf extension. This is for backwards compatibility.
+        if !strings.HasSuffix(tileCol, "."+engine.FormatMVTAlternative) </span><span class="cov8" title="1">{
+                // if no format is specified, default to mvt
+                if f := strings.Replace(format, engine.FormatJSON, engine.FormatMVT, 1); f != engine.FormatMVT &amp;&amp; f != engine.FormatMVTAlternative </span><span class="cov8" title="1">{
+                        return "", errors.New("specify tile format. Currently only Mapbox Vector Tiles (?f=mvt) tiles are supported")
+                }</span>
+        } else<span class="cov8" title="1"> {
+                tileCol = tileCol[:len(tileCol)-4] // remove .pbf extension
+        }</span>
+        <span class="cov8" title="1">return tileCol, nil</span>
+}
+
+func createTilesURL(tileMatrixSetID string, tileMatrix string, tileCol string,
+        tileRow string, tilesCfg config.Tiles) (*url.URL, error) <span class="cov8" title="1">{
+
+        tilesTmpl := defaultTilesTmpl
+        if tilesCfg.URITemplateTiles != nil </span><span class="cov8" title="1">{
+                tilesTmpl = *tilesCfg.URITemplateTiles
+        }</span>
+        // OGC spec is (default) z/row/col but tileserver is z/col/row (z/x/y)
+        <span class="cov8" title="1">replacer := strings.NewReplacer("{tms}", tileMatrixSetID, "{z}", tileMatrix, "{x}", tileCol, "{y}", tileRow)
+        path, _ := url.JoinPath("/", replacer.Replace(tilesTmpl))
+
+        target, err := url.Parse(tilesCfg.TileServer.String() + path)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("invalid target url, can't proxy tiles: %w", err)
+        }</span>
+        <span class="cov8" title="1">return target, nil</span>
 }
 
 func renderTileMatrixTemplates(e *engine.Engine) <span class="cov8" title="1">{
@@ -7242,7 +7307,6 @@ func renderTileMatrixTemplates(e *engine.Engine) <span class="cov8" title="1">{
 }
 
 func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollection, data templateData) <span class="cov8" title="1">{
-
         var breadcrumbs []engine.Breadcrumb
         path := tilesPath
         collectionID := ""
