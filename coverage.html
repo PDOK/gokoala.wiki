@@ -858,6 +858,10 @@ type WebConfig struct {
         // Viewer config for displaying a single feature on a map
         // +optional
         FeatureViewer *FeaturesViewer `yaml:"featureViewer,omitempty" json:"featureViewer,omitempty"`
+
+        // Whether URLs (to external resources) in the HTML representation of features should be rendered as hyperlinks.
+        // +optional
+        URLAsHyperlink bool `yaml:"urlAsHyperlink,omitempty" json:"urlAsHyperlink,omitempty"`
 }
 
 // +kubebuilder:object:generate=true
@@ -3213,6 +3217,7 @@ func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span 
 import (
         htmltemplate "html/template"
         "log"
+        "regexp"
         "strconv"
         "strings"
         texttemplate "text/template"
@@ -3229,6 +3234,7 @@ import (
 
 var (
         globalTemplateFuncs texttemplate.FuncMap
+        linkRegex           = regexp.MustCompile(`https?://\S+`)
 )
 
 // Initialize functions to be used in html/json/etc templates
@@ -3240,6 +3246,7 @@ func init() <span class="cov8" title="1">{
                 "humansize":  humanSize,
                 "bytessize":  bytesSize,
                 "isdate":     isDate,
+                "islink":     isLink,
         }
         sprigFuncs := sprig.FuncMap() // we also support https://github.com/go-task/slim-sprig functions
         globalTemplateFuncs = combineFuncMaps(customFuncs, sprigFuncs)
@@ -3318,6 +3325,14 @@ func bytesSize(s string) int64 <span class="cov8" title="1">{
 func isDate(v any) bool <span class="cov8" title="1">{
         if _, ok := v.(time.Time); ok </span><span class="cov8" title="1">{
                 return true
+        }</span>
+        <span class="cov8" title="1">return false</span>
+}
+
+// isLink true when given input is an HTTP(s) URL, false otherwise
+func isLink(v any) bool <span class="cov8" title="1">{
+        if text, ok := v.(string); ok </span><span class="cov8" title="1">{
+                return linkRegex.MatchString(text)
         }</span>
         <span class="cov8" title="1">return false</span>
 }
