@@ -436,7 +436,8 @@ func validate(config *Config) error <span class="cov8" title="1">{
         <span class="cov8" title="1">if config.OgcAPI.Tiles != nil &amp;&amp; len(config.OgcAPI.Tiles.Collections) &gt; 0 </span><span class="cov8" title="1">{
                 for _, coll := range config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
                         if coll.Tiles == nil </span><span class="cov8" title="1">{
-                                return errors.New("invalid tiles config provided: no tileserver(s) configured for collection-level tiles")
+                                return fmt.Errorf("invalid tiles config provided: no tileserver(s) "+
+                                        "configured for collection-level tiles. Collection: %s", coll.ID)
                         }</span>
                 }
         }
