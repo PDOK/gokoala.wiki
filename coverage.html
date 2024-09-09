@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.0%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (88.5%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (88.1%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -433,14 +433,6 @@ func validate(config *Config) error <span class="cov8" title="1">{
         <span class="cov8" title="1">if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
                 return validateFeatureCollections(config.OgcAPI.Features.Collections)
         }</span>
-        <span class="cov8" title="1">if config.OgcAPI.Tiles != nil &amp;&amp; len(config.OgcAPI.Tiles.Collections) &gt; 0 </span><span class="cov8" title="1">{
-                for _, coll := range config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
-                        if coll.Tiles == nil </span><span class="cov8" title="1">{
-                                return fmt.Errorf("invalid tiles config provided: no tileserver(s) "+
-                                        "configured for collection-level tiles. Collection: %s", coll.ID)
-                        }</span>
-                }
-        }
         <span class="cov8" title="1">return nil</span>
 }
 
@@ -658,8 +650,10 @@ type GeoSpatialCollection struct {
 }
 
 type GeoSpatialCollectionJSON struct {
+        // Keep this in sync with the GeoSpatialCollection struct!
         ID                           string                        `json:"id"`
         Metadata                     *GeoSpatialCollectionMetadata `json:"metadata,omitempty"`
+        Links                        *CollectionLinks              `json:"links,omitempty"`
         *CollectionEntry3dGeoVolumes `json:",inline"`
         *CollectionEntryTiles        `json:",inline"`
         *CollectionEntryFeatures     `json:",inline"`
@@ -671,6 +665,7 @@ func (c GeoSpatialCollection) MarshalJSON() ([]byte, error) <span class="cov8" t
         return json.Marshal(GeoSpatialCollectionJSON{
                 ID:                          c.ID,
                 Metadata:                    c.Metadata,
+                Links:                       c.Links,
                 CollectionEntry3dGeoVolumes: c.GeoVolumes,
                 CollectionEntryTiles:        c.Tiles,
                 CollectionEntryFeatures:     c.Features,
