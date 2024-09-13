@@ -57,9 +57,9 @@
 				
 				<option value="file0">github.com/PDOK/gokoala/cmd/main.go (0.0%)</option>
 				
-				<option value="file1">github.com/PDOK/gokoala/config/collections.go (96.3%)</option>
+				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.7%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (82.6%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (81.6%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/PDOK/gokoala/config/ogcapi_3dgeovolumes.go (100.0%)</option>
 				
-				<option value="file7">github.com/PDOK/gokoala/config/ogcapi_features.go (90.9%)</option>
+				<option value="file7">github.com/PDOK/gokoala/config/ogcapi_features.go (84.8%)</option>
 				
 				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_tiles.go (100.0%)</option>
 				
@@ -389,6 +389,23 @@ type GeoSpatialCollectionMetadata struct {
 }
 
 // +kubebuilder:object:generate=true
+type Extent struct {
+        // Projection (SRS/CRS) to be used. When none is provided WGS84 (http://www.opengis.net/def/crs/OGC/1.3/CRS84) is used.
+        // +optional
+        // +kubebuilder:validation:Pattern=`^EPSG:\d+$`
+        Srs string `yaml:"srs,omitempty" json:"srs,omitempty" validate:"omitempty,startswith=EPSG:"`
+
+        // Geospatial extent
+        Bbox []string `yaml:"bbox" json:"bbox"`
+
+        // Temporal extent
+        // +optional
+        // +kubebuilder:validation:MinItems=2
+        // +kubebuilder:validation:MaxItems=2
+        Interval []string `yaml:"interval,omitempty" json:"interval,omitempty" validate:"omitempty,len=2"`
+}
+
+// +kubebuilder:object:generate=true
 type CollectionLinks struct {
         // Links to downloads of entire collection. These will be rendered as rel=enclosure links
         // +optional
@@ -398,30 +415,61 @@ type CollectionLinks struct {
         // &lt;placeholder&gt;
 }
 
-// Unique lists all unique GeoSpatialCollections (no duplicate IDs),
-// return results in alphabetic order
-func (g GeoSpatialCollections) Unique() []GeoSpatialCollection <span class="cov8" title="1">{
-        collectionsByID := g.toMap()
-        flattened := make([]GeoSpatialCollection, 0, len(collectionsByID))
-        for _, v := range collectionsByID </span><span class="cov8" title="1">{
-                flattened = append(flattened, v)
-        }</span>
-        <span class="cov8" title="1">sort.Slice(flattened, func(i, j int) bool </span><span class="cov8" title="1">{
-                icomp := flattened[i].ID
-                jcomp := flattened[j].ID
-                // prefer to sort by title when available, collection ID otherwise
-                if flattened[i].Metadata != nil &amp;&amp; flattened[i].Metadata.Title != nil </span><span class="cov8" title="1">{
-                        icomp = *flattened[i].Metadata.Title
-                }</span>
-                <span class="cov8" title="1">if flattened[j].Metadata != nil &amp;&amp; flattened[j].Metadata.Title != nil </span><span class="cov8" title="1">{
-                        jcomp = *flattened[j].Metadata.Title
-                }</span>
-                <span class="cov8" title="1">return icomp &lt; jcomp</span>
-        })
-        <span class="cov8" title="1">return flattened</span>
+// +kubebuilder:object:generate=true
+type DownloadLink struct {
+        // Name of the provided download
+        Name string `yaml:"name" json:"name" validate:"required"`
+
+        // Full URL to the file to be downloaded
+        AssetURL *URL `yaml:"assetUrl" json:"assetUrl" validate:"required"`
+
+        // Approximate size of the file to be downloaded
+        // +optional
+        Size string `yaml:"size,omitempty" json:"size,omitempty"`
+
+        // Media type of the file to be downloaded
+        MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
 }
 
-// ContainsID check if given collection - by ID - exists
+// HasCollections does this API offer collections with for example features, tiles, 3d tiles, etc
+func (c *Config) HasCollections() bool <span class="cov8" title="1">{
+        return c.AllCollections() != nil
+}</span>
+
+// AllCollections get all collections - with  for example features, tiles, 3d tiles - offered through this OGC API.
+// Results are returned in alphabetic or literal order.
+func (c *Config) AllCollections() GeoSpatialCollections <span class="cov8" title="1">{
+        var result GeoSpatialCollections
+        if c.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
+                result = append(result, c.OgcAPI.GeoVolumes.Collections...)
+        }</span>
+        <span class="cov8" title="1">if c.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
+                result = append(result, c.OgcAPI.Tiles.Collections...)
+        }</span>
+        <span class="cov8" title="1">if c.OgcAPI.Features != nil </span><span class="cov8" title="1">{
+                result = append(result, c.OgcAPI.Features.Collections...)
+        }</span>
+
+        // sort
+        <span class="cov8" title="1">if len(c.OgcAPICollectionOrder) &gt; 0 </span><span class="cov8" title="1">{
+                sortByLiteralOrder(result, c.OgcAPICollectionOrder)
+        }</span> else<span class="cov8" title="1"> {
+                sortByAlphabet(result)
+        }</span>
+        <span class="cov8" title="1">return result</span>
+}
+
+// Unique lists all unique GeoSpatialCollections (no duplicate IDs)
+func (g GeoSpatialCollections) Unique() []GeoSpatialCollection <span class="cov8" title="1">{
+        collectionsByID := g.toMap()
+        result := make([]GeoSpatialCollection, 0, len(collectionsByID))
+        for _, v := range collectionsByID </span><span class="cov8" title="1">{
+                result = append(result, v)
+        }</span>
+        <span class="cov8" title="1">return result</span>
+}
+
+// ContainsID check if given collection - by ID - exists.
 func (g GeoSpatialCollections) ContainsID(id string) bool <span class="cov8" title="1">{
         _, ok := g.toMap()[id]
         return ok
@@ -442,6 +490,32 @@ func (g GeoSpatialCollections) toMap() map[string]GeoSpatialCollection <span cla
                 }</span>
         }
         <span class="cov8" title="1">return collectionsByID</span>
+}
+
+func sortByAlphabet(collection []GeoSpatialCollection) <span class="cov8" title="1">{
+        sort.Slice(collection, func(i, j int) bool </span><span class="cov8" title="1">{
+                iName := collection[i].ID
+                jName := collection[j].ID
+                // prefer to sort by title when available, collection ID otherwise
+                if collection[i].Metadata != nil &amp;&amp; collection[i].Metadata.Title != nil </span><span class="cov8" title="1">{
+                        iName = *collection[i].Metadata.Title
+                }</span>
+                <span class="cov8" title="1">if collection[j].Metadata != nil &amp;&amp; collection[j].Metadata.Title != nil </span><span class="cov8" title="1">{
+                        jName = *collection[j].Metadata.Title
+                }</span>
+                <span class="cov8" title="1">return iName &lt; jName</span>
+        })
+}
+
+func sortByLiteralOrder(collections []GeoSpatialCollection, literalOrder []string) <span class="cov8" title="1">{
+        collectionOrderIndex := make(map[string]int)
+        for i, id := range literalOrder </span><span class="cov8" title="1">{
+                collectionOrderIndex[id] = i
+        }</span>
+        <span class="cov8" title="1">sort.Slice(collections, func(i, j int) bool </span><span class="cov8" title="1">{
+                // sort according to the explict/literal order specified in OgcAPICollectionOrder
+                return collectionOrderIndex[collections[i].ID] &lt; collectionOrderIndex[collections[j].ID]
+        }</span>)
 }
 </pre>
 		
@@ -516,6 +590,11 @@ type Config struct {
         // Define which OGC API building blocks this API supports
         OgcAPI OgcAPI `yaml:"ogcApi" json:"ogcApi" validate:"required"`
 
+        // Order in which collections (containing features, tiles, 3d tiles, etc.) should be returned.
+        // When not specified collections are returned in alphabetic order.
+        // +optional
+        OgcAPICollectionOrder []string `yaml:"collectionOrder,omitempty" json:"collectionOrder,omitempty"`
+
         // Reference to a PNG image to use a thumbnail on the landing page.
         // The full path is constructed by appending Resources + Thumbnail.
         // +optional
@@ -573,22 +652,27 @@ func (c *Config) CookieMaxAge() int <span class="cov8" title="1">{
         return CookieMaxAge
 }</span>
 
-func (c *Config) HasCollections() bool <span class="cov8" title="1">{
-        return c.AllCollections() != nil
-}</span>
+// +kubebuilder:object:generate=true
+type OgcAPI struct {
+        // Enable when this API should offer OGC API 3D GeoVolumes. This includes OGC 3D Tiles.
+        // +optional
+        GeoVolumes *OgcAPI3dGeoVolumes `yaml:"3dgeovolumes,omitempty" json:"3dgeovolumes,omitempty"`
 
-func (c *Config) AllCollections() GeoSpatialCollections <span class="cov8" title="1">{
-        var result GeoSpatialCollections
-        if c.OgcAPI.GeoVolumes != nil </span><span class="cov8" title="1">{
-                result = append(result, c.OgcAPI.GeoVolumes.Collections...)
-        }</span>
-        <span class="cov8" title="1">if c.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
-                result = append(result, c.OgcAPI.Tiles.Collections...)
-        }</span>
-        <span class="cov8" title="1">if c.OgcAPI.Features != nil </span><span class="cov8" title="1">{
-                result = append(result, c.OgcAPI.Features.Collections...)
-        }</span>
-        <span class="cov8" title="1">return result</span>
+        // Enable when this API should offer OGC API Tiles. This also requires OGC API Styles.
+        // +optional
+        Tiles *OgcAPITiles `yaml:"tiles,omitempty" json:"tiles,omitempty" validate:"required_with=Styles"`
+
+        // Enable when this API should offer OGC API Styles.
+        // +optional
+        Styles *OgcAPIStyles `yaml:"styles,omitempty" json:"styles,omitempty"`
+
+        // Enable when this API should offer OGC API Features.
+        // +optional
+        Features *OgcAPIFeatures `yaml:"features,omitempty" json:"features,omitempty"`
+
+        // Enable when this API should offer OGC API Processes.
+        // +optional
+        Processes *OgcAPIProcesses `yaml:"processes,omitempty" json:"processes,omitempty"`
 }
 
 // +kubebuilder:object:generate=true
@@ -623,46 +707,6 @@ type Resources struct {
         // // Location where resources (e.g. thumbnails) specific to the given dataset are hosted. This is optional if URL is set
         // +optional
         Directory *string `yaml:"directory,omitempty" json:"directory,omitempty" validate:"required_without=URL,omitempty,dirpath|filepath"`
-}
-
-// +kubebuilder:object:generate=true
-type OgcAPI struct {
-        // Enable when this API should offer OGC API 3D GeoVolumes. This includes OGC 3D Tiles.
-        // +optional
-        GeoVolumes *OgcAPI3dGeoVolumes `yaml:"3dgeovolumes,omitempty" json:"3dgeovolumes,omitempty"`
-
-        // Enable when this API should offer OGC API Tiles. This also requires OGC API Styles.
-        // +optional
-        Tiles *OgcAPITiles `yaml:"tiles,omitempty" json:"tiles,omitempty" validate:"required_with=Styles"`
-
-        // Enable when this API should offer OGC API Styles.
-        // +optional
-        Styles *OgcAPIStyles `yaml:"styles,omitempty" json:"styles,omitempty"`
-
-        // Enable when this API should offer OGC API Features.
-        // +optional
-        Features *OgcAPIFeatures `yaml:"features,omitempty" json:"features,omitempty"`
-
-        // Enable when this API should offer OGC API Processes.
-        // +optional
-        Processes *OgcAPIProcesses `yaml:"processes,omitempty" json:"processes,omitempty"`
-}
-
-// +kubebuilder:object:generate=true
-type Extent struct {
-        // Projection (SRS/CRS) to be used. When none is provided WGS84 (http://www.opengis.net/def/crs/OGC/1.3/CRS84) is used.
-        // +optional
-        // +kubebuilder:validation:Pattern=`^EPSG:\d+$`
-        Srs string `yaml:"srs,omitempty" json:"srs,omitempty" validate:"omitempty,startswith=EPSG:"`
-
-        // Geospatial extent
-        Bbox []string `yaml:"bbox" json:"bbox"`
-
-        // Temporal extent
-        // +optional
-        // +kubebuilder:validation:MinItems=2
-        // +kubebuilder:validation:MaxItems=2
-        Interval []string `yaml:"interval,omitempty" json:"interval,omitempty" validate:"omitempty,len=2"`
 }
 
 // +kubebuilder:object:generate=true
@@ -709,29 +753,6 @@ func validate(config *Config) error <span class="cov8" title="1">{
         // custom validations
         <span class="cov8" title="1">if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
                 return validateFeatureCollections(config.OgcAPI.Features.Collections)
-        }</span>
-        <span class="cov8" title="1">return nil</span>
-}
-
-func validateFeatureCollections(collections GeoSpatialCollections) error <span class="cov8" title="1">{
-        var errMessages []string
-        for _, collection := range collections </span><span class="cov8" title="1">{
-                if collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil &amp;&amp;
-                        (collection.Metadata.Extent == nil || collection.Metadata.Extent.Interval == nil) </span><span class="cov0" title="0">{
-                        errMessages = append(errMessages, fmt.Sprintf("validation failed for collection '%s'; "+
-                                "field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
-                }</span>
-                <span class="cov8" title="1">if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
-                        for _, pf := range collection.Features.Filters.Properties </span><span class="cov8" title="1">{
-                                if pf.AllowedValues != nil &amp;&amp; *pf.DeriveAllowedValuesFromDatasource </span><span class="cov0" title="0">{
-                                        errMessages = append(errMessages, fmt.Sprintf("validation failed for property filter '%s'; "+
-                                                "field 'AllowedValues' and field 'DeriveAllowedValuesFromDatasource' are mutually exclusive\n", pf.Name))
-                                }</span>
-                        }
-                }
-        }
-        <span class="cov8" title="1">if len(errMessages) &gt; 0 </span><span class="cov0" title="0">{
-                return fmt.Errorf("invalid config provided:\n%v", errMessages)
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
@@ -997,108 +1018,6 @@ import (
 )
 
 // +kubebuilder:object:generate=true
-type CollectionEntryFeatures struct {
-        // Optional way to explicitly map a collection ID to the underlying table in the datasource.
-        // +optional
-        TableName *string `yaml:"tableName,omitempty" json:"tableName,omitempty"`
-
-        // Optional collection specific datasources. Mutually exclusive with top-level defined datasources.
-        // +optional
-        Datasources *Datasources `yaml:"datasources,omitempty" json:"datasources,omitempty"`
-
-        // Filters available for this collection
-        // +optional
-        Filters FeatureFilters `yaml:"filters,omitempty" json:"filters,omitempty"`
-
-        // Downloads available for this collection through map sheets. Note that 'map sheets' refer to a map
-        // divided in rectangle areas that can be downloaded individually.
-        // +optional
-        MapSheetDownloads *MapSheetDownloads `yaml:"mapSheetDownloads,omitempty" json:"mapSheetDownloads,omitempty"`
-
-        // Configuration specifically related to HTML/Web representation
-        // +optional
-        Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
-}
-
-// +kubebuilder:object:generate=true
-type FeatureFilters struct {
-        // OAF Part 1: filter on feature properties
-        // https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
-        //
-        // +optional
-        Properties []PropertyFilter `yaml:"properties,omitempty" json:"properties,omitempty" validate:"dive"`
-
-        // OAF Part 3: add config for complex/CQL filters here
-        // &lt;placeholder&gt;
-}
-
-// +kubebuilder:object:generate=true
-type DownloadLink struct {
-        // Name of the provided download
-        Name string `yaml:"name" json:"name" validate:"required"`
-
-        // Full URL to the file to be downloaded
-        AssetURL *URL `yaml:"assetUrl" json:"assetUrl" validate:"required"`
-
-        // Approximate size of the file to be downloaded
-        // +optional
-        Size string `yaml:"size,omitempty" json:"size,omitempty"`
-
-        // Media type of the file to be downloaded
-        MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
-}
-
-// +kubebuilder:object:generate=true
-type MapSheetDownloads struct {
-        // Properties that provide the download details per map sheet. Note that 'map sheets' refer to a map
-        // divided in rectangle areas that can be downloaded individually.
-        Properties MapSheetDownloadProperties `yaml:"properties" json:"properties" validate:"required"`
-}
-
-// +kubebuilder:object:generate=true
-type MapSheetDownloadProperties struct {
-        // Property/column containing file download URL
-        AssetURL string `yaml:"assetUrl" json:"assetUrl" validate:"required"`
-
-        // Property/column containing file size
-        Size string `yaml:"size" json:"size" validate:"required"`
-
-        // The actual media type (not a property/column) of the download, like application/zip.
-        MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
-
-        // Property/column containing the map sheet identifier
-        MapSheetID string `yaml:"mapSheetId" json:"mapSheetId" validate:"required"`
-}
-
-// +kubebuilder:object:generate=true
-type WebConfig struct {
-        // Viewer config for displaying multiple features on a map
-        // +optional
-        FeaturesViewer *FeaturesViewer `yaml:"featuresViewer,omitempty" json:"featuresViewer,omitempty"`
-
-        // Viewer config for displaying a single feature on a map
-        // +optional
-        FeatureViewer *FeaturesViewer `yaml:"featureViewer,omitempty" json:"featureViewer,omitempty"`
-
-        // Whether URLs (to external resources) in the HTML representation of features should be rendered as hyperlinks.
-        // +optional
-        URLAsHyperlink bool `yaml:"urlAsHyperlink,omitempty" json:"urlAsHyperlink,omitempty"`
-}
-
-// +kubebuilder:object:generate=true
-type FeaturesViewer struct {
-        // Maximum initial zoom level of the viewer when rendering features, specified by scale denominator.
-        // Defaults to 1000 (= scale 1:1000).
-        // +optional
-        MinScale int `yaml:"minScale,omitempty" json:"minScale,omitempty" validate:"gt=0" default:"1000"`
-
-        // Minimal initial zoom level of the viewer when rendering features, specified by scale denominator
-        // (not set by default).
-        // +optional
-        MaxScale *int `yaml:"maxScale,omitempty" json:"maxScale,omitempty" validate:"omitempty,gt=0,gtefield=MinScale"`
-}
-
-// +kubebuilder:object:generate=true
 type OgcAPIFeatures struct {
         // Basemap to use in embedded viewer on the HTML pages.
         // +kubebuilder:default="OSM"
@@ -1151,18 +1070,27 @@ func (oaf *OgcAPIFeatures) ProjectionsForCollection(collectionID string) []strin
 }
 
 // +kubebuilder:object:generate=true
-type Limit struct {
-        // Number of features to return by default.
-        // +kubebuilder:default=10
-        // +kubebuilder:validation:Minimum=2
+type CollectionEntryFeatures struct {
+        // Optional way to explicitly map a collection ID to the underlying table in the datasource.
         // +optional
-        Default int `yaml:"default,omitempty" json:"default,omitempty" validate:"gt=1" default:"10"`
+        TableName *string `yaml:"tableName,omitempty" json:"tableName,omitempty"`
 
-        // Max number of features to return. Should be larger than 100 since the HTML interface always offers a 100 limit option.
-        // +kubebuilder:default=1000
-        // +kubebuilder:validation:Minimum=100
+        // Optional collection specific datasources. Mutually exclusive with top-level defined datasources.
         // +optional
-        Max int `yaml:"max,omitempty" json:"max,omitempty" validate:"gte=100" default:"1000"`
+        Datasources *Datasources `yaml:"datasources,omitempty" json:"datasources,omitempty"`
+
+        // Filters available for this collection
+        // +optional
+        Filters FeatureFilters `yaml:"filters,omitempty" json:"filters,omitempty"`
+
+        // Downloads available for this collection through map sheets. Note that 'map sheets' refer to a map
+        // divided in rectangle areas that can be downloaded individually.
+        // +optional
+        MapSheetDownloads *MapSheetDownloads `yaml:"mapSheetDownloads,omitempty" json:"mapSheetDownloads,omitempty"`
+
+        // Configuration specifically related to HTML/Web representation
+        // +optional
+        Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
 }
 
 // +kubebuilder:object:generate=true
@@ -1369,6 +1297,83 @@ func (cache *GeoPackageCloudCache) MaxSizeAsBytes() (int64, error) <span class="
 }</span>
 
 // +kubebuilder:object:generate=true
+type FeatureFilters struct {
+        // OAF Part 1: filter on feature properties
+        // https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
+        //
+        // +optional
+        Properties []PropertyFilter `yaml:"properties,omitempty" json:"properties,omitempty" validate:"dive"`
+
+        // OAF Part 3: add config for complex/CQL filters here
+        // &lt;placeholder&gt;
+}
+
+// +kubebuilder:object:generate=true
+type MapSheetDownloads struct {
+        // Properties that provide the download details per map sheet. Note that 'map sheets' refer to a map
+        // divided in rectangle areas that can be downloaded individually.
+        Properties MapSheetDownloadProperties `yaml:"properties" json:"properties" validate:"required"`
+}
+
+// +kubebuilder:object:generate=true
+type MapSheetDownloadProperties struct {
+        // Property/column containing file download URL
+        AssetURL string `yaml:"assetUrl" json:"assetUrl" validate:"required"`
+
+        // Property/column containing file size
+        Size string `yaml:"size" json:"size" validate:"required"`
+
+        // The actual media type (not a property/column) of the download, like application/zip.
+        MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
+
+        // Property/column containing the map sheet identifier
+        MapSheetID string `yaml:"mapSheetId" json:"mapSheetId" validate:"required"`
+}
+
+// +kubebuilder:object:generate=true
+type WebConfig struct {
+        // Viewer config for displaying multiple features on a map
+        // +optional
+        FeaturesViewer *FeaturesViewer `yaml:"featuresViewer,omitempty" json:"featuresViewer,omitempty"`
+
+        // Viewer config for displaying a single feature on a map
+        // +optional
+        FeatureViewer *FeaturesViewer `yaml:"featureViewer,omitempty" json:"featureViewer,omitempty"`
+
+        // Whether URLs (to external resources) in the HTML representation of features should be rendered as hyperlinks.
+        // +optional
+        URLAsHyperlink bool `yaml:"urlAsHyperlink,omitempty" json:"urlAsHyperlink,omitempty"`
+}
+
+// +kubebuilder:object:generate=true
+type FeaturesViewer struct {
+        // Maximum initial zoom level of the viewer when rendering features, specified by scale denominator.
+        // Defaults to 1000 (= scale 1:1000).
+        // +optional
+        MinScale int `yaml:"minScale,omitempty" json:"minScale,omitempty" validate:"gt=0" default:"1000"`
+
+        // Minimal initial zoom level of the viewer when rendering features, specified by scale denominator
+        // (not set by default).
+        // +optional
+        MaxScale *int `yaml:"maxScale,omitempty" json:"maxScale,omitempty" validate:"omitempty,gt=0,gtefield=MinScale"`
+}
+
+// +kubebuilder:object:generate=true
+type Limit struct {
+        // Number of features to return by default.
+        // +kubebuilder:default=10
+        // +kubebuilder:validation:Minimum=2
+        // +optional
+        Default int `yaml:"default,omitempty" json:"default,omitempty" validate:"gt=1" default:"10"`
+
+        // Max number of features to return. Should be larger than 100 since the HTML interface always offers a 100 limit option.
+        // +kubebuilder:default=1000
+        // +kubebuilder:validation:Minimum=100
+        // +optional
+        Max int `yaml:"max,omitempty" json:"max,omitempty" validate:"gte=100" default:"1000"`
+}
+
+// +kubebuilder:object:generate=true
 type PropertyFilter struct {
         // Needs to match with a column name in the feature table (in the configured datasource)
         Name string `yaml:"name" json:"name" validate:"required"`
@@ -1404,6 +1409,29 @@ type TemporalProperties struct {
 
         // Name of field in datasource to be used in temporal queries as the end date
         EndDate string `yaml:"endDate" json:"endDate" validate:"required"`
+}
+
+func validateFeatureCollections(collections GeoSpatialCollections) error <span class="cov8" title="1">{
+        var errMessages []string
+        for _, collection := range collections </span><span class="cov8" title="1">{
+                if collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil &amp;&amp;
+                        (collection.Metadata.Extent == nil || collection.Metadata.Extent.Interval == nil) </span><span class="cov0" title="0">{
+                        errMessages = append(errMessages, fmt.Sprintf("validation failed for collection '%s'; "+
+                                "field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
+                }</span>
+                <span class="cov8" title="1">if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
+                        for _, pf := range collection.Features.Filters.Properties </span><span class="cov8" title="1">{
+                                if pf.AllowedValues != nil &amp;&amp; *pf.DeriveAllowedValuesFromDatasource </span><span class="cov0" title="0">{
+                                        errMessages = append(errMessages, fmt.Sprintf("validation failed for property filter '%s'; "+
+                                                "field 'AllowedValues' and field 'DeriveAllowedValuesFromDatasource' are mutually exclusive\n", pf.Name))
+                                }</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">if len(errMessages) &gt; 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("invalid config provided:\n%v", errMessages)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
