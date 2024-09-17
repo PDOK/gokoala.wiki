@@ -139,7 +139,7 @@
 				
 				<option value="file41">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/main.go (96.1%)</option>
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.7%)</option>
 				
 				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -5826,9 +5826,9 @@ type Features struct {
 }
 
 func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
-        configuredCollections = cacheConfiguredFeatureCollections(e)
         datasources := createDatasources(e)
-        configuredPropertyFilters := configurePropertyFiltersWithAllowedValues(datasources)
+        configuredCollections = cacheConfiguredFeatureCollections(e)
+        configuredPropertyFilters := configurePropertyFiltersWithAllowedValues(datasources, configuredCollections)
 
         rebuildOpenAPIForFeatures(e, datasources, configuredPropertyFilters)
 
@@ -5867,7 +5867,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
-                        getConfiguredPropertyFilters(collection), hasDateTime(collection)}
+                        f.configuredPropertyFilters[collectionID], hasDateTime(collection)}
                 encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
@@ -6048,10 +6048,26 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
         <span class="cov8" title="1">return result</span>
 }
 
-func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.Datasource) map[string]ds.PropertyFiltersWithAllowedValues <span class="cov8" title="1">{
+func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.Datasource,
+        collections map[string]config.GeoSpatialCollection) map[string]ds.PropertyFiltersWithAllowedValues <span class="cov8" title="1">{
+
         result := make(map[string]ds.PropertyFiltersWithAllowedValues)
+        nrOfFilters := 0
         for k, datasource := range datasources </span><span class="cov8" title="1">{
-                result[k.collectionID] = datasource.GetPropertyFiltersWithAllowedValues(k.collectionID)
+                filters := datasource.GetPropertyFiltersWithAllowedValues(k.collectionID)
+                result[k.collectionID] = filters
+                nrOfFilters += len(filters)
+        }</span>
+
+        // sanity check to make sure datasources return all configured property filters.
+        <span class="cov8" title="1">nrOfExpectedFilters := 0
+        for _, collection := range collections </span><span class="cov8" title="1">{
+                if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
+                        nrOfExpectedFilters += len(collection.Features.Filters.Properties)
+                }</span>
+        }
+        <span class="cov8" title="1">if nrOfExpectedFilters != nrOfFilters </span><span class="cov0" title="0">{
+                log.Fatal("number of property filters received from datasource does not match the number of configured property filters")
         }</span>
         <span class="cov8" title="1">return result</span>
 }
@@ -6157,13 +6173,6 @@ func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Ext
                 (int(input) == domain.UndefinedSRID &amp;&amp; int(output) == domain.WGS84SRID) ||
                 (int(input) == domain.WGS84SRID &amp;&amp; int(output) == domain.UndefinedSRID)
 }</span>
-
-func getConfiguredPropertyFilters(collection config.GeoSpatialCollection) []config.PropertyFilter <span class="cov8" title="1">{
-        if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
-                return collection.Features.Filters.Properties
-        }</span>
-        <span class="cov8" title="1">return []config.PropertyFilter{}</span>
-}
 
 func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate time.Time) ds.TemporalCriteria <span class="cov8" title="1">{
         var temporalCriteria ds.TemporalCriteria
@@ -6289,6 +6298,7 @@ import (
 
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
+        "github.com/PDOK/gokoala/internal/ogc/features/datasources"
         d "github.com/PDOK/gokoala/internal/ogc/features/domain"
         "github.com/go-spatial/geom"
 )
@@ -6316,7 +6326,7 @@ type featureCollectionURL struct {
         baseURL                   url.URL
         params                    url.Values
         limit                     config.Limit
-        configuredPropertyFilters []config.PropertyFilter
+        configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues
         supportsDatetime          bool
 }
 
@@ -6409,8 +6419,8 @@ func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov8
         copyParams.Del(bboxCrsParam)
         copyParams.Del(filterParam)
         copyParams.Del(filterCrsParam)
-        for _, pf := range fc.configuredPropertyFilters </span><span class="cov8" title="1">{
-                copyParams.Del(pf.Name)
+        for pf := range fc.configuredPropertyFilters </span><span class="cov8" title="1">{
+                copyParams.Del(pf)
         }</span>
         <span class="cov8" title="1">if len(copyParams) &gt; 0 </span><span class="cov8" title="1">{
                 return fmt.Errorf("unknown query parameter(s) found: %v", copyParams.Encode())
@@ -6566,22 +6576,22 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 }
 
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
-func parsePropertyFilters(configuredPropertyFilters []config.PropertyFilter, params url.Values) (map[string]string, error) <span class="cov8" title="1">{
+func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov8" title="1">{
         propertyFilters := make(map[string]string)
-        for _, cpf := range configuredPropertyFilters </span><span class="cov8" title="1">{
-                pf := params.Get(cpf.Name)
+        for name := range configuredPropertyFilters </span><span class="cov8" title="1">{
+                pf := params.Get(name)
                 if pf != "" </span><span class="cov8" title="1">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov8" title="1">{
                                 return nil, fmt.Errorf("property filter %s is too large, "+
-                                        "value is limited to %d characters", cpf.Name, propertyFilterMaxLength)
+                                        "value is limited to %d characters", name, propertyFilterMaxLength)
                         }</span>
                         <span class="cov8" title="1">if strings.Contains(pf, propertyFilterWildcard) </span><span class="cov8" title="1">{
                                 // if/when we choose to support wildcards in the future, make sure wildcards are
                                 // only allowed at the END (suffix) of the filter
                                 return nil, fmt.Errorf("property filter %s contains a wildcard (%s), "+
-                                        "wildcard filtering is not allowed", cpf.Name, propertyFilterWildcard)
+                                        "wildcard filtering is not allowed", name, propertyFilterWildcard)
                         }</span>
-                        <span class="cov8" title="1">propertyFilters[cpf.Name] = pf</span>
+                        <span class="cov8" title="1">propertyFilters[name] = pf</span>
                 }
         }
         <span class="cov8" title="1">return propertyFilters, nil</span>
