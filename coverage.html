@@ -139,7 +139,7 @@
 				
 				<option value="file41">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.7%)</option>
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.6%)</option>
 				
 				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
@@ -4795,8 +4795,8 @@ func encodeCursor(fid int64, filtersChecksum []byte) EncodedCursor <span class="
         return EncodedCursor(base64.RawURLEncoding.EncodeToString(fidAsBytes) + string(separator) + base64.RawURLEncoding.EncodeToString(filtersChecksum))
 }</span>
 
-// Decode turns encoded cursor into DecodedCursor and verifies the
-// that the checksum of query params that act as filters hasn't changed
+// Decode turns encoded cursor into DecodedCursor and verifies that
+// the checksum of query params that act as filters hasn't changed
 func (c EncodedCursor) Decode(filtersChecksum []byte) DecodedCursor <span class="cov8" title="1">{
         value, err := neturl.QueryUnescape(string(c))
         if err != nil || value == "" </span><span class="cov8" title="1">{
@@ -6052,23 +6052,22 @@ func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.
         collections map[string]config.GeoSpatialCollection) map[string]ds.PropertyFiltersWithAllowedValues <span class="cov8" title="1">{
 
         result := make(map[string]ds.PropertyFiltersWithAllowedValues)
-        nrOfFilters := 0
         for k, datasource := range datasources </span><span class="cov8" title="1">{
-                filters := datasource.GetPropertyFiltersWithAllowedValues(k.collectionID)
-                result[k.collectionID] = filters
-                nrOfFilters += len(filters)
+                result[k.collectionID] = datasource.GetPropertyFiltersWithAllowedValues(k.collectionID)
         }</span>
 
         // sanity check to make sure datasources return all configured property filters.
-        <span class="cov8" title="1">nrOfExpectedFilters := 0
-        for _, collection := range collections </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">for _, collection := range collections </span><span class="cov8" title="1">{
+                actual := len(result[collection.ID])
                 if collection.Features != nil &amp;&amp; collection.Features.Filters.Properties != nil </span><span class="cov8" title="1">{
-                        nrOfExpectedFilters += len(collection.Features.Filters.Properties)
-                }</span>
+                        expected := len(collection.Features.Filters.Properties)
+                        if expected != actual </span><span class="cov0" title="0">{
+                                log.Fatalf("number of property filters received from datasource for collection '%s' does not "+
+                                        "match the number of configured property filters. Expected filters: %d, got from datasource: %d",
+                                        collection.ID, expected, actual)
+                        }</span>
+                }
         }
-        <span class="cov8" title="1">if nrOfExpectedFilters != nrOfFilters </span><span class="cov0" title="0">{
-                log.Fatal("number of property filters received from datasource does not match the number of configured property filters")
-        }</span>
         <span class="cov8" title="1">return result</span>
 }
 
