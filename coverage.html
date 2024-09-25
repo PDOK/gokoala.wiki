@@ -7503,15 +7503,16 @@ func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollect
 
         // Now render metadata bout tiles per projection/SRS.
         for _, projection := range AllProjections </span><span class="cov8" title="1">{
+                path = tilesPath + "/" + projection
+
                 projectionBreadcrumbs := breadcrumbs
                 projectionBreadcrumbs = append(projectionBreadcrumbs, []engine.Breadcrumb{
                         {
                                 Name: projection,
-                                Path: tilesLocalPath + projection,
+                                Path: collectionsCrumb + collectionID + path,
                         },
                 }...)
 
-                path = tilesPath + "/" + projection
                 if collection != nil </span><span class="cov8" title="1">{
                         path = g.CollectionsPath + "/" + collectionID + tilesPath + "/" + projection
                 }</span>
