@@ -87,7 +87,7 @@
 				
 				<option value="file15">github.com/PDOK/gokoala/internal/engine/problems.go (92.3%)</option>
 				
-				<option value="file16">github.com/PDOK/gokoala/internal/engine/resources_endpoint.go (44.4%)</option>
+				<option value="file16">github.com/PDOK/gokoala/internal/engine/resources.go (84.6%)</option>
 				
 				<option value="file17">github.com/PDOK/gokoala/internal/engine/router.go (90.0%)</option>
 				
@@ -151,7 +151,7 @@
 				
 				<option value="file47">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file48">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.2%)</option>
+				<option value="file48">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.4%)</option>
 				
 				<option value="file49">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.1%)</option>
 				
@@ -1514,6 +1514,15 @@ func (o *OgcAPITiles) HasType(t TilesType) bool <span class="cov8" title="1">{
         <span class="cov8" title="1">return false</span>
 }
 
+// AllTileProjections projections supported by GoKoala for serving (vector) tiles, regardless of the dataset.
+// When adding a new projection also add corresponding HTML/JSON templates.
+var AllTileProjections = map[string]string{
+        "EPSG:28992": "NetherlandsRDNewQuad",
+        "EPSG:3035":  "EuropeanETRS89_LAEAQuad",
+        "EPSG:3857":  "WebMercatorQuad",
+}
+
+// HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov8" title="1">{
         for _, projection := range o.GetProjections() </span><span class="cov8" title="1">{
                 if projection.Srs == srs </span><span class="cov8" title="1">{
@@ -1523,6 +1532,7 @@ func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov8" title="1
         <span class="cov8" title="1">return false</span>
 }
 
+// GetProjections projections supported for this dataset
 func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov8" title="1">{
         supportedSrsSet := map[SupportedSrs]struct{}{}
         if o.DatasetTiles != nil </span><span class="cov8" title="1">{
@@ -2877,32 +2887,28 @@ import (
         "github.com/go-chi/chi/v5"
 )
 
+// Serve static assets either from local storage or through reverse proxy
 func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
-        // Serve static assets either from local storage or through reverse proxy
-        resourcesDir := ""
-        if e.Config.Resources.Directory != nil </span><span class="cov8" title="1">{
-                resourcesDir = *e.Config.Resources.Directory
-        }</span>
-        <span class="cov8" title="1">resourcesURL := ""
-        if e.Config.Resources.URL != nil </span><span class="cov0" title="0">{
-                resourcesURL = e.Config.Resources.URL.String()
-        }</span>
-
-        <span class="cov8" title="1">if resourcesDir != "" </span><span class="cov8" title="1">{
-                resourcesPath := strings.TrimSuffix(resourcesDir, "/resources")
+        if e.Config.Resources.Directory != nil &amp;&amp; *e.Config.Resources.Directory != "" </span><span class="cov8" title="1">{
+                resourcesPath := strings.TrimSuffix(*e.Config.Resources.Directory, "/resources")
                 e.Router.Handle("/resources/*", http.FileServer(http.Dir(resourcesPath)))
-        }</span> else<span class="cov0" title="0"> if resourcesURL != "" </span><span class="cov0" title="0">{
-                e.Router.Get("/resources/*",
-                        func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
-                                resourcePath, _ := url.JoinPath("/", chi.URLParam(r, "*"))
-                                target, err := url.Parse(resourcesURL + resourcePath)
-                                if err != nil </span><span class="cov0" title="0">{
-                                        log.Printf("invalid target url, can't proxy resources: %v", err)
-                                        RenderProblem(ProblemServerError, w)
-                                        return
-                                }</span>
-                                <span class="cov0" title="0">e.ReverseProxy(w, r, target, true, "")</span>
-                        })
+        }</span> else<span class="cov0" title="0"> if e.Config.Resources.URL != nil &amp;&amp; e.Config.Resources.URL.String() != "" </span><span class="cov0" title="0">{
+                e.Router.Get("/resources/*", proxy(e.ReverseProxy, e.Config.Resources.URL.String()))
+        }</span>
+}
+
+type reverseProxy func(w http.ResponseWriter, r *http.Request, target *url.URL, prefer204 bool, overwrite string)
+
+func proxy(rp reverseProxy, resourcesURL string) func(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                resourcePath, _ := url.JoinPath("/", chi.URLParam(r, "*"))
+                target, err := url.ParseRequestURI(resourcesURL + resourcePath)
+                if err != nil </span><span class="cov8" title="1">{
+                        log.Printf("invalid target url, can't proxy resources: %v", err)
+                        RenderProblem(ProblemServerError, w)
+                        return
+                }</span>
+                <span class="cov8" title="1">rp(w, r, target, true, "")</span>
         }
 }
 </pre>
@@ -7013,8 +7019,6 @@ import (
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
         "github.com/PDOK/gokoala/internal/engine/util"
-        "github.com/PDOK/gokoala/internal/ogc/tiles"
-
         "github.com/go-chi/chi/v5"
 )
 
@@ -7066,12 +7070,12 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
                         e.Config.OgcAPI.Styles.SupportedStyles[0].ID, e.Config.OgcAPI.Styles.Default)
         }</span>
 
-        <span class="cov8" title="1">allProjections := util.Cast(tiles.AllProjections)
+        <span class="cov8" title="1">allProjections := util.Cast(config.AllTileProjections)
         supportedProjections := e.Config.OgcAPI.Tiles.GetProjections()
         if len(supportedProjections) == 0 </span><span class="cov0" title="0">{
                 log.Fatalf("failed to setup OGC API Styles, no supported projections (SRS) found in OGC API Tiles")
         }</span>
-        <span class="cov8" title="1">defaultProjection = strings.ToLower(tiles.AllProjections[supportedProjections[0].Srs])
+        <span class="cov8" title="1">defaultProjection = strings.ToLower(config.AllTileProjections[supportedProjections[0].Srs])
 
         e.RenderTemplatesWithParams(stylesPath,
                 &amp;stylesTemplateData{defaultProjection, supportedProjections, allProjections},
@@ -7079,61 +7083,9 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
                 engine.NewTemplateKey(templatesDir+"styles.go.json"),
                 engine.NewTemplateKey(templatesDir+"styles.go.html"))
 
-        for _, style := range e.Config.OgcAPI.Styles.SupportedStyles </span><span class="cov8" title="1">{
-                for _, supportedSrs := range supportedProjections </span><span class="cov8" title="1">{
-                        projection := tiles.AllProjections[supportedSrs.Srs]
-                        zoomLevelRange := supportedSrs.ZoomLevelRange
-                        styleInstanceID := style.ID + projectionDelimiter + strings.ToLower(projection)
-                        styleProjectionBreadcrumb := engine.Breadcrumb{
-                                Name: style.Title + " (" + projection + ")",
-                                Path: stylesCrumb + styleInstanceID,
-                        }
-                        data := &amp;stylesMetadataTemplateData{style, projection}
+        renderStylesPerProjection(e, supportedProjections)
 
-                        // Render metadata template (JSON)
-                        path := stylesPath + "/" + styleInstanceID + "/metadata"
-                        e.RenderTemplatesWithParams(path, data, nil,
-                                engine.NewTemplateKeyWithName(templatesDir+"styleMetadata.go.json", styleInstanceID))
-
-                        // Render metadata template (HTML)
-                        styleMetadataBreadcrumbs := stylesBreadcrumbs
-                        styleMetadataBreadcrumbs = append(styleMetadataBreadcrumbs, []engine.Breadcrumb{
-                                styleProjectionBreadcrumb,
-                                {
-                                        Name: "Metadata",
-                                        Path: stylesCrumb + styleInstanceID + "/metadata",
-                                },
-                        }...)
-                        e.RenderTemplatesWithParams(path, data, styleMetadataBreadcrumbs,
-                                engine.NewTemplateKeyWithName(templatesDir+"styleMetadata.go.html", styleInstanceID))
-
-                        // Add existing style definitions to rendered templates
-                        for _, styleFormat := range style.Formats </span><span class="cov8" title="1">{
-                                formatExtension := e.CN.GetStyleFormatExtension(styleFormat.Format)
-                                styleKey := engine.TemplateKey{
-                                        Name:         style.ID + formatExtension,
-                                        Directory:    e.Config.OgcAPI.Styles.StylesDir,
-                                        Format:       styleFormat.Format,
-                                        InstanceName: styleInstanceID + "." + styleFormat.Format,
-                                }
-                                path = stylesPath + "/" + styleInstanceID
-
-                                // Render template (JSON)
-                                e.RenderTemplatesWithParams(path, struct {
-                                        Projection     string
-                                        ZoomLevelRange config.ZoomLevelRange
-                                }{Projection: projection, ZoomLevelRange: zoomLevelRange}, nil, styleKey)
-
-                                // Render template (HTML)
-                                styleBreadCrumbs := stylesBreadcrumbs
-                                styleBreadCrumbs = append(styleBreadCrumbs, styleProjectionBreadcrumb)
-                                e.RenderTemplatesWithParams(path, style, styleBreadCrumbs,
-                                        engine.NewTemplateKeyWithName(templatesDir+"style.go.html", styleInstanceID))
-                        }</span>
-                }
-        }
-
-        <span class="cov8" title="1">styles := &amp;Styles{
+        styles := &amp;Styles{
                 engine: e,
         }
         e.Router.Get(stylesPath, styles.Styles())
@@ -7202,6 +7154,68 @@ func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
                 s.engine.ServePage(w, r, key)</span>
         }
 }
+
+func renderStylesPerProjection(e *engine.Engine, supportedProjections []config.SupportedSrs) <span class="cov8" title="1">{
+        for _, style := range e.Config.OgcAPI.Styles.SupportedStyles </span><span class="cov8" title="1">{
+                for _, supportedSrs := range supportedProjections </span><span class="cov8" title="1">{
+                        projection := config.AllTileProjections[supportedSrs.Srs]
+                        zoomLevelRange := supportedSrs.ZoomLevelRange
+                        styleInstanceID := style.ID + projectionDelimiter + strings.ToLower(projection)
+                        styleProjectionBreadcrumb := engine.Breadcrumb{
+                                Name: style.Title + " (" + projection + ")",
+                                Path: stylesCrumb + styleInstanceID,
+                        }
+                        data := &amp;stylesMetadataTemplateData{style, projection}
+
+                        // Render metadata template (JSON)
+                        path := stylesPath + "/" + styleInstanceID + "/metadata"
+                        e.RenderTemplatesWithParams(path, data, nil,
+                                engine.NewTemplateKeyWithName(templatesDir+"styleMetadata.go.json", styleInstanceID))
+
+                        // Render metadata template (HTML)
+                        styleMetadataBreadcrumbs := stylesBreadcrumbs
+                        styleMetadataBreadcrumbs = append(styleMetadataBreadcrumbs, []engine.Breadcrumb{
+                                styleProjectionBreadcrumb,
+                                {
+                                        Name: "Metadata",
+                                        Path: stylesCrumb + styleInstanceID + "/metadata",
+                                },
+                        }...)
+                        e.RenderTemplatesWithParams(path, data, styleMetadataBreadcrumbs,
+                                engine.NewTemplateKeyWithName(templatesDir+"styleMetadata.go.html", styleInstanceID))
+
+                        // Add existing style definitions to rendered templates
+                        renderStylePerFormat(e, style, styleInstanceID, projection, zoomLevelRange, styleProjectionBreadcrumb)
+                }</span>
+        }
+}
+
+func renderStylePerFormat(e *engine.Engine, style config.Style, styleInstanceID string,
+        projection string, zoomLevelRange config.ZoomLevelRange, styleProjectionBreadcrumb engine.Breadcrumb) <span class="cov8" title="1">{
+
+        for _, styleFormat := range style.Formats </span><span class="cov8" title="1">{
+                formatExtension := e.CN.GetStyleFormatExtension(styleFormat.Format)
+                styleKey := engine.TemplateKey{
+                        Name:         style.ID + formatExtension,
+                        Directory:    e.Config.OgcAPI.Styles.StylesDir,
+                        Format:       styleFormat.Format,
+                        InstanceName: styleInstanceID + "." + styleFormat.Format,
+                }
+                path := stylesPath + "/" + styleInstanceID
+
+                // Render template (JSON)
+                e.RenderTemplatesWithParams(path, struct {
+                        Projection     string
+                        ZoomLevelRange config.ZoomLevelRange
+                }{Projection: projection, ZoomLevelRange: zoomLevelRange}, nil, styleKey)
+
+                // Render template (HTML)
+                styleBreadCrumbs := stylesBreadcrumbs
+                styleBreadCrumbs = append(styleBreadCrumbs, styleProjectionBreadcrumb)
+                e.RenderTemplatesWithParams(path, style, styleBreadCrumbs,
+                        engine.NewTemplateKeyWithName(templatesDir+"style.go.html", styleInstanceID))
+        }</span>
+}
 </pre>
 		
 		<pre class="file" id="file49" style="display: none">package tiles
@@ -7232,14 +7246,6 @@ const (
 )
 
 var (
-        // AllProjections supported by GoKoala for serving (vector) tiles.
-        // When adding a new projection also add corresponding HTML/JSON templates.
-        AllProjections = map[string]string{
-                "EPSG:28992": "NetherlandsRDNewQuad",
-                "EPSG:3035":  "EuropeanETRS89_LAEAQuad",
-                "EPSG:3857":  "WebMercatorQuad",
-        }
-
         tilesBreadcrumbs = []engine.Breadcrumb{
                 {
                         Name: tilesCrumbTitle,
@@ -7288,7 +7294,7 @@ func NewTiles(e *engine.Engine) *Tiles <span class="cov8" title="1">{
                 renderTilesTemplates(e, nil, templateData{
                         *e.Config.OgcAPI.Tiles.DatasetTiles,
                         e.Config.BaseURL.String(),
-                        util.Cast(AllProjections),
+                        util.Cast(config.AllTileProjections),
                 })
                 e.Router.Get(tilesPath, tiles.TilesetsList())
                 e.Router.Get(tilesPath+"/{tileMatrixSetId}", tiles.Tileset())
@@ -7305,7 +7311,7 @@ func NewTiles(e *engine.Engine) *Tiles <span class="cov8" title="1">{
                 <span class="cov8" title="1">renderTilesTemplates(e, &amp;coll, templateData{
                         coll.Tiles.GeoDataTiles,
                         e.Config.BaseURL.String() + g.CollectionsPath + "/" + coll.ID,
-                        util.Cast(AllProjections),
+                        util.Cast(config.AllTileProjections),
                 })
                 geoDataTiles[coll.ID] = coll.Tiles.GeoDataTiles</span>
         }
@@ -7456,7 +7462,7 @@ func renderTileMatrixTemplates(e *engine.Engine) <span class="cov8" title="1">{
                 engine.NewTemplateKey(templatesDir+"tileMatrixSets.go.json"),
                 engine.NewTemplateKey(templatesDir+"tileMatrixSets.go.html"))
 
-        for _, projection := range AllProjections </span><span class="cov8" title="1">{
+        for _, projection := range config.AllTileProjections </span><span class="cov8" title="1">{
                 breadcrumbs := tileMatrixSetsBreadcrumbs
                 breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
                         {
@@ -7502,7 +7508,7 @@ func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollect
                 engine.NewTemplateKeyWithName(templatesDir+"tiles.go.html", collectionID))
 
         // Now render metadata bout tiles per projection/SRS.
-        for _, projection := range AllProjections </span><span class="cov8" title="1">{
+        for _, projection := range config.AllTileProjections </span><span class="cov8" title="1">{
                 path = tilesPath + "/" + projection
 
                 projectionBreadcrumbs := breadcrumbs
