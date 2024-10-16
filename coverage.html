@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
 				
-				<option value="file30">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (81.8%)</option>
+				<option value="file30">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (83.0%)</option>
 				
 				<option value="file31">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (85.1%)</option>
 				
@@ -131,7 +131,7 @@
 				
 				<option value="file37">github.com/PDOK/gokoala/internal/ogc/features/domain/geojson.go (100.0%)</option>
 				
-				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (85.9%)</option>
+				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (85.1%)</option>
 				
 				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (95.8%)</option>
 				
@@ -345,6 +345,11 @@ func (c GeoSpatialCollection) MarshalJSON() ([]byte, error) <span class="cov8" t
 // UnmarshalJSON parses a string to GeoSpatialCollection
 func (c *GeoSpatialCollection) UnmarshalJSON(b []byte) error <span class="cov8" title="1">{
         return yaml.Unmarshal(b, c)
+}</span>
+
+// HasDateTime true when collection has temporal support, false otherwise
+func (c *GeoSpatialCollection) HasDateTime() bool <span class="cov8" title="1">{
+        return c.Metadata != nil &amp;&amp; c.Metadata.TemporalProperties != nil
 }</span>
 
 // +kubebuilder:object:generate=true
@@ -1173,10 +1178,10 @@ type GeoPackageCommon struct {
         // +optional
         QueryTimeout Duration `yaml:"queryTimeout,omitempty" json:"queryTimeout,omitempty" validate:"required" default:"15s"`
 
-        // ADVANCED SETTING. When the number of features in a bbox stay within the given value use an RTree index, otherwise use a BTree index
-        // +kubebuilder:default=30000
+        // ADVANCED SETTING. When the number of features in a bbox stay within the given value use an RTree index, otherwise use a BTree index.
+        // +kubebuilder:default=8000
         // +optional
-        MaxBBoxSizeToUseWithRTree int `yaml:"maxBBoxSizeToUseWithRTree,omitempty" json:"maxBBoxSizeToUseWithRTree,omitempty" validate:"required" default:"30000"`
+        MaxBBoxSizeToUseWithRTree int `yaml:"maxBBoxSizeToUseWithRTree,omitempty" json:"maxBBoxSizeToUseWithRTree,omitempty" validate:"required" default:"8000"`
 
         // ADVANCED SETTING. Sets the SQLite "cache_size" pragma which determines how many pages are cached in-memory.
         // See https://sqlite.org/pragma.html#pragma_cache_size for details.
@@ -4105,18 +4110,15 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
-        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, queryCtx.Err()
-        }</span>
 
-        <span class="cov8" title="1">featureIDs, prevNext, err := domain.MapRowsToFeatureIDs(rows)
+        featureIDs, prevNext, err := domain.MapRowsToFeatureIDs(queryCtx, rows)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
         }</span>
         <span class="cov8" title="1">if prevNext == nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, nil
         }</span>
-        <span class="cov8" title="1">return featureIDs, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), nil</span>
+        <span class="cov8" title="1">return featureIDs, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), queryCtx.Err()</span>
 }
 
 func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, featureIDs []int64, profile domain.Profile) (*domain.FeatureCollection, error) <span class="cov8" title="1">{
@@ -4143,18 +4145,14 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
                 return nil, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
-        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
-                return nil, queryCtx.Err()
-        }</span>
 
-        <span class="cov8" title="1">fc := domain.FeatureCollection{}
-        fc.Features, _, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName,
-                g.propertiesByCollectionID[collection], mapGpkgGeometry, profile.MapRelationUsingProfile)
+        fc := domain.FeatureCollection{}
+        fc.Features, _, err = domain.MapRowsToFeatures(queryCtx, rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, g.propertiesByCollectionID[collection], mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">fc.NumberReturned = len(fc.Features)
-        return &amp;fc, nil</span>
+        return &amp;fc, queryCtx.Err()</span>
 }
 
 func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteria datasources.FeaturesCriteria, profile domain.Profile) (*domain.FeatureCollection, domain.Cursors, error) <span class="cov8" title="1">{
@@ -4176,13 +4174,10 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
                 return nil, domain.Cursors{}, fmt.Errorf("failed to execute query '%s' error: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
-        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
-                return nil, domain.Cursors{}, queryCtx.Err()
-        }</span>
 
-        <span class="cov8" title="1">var prevNext *domain.PrevNextFID
+        var prevNext *domain.PrevNextFID
         fc := domain.FeatureCollection{}
-        fc.Features, prevNext, err = domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName,
+        fc.Features, prevNext, err = domain.MapRowsToFeatures(queryCtx, rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName,
                 g.propertiesByCollectionID[collection], mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, domain.Cursors{}, err
@@ -4191,7 +4186,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
                 return nil, domain.Cursors{}, nil
         }</span>
         <span class="cov8" title="1">fc.NumberReturned = len(fc.Features)
-        return &amp;fc, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), nil</span>
+        return &amp;fc, domain.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), queryCtx.Err()</span>
 }
 
 func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureID any, profile domain.Profile) (*domain.Feature, error) <span class="cov8" title="1">{
@@ -4227,19 +4222,15 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
                 return nil, fmt.Errorf("query '%s' failed: %w", query, err)
         }</span>
         <span class="cov8" title="1">defer rows.Close()
-        if queryCtx.Err() != nil </span><span class="cov0" title="0">{
-                return nil, queryCtx.Err()
-        }</span>
 
-        <span class="cov8" title="1">features, _, err := domain.MapRowsToFeatures(rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName,
-                g.propertiesByCollectionID[collection], mapGpkgGeometry, profile.MapRelationUsingProfile)
+        features, _, err := domain.MapRowsToFeatures(queryCtx, rows, g.fidColumn, g.externalFidColumn, table.GeometryColumnName, g.propertiesByCollectionID[collection], mapGpkgGeometry, profile.MapRelationUsingProfile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">if len(features) != 1 </span><span class="cov8" title="1">{
                 return nil, nil
         }</span>
-        <span class="cov8" title="1">return features[0], nil</span>
+        <span class="cov8" title="1">return features[0], queryCtx.Err()</span>
 }
 
 func (g *GeoPackage) GetFeatureTableMetadata(collection string) (datasources.FeatureTableMetadata, error) <span class="cov8" title="1">{
@@ -5005,6 +4996,7 @@ type Link struct {
 		<pre class="file" id="file38" style="display: none">package domain
 
 import (
+        "context"
         "fmt"
         "strings"
         "time"
@@ -5023,7 +5015,7 @@ type MapRelation func(columnName string, columnValue any, externalFidColumn stri
 type MapGeom func([]byte) (geom.Geometry, error)
 
 // MapRowsToFeatureIDs datasource agnostic mapper from SQL rows set feature IDs, including prev/next feature ID
-func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevNextFID, err error) <span class="cov8" title="1">{
+func MapRowsToFeatureIDs(ctx context.Context, rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevNextFID, err error) <span class="cov8" title="1">{
         firstRow := true
         for rows.Next() </span><span class="cov8" title="1">{
                 var values []any
@@ -5049,12 +5041,15 @@ func MapRowsToFeatureIDs(rows *sqlx.Rows) (featureIDs []int64, prevNextID *PrevN
                         firstRow = false</span>
                 }
         }
+        <span class="cov8" title="1">if ctx.Err() != nil </span><span class="cov0" title="0">{
+                err = ctx.Err()
+        }</span>
         <span class="cov8" title="1">return</span>
 }
 
 // MapRowsToFeatures datasource agnostic mapper from SQL rows/result set to Features domain model
-func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn string, geomColumn string,
-        propConfig *config.FeatureProperties, mapGeom MapGeom, mapRel MapRelation) ([]*Feature, *PrevNextFID, error) <span class="cov8" title="1">{
+func MapRowsToFeatures(ctx context.Context, rows *sqlx.Rows, fidColumn string, externalFidColumn string,
+        geomColumn string, propConfig *config.FeatureProperties, mapGeom MapGeom, mapRel MapRelation) ([]*Feature, *PrevNextFID, error) <span class="cov8" title="1">{
 
         result := make([]*Feature, 0)
         columns, err := rows.Columns()
@@ -5071,7 +5066,7 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn stri
                         return result, nil, err
                 }</span>
                 <span class="cov8" title="1">feature := &amp;Feature{Properties: NewFeatureProperties(propertiesOrder)}
-                np, err := mapColumnsToFeature(firstRow, feature, columns, values, fidColumn, externalFidColumn,
+                np, err := mapColumnsToFeature(ctx, firstRow, feature, columns, values, fidColumn, externalFidColumn,
                         geomColumn, mapGeom, mapRel)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
@@ -5081,12 +5076,12 @@ func MapRowsToFeatures(rows *sqlx.Rows, fidColumn string, externalFidColumn stri
                 }</span>
                 <span class="cov8" title="1">result = append(result, feature)</span>
         }
-        <span class="cov8" title="1">return result, prevNextID, nil</span>
+        <span class="cov8" title="1">return result, prevNextID, ctx.Err()</span>
 }
 
 //nolint:cyclop,funlen
-func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, values []any, fidColumn string,
-        externalFidColumn string, geomColumn string, mapGeom MapGeom, mapRel MapRelation) (*PrevNextFID, error) <span class="cov8" title="1">{
+func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *Feature, columns []string, values []any,
+        fidColumn string, externalFidColumn string, geomColumn string, mapGeom MapGeom, mapRel MapRelation) (*PrevNextFID, error) <span class="cov8" title="1">{
 
         prevNextID := PrevNextFID{}
         for i, columnName := range columns </span><span class="cov8" title="1">{
@@ -5155,7 +5150,7 @@ func mapColumnsToFeature(firstRow bool, feature *Feature, columns []string, valu
         }
 
         <span class="cov8" title="1">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
-        return &amp;prevNextID, nil</span>
+        return &amp;prevNextID, ctx.Err()</span>
 }
 
 // mapExternalFid run a second pass over columns to map external feature ID, including relations to other features
@@ -6052,7 +6047,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
-                        f.configuredPropertyFilters[collectionID], hasDateTime(collection)}
+                        f.configuredPropertyFilters[collectionID], collection.HasDateTime()}
                 encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
                 if err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
@@ -6360,7 +6355,7 @@ func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Ext
 
 func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate time.Time) ds.TemporalCriteria <span class="cov8" title="1">{
         var temporalCriteria ds.TemporalCriteria
-        if hasDateTime(collection) </span><span class="cov8" title="1">{
+        if collection.HasDateTime() </span><span class="cov8" title="1">{
                 temporalCriteria = ds.TemporalCriteria{
                         ReferenceDate:     referenceDate,
                         StartDateProperty: collection.Metadata.TemporalProperties.StartDate,
@@ -6368,10 +6363,6 @@ func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate t
         }</span>
         <span class="cov8" title="1">return temporalCriteria</span>
 }
-
-func hasDateTime(collection config.GeoSpatialCollection) bool <span class="cov8" title="1">{
-        return collection.Metadata != nil &amp;&amp; collection.Metadata.TemporalProperties != nil
-}</span>
 </pre>
 		
 		<pre class="file" id="file45" style="display: none">package features
