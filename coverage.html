@@ -139,25 +139,27 @@
 				
 				<option value="file41">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
-				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/html.go (93.8%)</option>
+				<option value="file42">github.com/PDOK/gokoala/internal/ogc/features/error.go (100.0%)</option>
 				
-				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
+				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/html.go (93.8%)</option>
 				
-				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.6%)</option>
+				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/main.go (95.2%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.5%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
-				<option value="file47">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.5%)</option>
 				
-				<option value="file48">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
+				<option value="file48">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file49">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
+				<option value="file49">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file50">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.4%)</option>
+				<option value="file50">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file51">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.1%)</option>
+				<option value="file51">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.4%)</option>
+				
+				<option value="file52">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (94.1%)</option>
 				
 				</select>
 			</div>
@@ -3716,7 +3718,7 @@ func (c *Collections) Collections() http.HandlerFunc <span class="cov8" title="1
 // For example in:
 // - OGC API Features you would have: /collections/{collectionId}/items
 // - OGC API Tiles could have: /collections/{collectionId}/tiles
-// - OGC API Maps could have: /collections/{collectionId}/maps
+// - OGC API Maps could have: /collections/{collectionId}/map
 // - OGC API 3d GeoVolumes would have: /collections/{collectionId}/3dtiles
 func (c *Collections) Collection() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
@@ -5426,6 +5428,53 @@ func (c ContentCrs) IsWGS84() bool <span class="cov8" title="1">{
 		<pre class="file" id="file42" style="display: none">package features
 
 import (
+        "context"
+        "errors"
+        "fmt"
+        "log"
+        "net/http"
+
+        "github.com/PDOK/gokoala/internal/engine"
+)
+
+func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span class="cov8" title="1">{
+        msg := fmt.Sprintf("collection %s doesn't exist in this features service", collectionID)
+        log.Println(msg)
+        engine.RenderProblem(engine.ProblemNotFound, w, msg)
+}</span>
+
+func handleFeatureNotFound(w http.ResponseWriter, collectionID string, featureID any) <span class="cov8" title="1">{
+        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%v'", featureID, collectionID)
+        log.Println(msg)
+        engine.RenderProblem(engine.ProblemNotFound, w, msg)
+}</span>
+
+// log error, but send generic message to client to prevent possible information leakage from datasource
+func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov8" title="1">{
+        msg := "failed to retrieve feature collection " + collectionID
+        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
+                // provide more context when user hits the query timeout
+                msg += ": querying the features took too long (timeout encountered). Simplify your request and try again, or contact support"
+        }</span>
+        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
+        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+}
+
+// log error, but sent generic message to client to prevent possible information leakage from datasource
+func handleFeatureQueryError(w http.ResponseWriter, collectionID string, featureID any, err error) <span class="cov8" title="1">{
+        msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
+        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
+                // provide more context when user hits the query timeout
+                msg += ": querying the feature took too long (timeout encountered). Try again, or contact support"
+        }</span>
+        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
+        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+}
+</pre>
+		
+		<pre class="file" id="file43" style="display: none">package features
+
+import (
         "net/http"
         "time"
 
@@ -5595,7 +5644,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file43" style="display: none">package features
+		<pre class="file" id="file44" style="display: none">package features
 
 import (
         "bytes"
@@ -5951,10 +6000,9 @@ func getMapSheetProperties(configuredFC *config.CollectionEntryFeatures) *config
 }
 </pre>
 		
-		<pre class="file" id="file44" style="display: none">package features
+		<pre class="file" id="file45" style="display: none">package features
 
 import (
-        "context"
         "errors"
         "fmt"
         "log"
@@ -6032,8 +6080,6 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="1">{
 // Try to do as much initialization work outside the hot path, and only do essential
 // operations inside this method.
 func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
-        cfg := f.engine.Config
-
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
@@ -6046,9 +6092,8 @@ func (f *Features) Features() http.HandlerFunc <span class="cov8" title="1">{
                         handleCollectionNotFound(w, collectionID)
                         return
                 }</span>
-                <span class="cov8" title="1">url := featureCollectionURL{*cfg.BaseURL.URL, r.URL.Query(), cfg.OgcAPI.Features.Limit,
-                        f.configuredPropertyFilters[collectionID], collection.HasDateTime()}
-                encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
+                <span class="cov8" title="1">url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox,
+                        referenceDate, propertyFilters, err := f.parseFeaturesURL(r, collection)
                 if err != nil </span><span class="cov8" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
                         return
@@ -6169,6 +6214,20 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="1">{
                 }
         }
 }
+
+func (f *Features) parseFeaturesURL(r *http.Request, collection config.GeoSpatialCollection) (featureCollectionURL,
+        domain.EncodedCursor, int, domain.SRID, domain.SRID, domain.ContentCrs, *geom.Extent, time.Time, map[string]string, error) <span class="cov8" title="1">{
+
+        url := featureCollectionURL{
+                *f.engine.Config.BaseURL.URL,
+                r.URL.Query(),
+                f.engine.Config.OgcAPI.Features.Limit,
+                f.configuredPropertyFilters[collection.ID],
+                collection.HasDateTime(),
+        }
+        encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
+        return url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err
+}</span>
 
 func parseFeatureID(r *http.Request) (any, error) <span class="cov8" title="1">{
         var featureID any
@@ -6312,40 +6371,6 @@ func newDatasource(e *engine.Engine, coll config.GeoSpatialCollections, dsConfig
         return datasource</span>
 }
 
-func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span class="cov8" title="1">{
-        msg := fmt.Sprintf("collection %s doesn't exist in this features service", collectionID)
-        log.Println(msg)
-        engine.RenderProblem(engine.ProblemNotFound, w, msg)
-}</span>
-
-func handleFeatureNotFound(w http.ResponseWriter, collectionID string, featureID any) <span class="cov8" title="1">{
-        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%v'", featureID, collectionID)
-        log.Println(msg)
-        engine.RenderProblem(engine.ProblemNotFound, w, msg)
-}</span>
-
-// log error, but send generic message to client to prevent possible information leakage from datasource
-func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov8" title="1">{
-        msg := "failed to retrieve feature collection " + collectionID
-        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
-                // provide more context when user hits the query timeout
-                msg += ": querying the features took too long (timeout encountered). Simplify your request and try again, or contact support"
-        }</span>
-        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
-        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
-}
-
-// log error, but sent generic message to client to prevent possible information leakage from datasource
-func handleFeatureQueryError(w http.ResponseWriter, collectionID string, featureID any, err error) <span class="cov8" title="1">{
-        msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
-        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov8" title="1">{
-                // provide more context when user hits the query timeout
-                msg += ": querying the feature took too long (timeout encountered). Try again, or contact support"
-        }</span>
-        <span class="cov8" title="1">log.Printf("%s, error: %v\n", msg, err)
-        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
-}
-
 func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Extent) bool <span class="cov8" title="1">{
         return bbox == nil ||
                 int(input) == int(output) ||
@@ -6365,7 +6390,7 @@ func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate t
 }
 </pre>
 		
-		<pre class="file" id="file45" style="display: none">package features
+		<pre class="file" id="file46" style="display: none">package features
 
 import (
         "fmt"
@@ -6457,7 +6482,7 @@ func datasourceToOpenAPI(dataType string) string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file46" style="display: none">package features
+		<pre class="file" id="file47" style="display: none">package features
 
 import (
         "bytes"
@@ -6798,7 +6823,7 @@ func parseFilter(params url.Values) (filter string, filterSRID d.SRID, err error
 }
 </pre>
 		
-		<pre class="file" id="file47" style="display: none">package geovolumes
+		<pre class="file" id="file48" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -6945,7 +6970,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file48" style="display: none">package processes
+		<pre class="file" id="file49" style="display: none">package processes
 
 import (
         "net/http"
@@ -6976,7 +7001,7 @@ func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span c
 }
 </pre>
 		
-		<pre class="file" id="file49" style="display: none">package ogc
+		<pre class="file" id="file50" style="display: none">package ogc
 
 import (
         "github.com/PDOK/gokoala/internal/engine"
@@ -7020,7 +7045,7 @@ func SetupBuildingBlocks(engine *engine.Engine) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file50" style="display: none">package styles
+		<pre class="file" id="file51" style="display: none">package styles
 
 import (
         "log"
@@ -7230,7 +7255,7 @@ func renderStylePerFormat(e *engine.Engine, style config.Style, styleInstanceID 
 }
 </pre>
 		
-		<pre class="file" id="file51" style="display: none">package tiles
+		<pre class="file" id="file52" style="display: none">package tiles
 
 import (
         "errors"
