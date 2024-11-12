@@ -719,7 +719,7 @@ type Resources struct {
         // +optional
         URL *URL `yaml:"url,omitempty" json:"url,omitempty" validate:"required_without=Directory,omitempty"`
 
-        // // Location where resources (e.g. thumbnails) specific to the given dataset are hosted. This is optional if URL is set
+        // Location where resources (e.g. thumbnails) specific to the given dataset are hosted. This is optional if URL is set
         // +optional
         Directory *string `yaml:"directory,omitempty" json:"directory,omitempty" validate:"required_without=URL,omitempty,dirpath|filepath"`
 }
@@ -7544,19 +7544,18 @@ func renderTilesTemplates(e *engine.Engine, collection *config.GeoSpatialCollect
                 engine.NewTemplateKeyWithName(templatesDir+"tiles.go.json", collectionID),
                 engine.NewTemplateKeyWithName(templatesDir+"tiles.go.html", collectionID))
 
-        // Now render metadata bout tiles per projection/SRS.
+        // Now render metadata about tiles per projection/SRS.
         for _, projection := range config.AllTileProjections </span><span class="cov8" title="1">{
                 path = tilesPath + "/" + projection
-
                 projectionBreadcrumbs := breadcrumbs
-                projectionBreadcrumbs = append(projectionBreadcrumbs, []engine.Breadcrumb{
-                        {
-                                Name: projection,
-                                Path: collectionsCrumb + collectionID + path,
-                        },
-                }...)
 
                 if collection != nil </span><span class="cov8" title="1">{
+                        projectionBreadcrumbs = append(projectionBreadcrumbs, []engine.Breadcrumb{
+                                {
+                                        Name: projection,
+                                        Path: collectionsCrumb + collectionID + path,
+                                },
+                        }...)
                         path = g.CollectionsPath + "/" + collectionID + tilesPath + "/" + projection
                 }</span>
                 <span class="cov8" title="1">e.RenderTemplatesWithParams(path,
