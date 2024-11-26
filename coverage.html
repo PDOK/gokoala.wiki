@@ -2864,7 +2864,7 @@ var (
 // include sensitive information in the details string!
 func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <span class="cov8" title="1">{
         p := problem.Of(int(kind))
-        if len(details) &gt; 0 </span><span class="cov8" title="1">{ //nolint:gocritic // switch not handy her
+        if len(details) &gt; 0 </span><span class="cov8" title="1">{ //nolint:gocritic // switch not handy here
                 p = p.Append(problem.Detail(details[0]))
         }</span> else<span class="cov8" title="1"> if kind == ProblemServerError </span><span class="cov8" title="1">{
                 p = p.Append(problem.Detail(defaultMessageServerErr))
