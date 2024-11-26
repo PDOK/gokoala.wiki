@@ -2891,7 +2891,6 @@ import (
         "log"
         "net/http"
         "net/url"
-        "strings"
 
         "github.com/go-chi/chi/v5"
 )
@@ -2903,8 +2902,8 @@ func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov8" title="1">{
-                resourcesPath := strings.TrimSuffix(*res.Directory, "/resources")
-                e.Router.Handle("/resources/*", http.FileServer(http.Dir(resourcesPath)))
+                resourcesPath := *res.Directory
+                e.Router.Handle("/resources/*", http.StripPrefix("/resources", http.FileServer(http.Dir(resourcesPath))))
         }</span> else<span class="cov0" title="0"> if res.URL != nil &amp;&amp; res.URL.String() != "" </span><span class="cov0" title="0">{
                 e.Router.Get("/resources/*", proxy(e.ReverseProxy, res.URL.String()))
         }</span>
