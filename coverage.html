@@ -97,7 +97,7 @@
 				
 				<option value="file20">github.com/PDOK/gokoala/internal/engine/template.go (92.3%)</option>
 				
-				<option value="file21">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (100.0%)</option>
+				<option value="file21">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.0%)</option>
 				
 				<option value="file22">github.com/PDOK/gokoala/internal/engine/util/filereader.go (75.6%)</option>
 				
@@ -3293,6 +3293,7 @@ func init() <span class="cov8" title="1">{
                 // custom template functions
                 "markdown":   markdown,
                 "unmarkdown": unmarkdown,
+                "truncate":   truncateText,
                 "humansize":  humanSize,
                 "bytessize":  bytesSize,
                 "isdate":     isDate,
@@ -3343,6 +3344,20 @@ func unmarkdown(s *string) string <span class="cov8" title="1">{
         <span class="cov8" title="1">withoutMarkdown := stripmd.Strip(*s)
         withoutLinebreaks := strings.ReplaceAll(withoutMarkdown, "\n", " ")
         return withoutLinebreaks</span>
+}
+
+// truncateText truncate text to avoid overly long text on overview pages
+func truncateText(s *string, limit int) *string <span class="cov8" title="1">{
+        if s == nil </span><span class="cov0" title="0">{
+                return s
+        }</span>
+        <span class="cov8" title="1">if len(*s) &gt; limit </span><span class="cov8" title="1">{
+                // truncate at last space or newline before given character limit
+                cutoff := strings.LastIndexAny((*s)[:limit], " \n")
+                t := (*s)[:cutoff] + "..."
+                return &amp;t
+        }</span>
+        <span class="cov8" title="1">return s</span>
 }
 
 // humanSize converts size in bytes to a human-readable size
