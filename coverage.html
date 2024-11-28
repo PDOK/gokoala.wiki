@@ -4532,7 +4532,7 @@ where
                 }</span>
 
                 <span class="cov8" title="1">for _, collection := range collections </span><span class="cov8" title="1">{
-                        if row.Identifier == collection.ID </span><span class="cov8" title="1">{
+                        if row.TableName == collection.ID </span><span class="cov8" title="1">{
                                 result[collection.ID] = &amp;row
                         }</span> else<span class="cov8" title="1"> if hasMatchingTableName(collection, row) </span><span class="cov8" title="1">{
                                 result[collection.ID] = &amp;row
@@ -4616,7 +4616,7 @@ func readFeatureTableInfo(db *sqlx.DB, table featureTable) error <span class="co
 
 func hasMatchingTableName(collection config.GeoSpatialCollection, row featureTable) bool <span class="cov8" title="1">{
         return collection.Features != nil &amp;&amp; collection.Features.TableName != nil &amp;&amp;
-                row.Identifier == *collection.Features.TableName
+                row.TableName == *collection.Features.TableName
 }</span>
 </pre>
 		
