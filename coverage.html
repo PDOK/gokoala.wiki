@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_tiles.go (100.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/config/url.go (87.0%)</option>
+				<option value="file9">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/internal/engine/contentnegotiation.go (89.6%)</option>
 				
@@ -634,6 +634,10 @@ type Config struct {
         // +optional
         Support *Support `yaml:"support,omitempty" json:"support,omitempty"`
 
+        // Metadata links
+        // +optional
+        MetadataLinks []MetadataLink `yaml:"metadataLinks,omitempty" json:"metadataLinks,omitempty"`
+
         // Key/value pairs to add extra information to the landing page
         // +optional
         DatasetDetails []DatasetDetail `yaml:"datasetDetails,omitempty" json:"datasetDetails,omitempty"`
@@ -703,6 +707,20 @@ type Support struct {
         // Email for support questions
         // +optional
         Email string `yaml:"email,omitempty" json:"email,omitempty" validate:"omitempty,email"`
+}
+
+// +kubebuilder:object:generate=true
+type MetadataLink struct {
+        // Name of the metadata collection/site/organization
+        Name string `yaml:"name" json:"name" validate:"required"`
+
+        // Which category of the API this metadata concerns. E.g. dataset (in general), tiles or features
+        // +kubebuilder:default="dataset"
+        Category string `yaml:"category" json:"category" validate:"required" default:"dataset"`
+
+        // URL to external metadata detail page
+        // +kubebuilder:validation:Type=string
+        URL URL `yaml:"url" json:"url" validate:"required"`
 }
 
 // +kubebuilder:object:generate=true
@@ -1680,10 +1698,16 @@ type HealthCheck struct {
 
 import (
         "encoding/json"
+        "fmt"
         "net/url"
+        "regexp"
         "strings"
 
         "gopkg.in/yaml.v3"
+)
+
+var (
+        validURLRegexp = regexp.MustCompile(`^(https?://.+|\$\{.+\}.*)$`) // https://regex101.com/r/IvhP6H/1
 )
 
 // URL Custom net.URL compatible with YAML and JSON (un)marshalling and kubebuilder.
@@ -1756,8 +1780,11 @@ func (u *URL) DeepCopy() *URL <span class="cov8" title="1">{
 }
 
 func parseURL(s string) (*url.URL, error) <span class="cov8" title="1">{
-        return url.ParseRequestURI(strings.TrimSuffix(s, "/"))
-}</span>
+        if !validURLRegexp.MatchString(s) </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("invalid URL: %s", s)
+        }</span>
+        <span class="cov8" title="1">return url.Parse(strings.TrimSuffix(s, "/"))</span>
+}
 </pre>
 		
 		<pre class="file" id="file10" style="display: none">package engine
