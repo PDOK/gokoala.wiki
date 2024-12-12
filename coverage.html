@@ -135,7 +135,7 @@
 				
 				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (95.8%)</option>
 				
-				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/domain/props.go (100.0%)</option>
+				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/domain/props.go (97.4%)</option>
 				
 				<option value="file41">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
@@ -5472,7 +5472,7 @@ func (p *FeatureProperties) SetRelation(key string, value any, existingKeyPrefix
         p.moveKeyBeforePrefix(key, existingKeyPrefix)
 }</span>
 
-// moveKeyBeforePrefix best-effort algorithm to place the feature relation BEFORE any similarly named keys.
+// moveKeyBeforePrefix best-effort algorithm to place the feature relation BEFORE the first shortest of any similarly named keys.
 // For example, places "building.href" before "building_fk" or "building_fid".
 func (p *FeatureProperties) moveKeyBeforePrefix(key string, keyPrefix string) <span class="cov8" title="1">{
         if p.unordered != nil </span><span class="cov8" title="1">{
@@ -5481,8 +5481,10 @@ func (p *FeatureProperties) moveKeyBeforePrefix(key string, keyPrefix string) <s
         <span class="cov8" title="1">var existingKey string
         for pair := p.ordered.Oldest(); pair != nil; pair = pair.Next() </span><span class="cov8" title="1">{
                 if strings.HasPrefix(pair.Key, keyPrefix) </span><span class="cov8" title="1">{
-                        existingKey = pair.Key
-                        break</span>
+                        if existingKey != "" &amp;&amp; len(existingKey) &lt;= len(pair.Key) </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">existingKey = pair.Key</span>
                 }
         }
         <span class="cov8" title="1">if existingKey != "" </span><span class="cov8" title="1">{
