@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (83.0%)</option>
+				<option value="file31">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (83.2%)</option>
 				
 				<option value="file32">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (85.1%)</option>
 				
@@ -133,7 +133,7 @@
 				
 				<option value="file38">github.com/PDOK/gokoala/internal/ogc/features/domain/geojson.go (100.0%)</option>
 				
-				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (85.1%)</option>
+				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (87.5%)</option>
 				
 				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (95.8%)</option>
 				
@@ -4134,6 +4134,7 @@ import (
         "github.com/PDOK/gokoala/internal/ogc/features/datasources"
         "github.com/PDOK/gokoala/internal/ogc/features/domain"
         "github.com/go-spatial/geom"
+        "github.com/go-spatial/geom/cmp"
         "github.com/go-spatial/geom/encoding/gpkg"
         "github.com/go-spatial/geom/encoding/wkt"
         "github.com/google/uuid"
@@ -4563,11 +4564,14 @@ func (g *GeoPackage) selectSpecificColumnsInOrder(propConfig *config.FeatureProp
 }
 
 func mapGpkgGeometry(rawGeom []byte) (geom.Geometry, error) <span class="cov8" title="1">{
-        geometry, err := gpkg.DecodeGeometry(rawGeom)
+        geomWithMetadata, err := gpkg.DecodeGeometry(rawGeom)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="1">return geometry.Geometry, nil</span>
+        <span class="cov8" title="1">if geomWithMetadata == nil || cmp.IsEmptyGeo(geomWithMetadata.Geometry) </span><span class="cov8" title="1">{
+                return nil, nil
+        }</span>
+        <span class="cov8" title="1">return geomWithMetadata.Geometry, nil</span>
 }
 
 func propertyFiltersToSQL(pf map[string]string) (sql string, namedParams map[string]any) <span class="cov8" title="1">{
@@ -5177,7 +5181,6 @@ import (
         "time"
 
         "github.com/PDOK/gokoala/config"
-
         "github.com/go-spatial/geom"
         "github.com/go-spatial/geom/encoding/geojson"
         "github.com/jmoiron/sqlx"
@@ -5267,7 +5270,7 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *Feature, c
                         feature.ID = fmt.Sprint(columnValue)</span>
 
                 case geomColumn:<span class="cov8" title="1">
-                        if columnValue == nil </span><span class="cov0" title="0">{
+                        if columnValue == nil </span><span class="cov8" title="1">{
                                 feature.Properties.Set(columnName, nil)
                                 continue</span>
                         }
@@ -5279,7 +5282,9 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *Feature, c
                         if err != nil </span><span class="cov8" title="1">{
                                 return nil, fmt.Errorf("failed to map/decode geometry from datasource, error: %w", err)
                         }</span>
-                        <span class="cov8" title="1">feature.Geometry = geojson.Geometry{Geometry: mappedGeom}</span>
+                        <span class="cov8" title="1">if mappedGeom != nil </span><span class="cov8" title="1">{
+                                feature.Geometry = geojson.Geometry{Geometry: mappedGeom}
+                        }</span>
 
                 case "minx", "miny", "maxx", "maxy", "min_zoom", "max_zoom":<span class="cov8" title="1">
                         // Skip these columns used for bounding box and zoom filtering
