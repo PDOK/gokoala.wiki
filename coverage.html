@@ -59,23 +59,23 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.8%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (84.8%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (81.5%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
 				<option value="file4">github.com/PDOK/gokoala/config/language.go (83.3%)</option>
 				
-				<option value="file5">github.com/PDOK/gokoala/config/mediatype.go (79.2%)</option>
+				<option value="file5">github.com/PDOK/gokoala/config/lowercase_id.go (100.0%)</option>
 				
-				<option value="file6">github.com/PDOK/gokoala/config/ogcapi_3dgeovolumes.go (100.0%)</option>
+				<option value="file6">github.com/PDOK/gokoala/config/mediatype.go (79.2%)</option>
 				
-				<option value="file7">github.com/PDOK/gokoala/config/ogcapi_features.go (84.8%)</option>
+				<option value="file7">github.com/PDOK/gokoala/config/ogcapi_3dgeovolumes.go (100.0%)</option>
 				
-				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_tiles.go (100.0%)</option>
+				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_features.go (84.8%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
+				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (100.0%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/config/validators.go (100.0%)</option>
+				<option value="file10">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
 				<option value="file11">github.com/PDOK/gokoala/internal/engine/contentnegotiation.go (89.6%)</option>
 				
@@ -765,36 +765,16 @@ func setDefaults(config *Config) error <span class="cov8" title="1">{
         <span class="cov8" title="1">if len(config.AvailableLanguages) == 0 </span><span class="cov8" title="1">{
                 config.AvailableLanguages = append(config.AvailableLanguages, Language{language.Dutch}) // default to Dutch only
         }</span>
-        <span class="cov8" title="1">if config.OgcAPI.Tiles != nil &amp;&amp; config.OgcAPI.Tiles.DatasetTiles != nil &amp;&amp; config.OgcAPI.Tiles.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
-                config.OgcAPI.Tiles.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
-                setHealthCheckTilePath(config.OgcAPI.Tiles.DatasetTiles)
-        }</span> else<span class="cov8" title="1"> if config.OgcAPI.Tiles != nil &amp;&amp; config.OgcAPI.Tiles.Collections != nil </span><span class="cov8" title="1">{
-                for _, coll := range config.OgcAPI.Tiles.Collections </span><span class="cov8" title="1">{
-                        if coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
-                                setHealthCheckTilePath(&amp;coll.Tiles.GeoDataTiles)
-                        }</span>
-                }
-        }
+        <span class="cov8" title="1">if config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
+                config.OgcAPI.Tiles.Defaults()
+        }</span>
         <span class="cov8" title="1">return nil</span>
-}
-
-func setHealthCheckTilePath(tilesConfig *Tiles) <span class="cov8" title="1">{
-        var deepestZoomLevel int
-        for _, srs := range tilesConfig.SupportedSrs </span><span class="cov8" title="1">{
-                if srs.Srs == DefaultSrs </span><span class="cov8" title="1">{
-                        deepestZoomLevel = srs.ZoomLevelRange.End
-                }</span>
-        }
-        <span class="cov8" title="1">defaultTile := HealthCheckDefaultTiles[deepestZoomLevel]
-        tileMatrixSet := AllTileProjections[DefaultSrs]
-        tilePath := fmt.Sprintf("/%s/%d/%d/%d.pbf", tileMatrixSet, deepestZoomLevel, defaultTile.x, defaultTile.y)
-        tilesConfig.HealthCheck.TilePath = &amp;tilePath</span>
 }
 
 func validate(config *Config) error <span class="cov8" title="1">{
         // process 'validate' tags
         v := validator.New()
-        err := RegisterAllValidators(v)
+        err := v.RegisterValidation(lowercaseID, LowercaseID)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -949,6 +929,36 @@ func (l *Language) DeepCopy() *Language <span class="cov8" title="1">{
 		<pre class="file" id="file5" style="display: none">package config
 
 import (
+        "log"
+        "regexp"
+
+        "github.com/go-playground/validator/v10"
+)
+
+var (
+        lowercaseIDRegexp = regexp.MustCompile("^[a-z0-9\"]([a-z0-9_-]*[a-z0-9\"]+|)$")
+)
+
+const (
+        lowercaseID = "lowercase_id"
+)
+
+// LowercaseID is the validation function for validating if the current field
+// is not empty and contains only lowercase chars, numbers, hyphens or underscores.
+// It's similar to RFC 1035 DNS label but not the same.
+func LowercaseID(fl validator.FieldLevel) bool <span class="cov8" title="1">{
+        valAsString := fl.Field().String()
+        valid := lowercaseIDRegexp.MatchString(valAsString)
+        if !valid </span><span class="cov8" title="1">{
+                log.Printf("Invalid ID %s", valAsString)
+        }</span>
+        <span class="cov8" title="1">return valid</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package config
+
+import (
         "encoding/json"
 
         "github.com/elnormous/contenttype"
@@ -1016,7 +1026,7 @@ func (m *MediaType) DeepCopy() *MediaType <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package config
+		<pre class="file" id="file7" style="display: none">package config
 
 // +kubebuilder:object:generate=true
 type OgcAPI3dGeoVolumes struct {
@@ -1050,7 +1060,7 @@ type CollectionEntry3dGeoVolumes struct {
 
         // URI template for digital terrain model (DTM) in Quantized Mesh format, REQUIRED when you want to serve a DTM.
         // +optional
-        URITemplateDTM *string `yaml:"uriTemplateDTM,omitempty" json:"uriTemplateDTM,omitempty" validate:"required_without_all=URITemplate3dTiles"`
+        URITemplateDTM *string `yaml:"uriTemplateDTM,omitempty" json:"uriTemplateDTM,omitempty" validate:"required_without_all=URITemplate3dTiles"` //nolint:tagliatelle // grandfathered
 
         // Optional URL to 3D viewer to visualize the given collection of 3D Tiles.
         // +optional
@@ -1066,7 +1076,7 @@ func (gv *CollectionEntry3dGeoVolumes) HasDTM() bool <span class="cov8" title="1
 }</span>
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package config
+		<pre class="file" id="file8" style="display: none">package config
 
 import (
         "fmt"
@@ -1165,7 +1175,7 @@ type CollectionEntryFeatures struct {
 type Datasources struct {
         // Features should always be available in WGS84 (according to spec).
         // This specifies the datasource to be used for features in the WGS84 projection
-        DefaultWGS84 Datasource `yaml:"defaultWGS84" json:"defaultWGS84" validate:"required"`
+        DefaultWGS84 Datasource `yaml:"defaultWGS84" json:"defaultWGS84" validate:"required"` //nolint:tagliatelle // grandfathered
 
         // One or more additional datasources for features in other projections. GoKoala doesn't do
         // any on-the-fly reprojection so additional datasources need to be reprojected ahead of time.
@@ -1527,9 +1537,10 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
 }
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package config
+		<pre class="file" id="file9" style="display: none">package config
 
 import (
+        "fmt"
         "slices"
         "sort"
 
@@ -1545,6 +1556,19 @@ type OgcAPITiles struct {
         // Tiles per collection. When no collections are specified tiles should be hosted at the root of the API (/tiles endpoint).
         // +optional
         Collections GeoSpatialCollections `yaml:"collections,omitempty" json:"collections,omitempty"`
+}
+
+func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
+        if o.DatasetTiles != nil &amp;&amp; o.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
+                o.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                o.DatasetTiles.deriveHealthCheckTilePath()
+        }</span> else<span class="cov8" title="1"> if o.Collections != nil </span><span class="cov8" title="1">{
+                for _, coll := range o.Collections </span><span class="cov8" title="1">{
+                        if coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                                coll.Tiles.GeoDataTiles.deriveHealthCheckTilePath()
+                        }</span>
+                }
+        }
 }
 
 // +kubebuilder:object:generate=true
@@ -1641,6 +1665,19 @@ type Tiles struct {
         HealthCheck HealthCheck `yaml:"healthCheck" json:"healthCheck"`
 }
 
+func (t *Tiles) deriveHealthCheckTilePath() <span class="cov8" title="1">{
+        var deepestZoomLevel int
+        for _, srs := range t.SupportedSrs </span><span class="cov8" title="1">{
+                if srs.Srs == DefaultSrs </span><span class="cov8" title="1">{
+                        deepestZoomLevel = srs.ZoomLevelRange.End
+                }</span>
+        }
+        <span class="cov8" title="1">defaultTile := HealthCheckDefaultTiles[deepestZoomLevel]
+        tileMatrixSet := AllTileProjections[DefaultSrs]
+        tilePath := fmt.Sprintf("/%s/%d/%d/%d.pbf", tileMatrixSet, deepestZoomLevel, defaultTile.x, defaultTile.y)
+        t.HealthCheck.TilePath = &amp;tilePath</span>
+}
+
 // +kubebuilder:object:generate=true
 type SupportedSrs struct {
         // Projection (SRS/CRS) used
@@ -1701,7 +1738,7 @@ type HealthCheck struct {
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package config
+		<pre class="file" id="file10" style="display: none">package config
 
 import (
         "encoding/json"
@@ -1791,40 +1828,6 @@ func parseURL(s string) (*url.URL, error) <span class="cov8" title="1">{
                 return nil, fmt.Errorf("invalid URL: %s", s)
         }</span>
         <span class="cov8" title="1">return url.Parse(strings.TrimSuffix(s, "/"))</span>
-}
-</pre>
-		
-		<pre class="file" id="file10" style="display: none">package config
-
-import (
-        "log"
-        "regexp"
-
-        "github.com/go-playground/validator/v10"
-)
-
-var (
-        lowercaseIDRegexp = regexp.MustCompile("^[a-z0-9\"]([a-z0-9_-]*[a-z0-9\"]+|)$")
-)
-
-const (
-        lowercaseID = "lowercase_id"
-)
-
-func RegisterAllValidators(v *validator.Validate) error <span class="cov8" title="1">{
-        return v.RegisterValidation(lowercaseID, LowercaseID)
-}</span>
-
-// LowercaseID is the validation function for validating if the current field
-// is not empty and contains only lowercase chars, numbers, hyphens or underscores.
-// It's similar to RFC 1035 DNS label but not the same.
-func LowercaseID(fl validator.FieldLevel) bool <span class="cov8" title="1">{
-        valAsString := fl.Field().String()
-        valid := lowercaseIDRegexp.MatchString(valAsString)
-        if !valid </span><span class="cov8" title="1">{
-                log.Printf("Invalid ID %s", valAsString)
-        }</span>
-        <span class="cov8" title="1">return valid</span>
 }
 </pre>
 		
@@ -3454,7 +3457,7 @@ var (
 // Initialize functions to be used in html/json/etc templates
 func init() <span class="cov8" title="1">{
         customFuncs := texttemplate.FuncMap{
-                // custom template functions
+                // custom template functions (keep lowercase)
                 "markdown":   markdown,
                 "unmarkdown": unmarkdown,
                 "truncate":   truncateText,
@@ -4146,8 +4149,6 @@ import (
         "github.com/jmoiron/sqlx"
         "github.com/mattn/go-sqlite3"
         "github.com/qustavo/sqlhooks/v2"
-
-        _ "github.com/mattn/go-sqlite3" // import for side effect (= sqlite3 driver) only
 )
 
 const (
@@ -4169,6 +4170,7 @@ func loadDriver() <span class="cov8" title="1">{
         }</span>)
 }
 
+// geoPackageBackend abstraction over different kinds of GeoPackages, e.g. local file or cloud-backed sqlite.
 type geoPackageBackend interface {
         getDB() *sqlx.DB
         close()
