@@ -7947,7 +7947,7 @@ func (t *Tiles) TileForCollection(tilesConfigByCollection map[string]config.Tile
                 }</span>
                 <span class="cov8" title="1">err = checkTileMatrixSetLimits(t.tileMatrixSetLimits, tileMatrixSetID, tm, tr, tc)
                 if err != nil </span><span class="cov0" title="0">{
-                        engine.RenderProblemAndLog(engine.ProblemNotFound, w, err, err.Error())
+                        engine.RenderProblem(engine.ProblemNotFound, w, err.Error())
                         return
                 }</span>
 
