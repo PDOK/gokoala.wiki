@@ -83,7 +83,7 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (81.9%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (57.9%)</option>
+				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (50.0%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/internal/engine/i18n.go (100.0%)</option>
 				
@@ -1571,14 +1571,7 @@ func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
                 o.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
                 log.Println("Setting dataset tiles healthcheck")
                 o.DatasetTiles.deriveHealthCheckTilePath()
-        }</span> else<span class="cov8" title="1"> if o.Collections != nil </span><span class="cov8" title="1">{
-                log.Println("Setting collection tiles healthcheck")
-                for _, coll := range o.Collections </span><span class="cov8" title="1">{
-                        if coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
-                                coll.Tiles.GeoDataTiles.deriveHealthCheckTilePath()
-                        }</span>
-                }
-        }
+        }</span>
 }
 
 // +kubebuilder:object:generate=true
@@ -2649,42 +2642,13 @@ func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov8" 
 		<pre class="file" id="file14" style="display: none">package engine
 
 import (
-        "log"
         "net/http"
-        "net/url"
-        "time"
 )
 
 func newHealthEndpoint(e *Engine) <span class="cov8" title="1">{
-        if tilesConfig := e.Config.OgcAPI.Tiles; tilesConfig != nil </span><span class="cov8" title="1">{ //nolint:nestif
-                client := &amp;http.Client{Timeout: time.Duration(500) * time.Millisecond}
-                var target *url.URL
-                var err error
-                if tilesConfig.DatasetTiles != nil </span><span class="cov8" title="1">{
-                        target, err = url.Parse(tilesConfig.DatasetTiles.TileServer.String() + *tilesConfig.DatasetTiles.HealthCheck.TilePath)
-                }</span> else<span class="cov8" title="1"> if tilesConfig.Collections != nil </span><span class="cov8" title="1">{
-                        target, err = url.Parse(tilesConfig.Collections[0].Tiles.GeoDataTiles.TileServer.String() + *tilesConfig.Collections[0].Tiles.GeoDataTiles.HealthCheck.TilePath)
-                }</span>
-                <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
-                        log.Fatalf("invalid health check tilepath: %v", err)
-                }</span>
-
-                <span class="cov8" title="1">e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
-                        resp, err := client.Head(target.String())
-                        if err != nil </span><span class="cov0" title="0">{
-                                // exact error is irrelevant for health monitoring, but log it for insight
-                                log.Printf("healthcheck failed: %v", err)
-                                w.WriteHeader(http.StatusNotFound)
-                        }</span> else<span class="cov0" title="0"> {
-                                w.WriteHeader(resp.StatusCode)
-                                resp.Body.Close()
-                        }</span>
-                })
-        } else<span class="cov8" title="1"> {
-                e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
-                        SafeWrite(w.Write, []byte("OK"))
-                }</span>)
-        }
+        e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
+                SafeWrite(w.Write, []byte("OK"))
+        }</span>)
 }
 </pre>
 		
