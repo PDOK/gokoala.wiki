@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.8%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (81.5%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (82.8%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -545,6 +545,7 @@ package config
 import (
         "errors"
         "fmt"
+        "log"
         "os"
 
         "github.com/creasty/defaults"
@@ -759,18 +760,22 @@ type License struct {
 
 func setDefaults(config *Config) error <span class="cov8" title="1">{
         // process 'default' tags
+        log.Println("Start setting defaults")
         if err := defaults.Set(config); err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to set default configuration: %w", err)
         }</span>
 
         // custom default logic
         <span class="cov8" title="1">if len(config.AvailableLanguages) == 0 </span><span class="cov8" title="1">{
+                log.Println("Setting language defaults")
                 config.AvailableLanguages = append(config.AvailableLanguages, Language{language.Dutch}) // default to Dutch only
         }</span>
         <span class="cov8" title="1">if config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
+                log.Println("Setting tiles defaults")
                 config.OgcAPI.Tiles.Defaults()
         }</span>
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">log.Println("Done setting defaults")
+        return nil</span>
 }
 
 func validate(config *Config) error <span class="cov8" title="1">{
@@ -1543,6 +1548,7 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
 
 import (
         "fmt"
+        "log"
         "slices"
         "sort"
 
@@ -1563,8 +1569,10 @@ type OgcAPITiles struct {
 func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
         if o.DatasetTiles != nil &amp;&amp; o.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
                 o.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                log.Println("Setting dataset tiles healthcheck")
                 o.DatasetTiles.deriveHealthCheckTilePath()
         }</span> else<span class="cov8" title="1"> if o.Collections != nil </span><span class="cov8" title="1">{
+                log.Println("Setting collection tiles healthcheck")
                 for _, coll := range o.Collections </span><span class="cov8" title="1">{
                         if coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
                                 coll.Tiles.GeoDataTiles.deriveHealthCheckTilePath()
