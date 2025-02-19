@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.8%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (82.8%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (81.5%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -83,7 +83,7 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (81.9%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (50.0%)</option>
+				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (55.0%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/internal/engine/i18n.go (100.0%)</option>
 				
@@ -545,7 +545,6 @@ package config
 import (
         "errors"
         "fmt"
-        "log"
         "os"
 
         "github.com/creasty/defaults"
@@ -760,22 +759,18 @@ type License struct {
 
 func setDefaults(config *Config) error <span class="cov8" title="1">{
         // process 'default' tags
-        log.Println("Start setting defaults")
         if err := defaults.Set(config); err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to set default configuration: %w", err)
         }</span>
 
         // custom default logic
         <span class="cov8" title="1">if len(config.AvailableLanguages) == 0 </span><span class="cov8" title="1">{
-                log.Println("Setting language defaults")
                 config.AvailableLanguages = append(config.AvailableLanguages, Language{language.Dutch}) // default to Dutch only
         }</span>
         <span class="cov8" title="1">if config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
-                log.Println("Setting tiles defaults")
                 config.OgcAPI.Tiles.Defaults()
         }</span>
-        <span class="cov8" title="1">log.Println("Done setting defaults")
-        return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 func validate(config *Config) error <span class="cov8" title="1">{
@@ -1548,7 +1543,6 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
 
 import (
         "fmt"
-        "log"
         "slices"
         "sort"
 
@@ -1569,9 +1563,14 @@ type OgcAPITiles struct {
 func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
         if o.DatasetTiles != nil &amp;&amp; o.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
                 o.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
-                log.Println("Setting dataset tiles healthcheck")
                 o.DatasetTiles.deriveHealthCheckTilePath()
-        }</span>
+        }</span> else<span class="cov8" title="1"> if o.Collections != nil </span><span class="cov8" title="1">{
+                for _, coll := range o.Collections </span><span class="cov8" title="1">{
+                        if coll.Tiles != nil &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                                coll.Tiles.GeoDataTiles.deriveHealthCheckTilePath()
+                        }</span>
+                }
+        }
 }
 
 // +kubebuilder:object:generate=true
@@ -2642,13 +2641,46 @@ func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov8" 
 		<pre class="file" id="file14" style="display: none">package engine
 
 import (
+        "log"
         "net/http"
+        "net/url"
+        "time"
 )
 
 func newHealthEndpoint(e *Engine) <span class="cov8" title="1">{
-        e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
-                SafeWrite(w.Write, []byte("OK"))
-        }</span>)
+        var target *url.URL
+        if tilesConfig := e.Config.OgcAPI.Tiles; tilesConfig != nil </span><span class="cov8" title="1">{
+                var err error
+                switch </span>{
+                case tilesConfig.DatasetTiles != nil:<span class="cov8" title="1">
+                        target, err = url.Parse(tilesConfig.DatasetTiles.TileServer.String() + *tilesConfig.DatasetTiles.HealthCheck.TilePath)</span>
+                case len(tilesConfig.Collections) &gt; 0 &amp;&amp; tilesConfig.Collections[0].Tiles != nil:<span class="cov8" title="1">
+                        target, err = url.Parse(tilesConfig.Collections[0].Tiles.GeoDataTiles.TileServer.String() + *tilesConfig.Collections[0].Tiles.GeoDataTiles.HealthCheck.TilePath)</span>
+                default:<span class="cov0" title="0">
+                        log.Println("cannot determine health check tilepath, falling back to basic check")</span>
+                }
+                <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                        log.Fatalf("invalid health check tilepath: %v", err)
+                }</span>
+        }
+        <span class="cov8" title="1">if target != nil </span><span class="cov8" title="1">{
+                client := &amp;http.Client{Timeout: time.Duration(500) * time.Millisecond}
+                e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
+                        resp, err := client.Head(target.String())
+                        if err != nil </span><span class="cov0" title="0">{
+                                // exact error is irrelevant for health monitoring, but log it for insight
+                                log.Printf("healthcheck failed: %v", err)
+                                w.WriteHeader(http.StatusNotFound)
+                        }</span> else<span class="cov0" title="0"> {
+                                w.WriteHeader(resp.StatusCode)
+                                resp.Body.Close()
+                        }</span>
+                })
+        } else<span class="cov8" title="1"> {
+                e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
+                        SafeWrite(w.Write, []byte("OK"))
+                }</span>)
+        }
 }
 </pre>
 		
