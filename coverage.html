@@ -71,9 +71,9 @@
 				
 				<option value="file7">github.com/PDOK/gokoala/config/ogcapi_3dgeovolumes.go (100.0%)</option>
 				
-				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_features.go (84.8%)</option>
+				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_features.go (80.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (100.0%)</option>
+				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.2%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -1081,6 +1081,7 @@ func (gv *CollectionEntry3dGeoVolumes) HasDTM() bool <span class="cov8" title="1
 		<pre class="file" id="file8" style="display: none">package config
 
 import (
+        "encoding/json"
         "fmt"
         "math/rand"
         "os"
@@ -1091,6 +1092,7 @@ import (
 
         "github.com/PDOK/gokoala/internal/engine/util"
         "github.com/docker/go-units"
+        "gopkg.in/yaml.v3"
 )
 
 // +kubebuilder:object:generate=true
@@ -1161,7 +1163,7 @@ type CollectionEntryFeatures struct {
 
         // Optional way to exclude feature properties and/or determine the ordering of properties in the response.
         // +optional
-        FeatureProperties *FeatureProperties `yaml:",inline" json:",inline"`
+        *FeatureProperties `yaml:",inline" json:",inline"`
 
         // Downloads available for this collection through map sheets. Note that 'map sheets' refer to a map
         // divided in rectangle areas that can be downloaded individually.
@@ -1172,6 +1174,17 @@ type CollectionEntryFeatures struct {
         // +optional
         Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
 }
+
+// MarshalJSON custom because inlining only works on embedded structs.
+// Value instead of pointer receiver because only that way it can be used for both.
+func (c CollectionEntryFeatures) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+        return json.Marshal(c)
+}</span>
+
+// UnmarshalJSON parses a string to CollectionEntryFeatures
+func (c *CollectionEntryFeatures) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
+        return yaml.Unmarshal(b, c)
+}</span>
 
 // +kubebuilder:object:generate=true
 type Datasources struct {
@@ -1542,11 +1555,13 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
 		<pre class="file" id="file9" style="display: none">package config
 
 import (
+        "encoding/json"
         "fmt"
         "slices"
         "sort"
 
         "github.com/PDOK/gokoala/internal/engine/util"
+        "gopkg.in/yaml.v3"
 )
 
 // +kubebuilder:object:generate=true
@@ -1559,6 +1574,25 @@ type OgcAPITiles struct {
         // +optional
         Collections GeoSpatialCollections `yaml:"collections,omitempty" json:"collections,omitempty"`
 }
+
+type OgcAPITilesJSON struct {
+        *Tiles      `json:",inline"`
+        Collections GeoSpatialCollections `json:"collections,omitempty"`
+}
+
+// MarshalJSON custom because inlining only works on embedded structs.
+// Value instead of pointer receiver because only that way it can be used for both.
+func (o OgcAPITiles) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+        return json.Marshal(OgcAPITilesJSON{
+                Tiles:       o.DatasetTiles,
+                Collections: o.Collections,
+        })
+}</span>
+
+// UnmarshalJSON parses a string to OgcAPITiles
+func (o *OgcAPITiles) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
+        return yaml.Unmarshal(b, o)
+}</span>
 
 func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
         if o.DatasetTiles != nil &amp;&amp; o.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
@@ -1579,6 +1613,23 @@ type CollectionEntryTiles struct {
         // Tiles specific to this collection. Called 'geodata tiles' in OGC spec.
         GeoDataTiles Tiles `yaml:",inline" json:",inline" validate:"required"`
 }
+
+type CollectionEntryTilesJSON struct {
+        Tiles `json:",inline"`
+}
+
+// MarshalJSON custom because inlining only works on embedded structs.
+// Value instead of pointer receiver because only that way it can be used for both.
+func (c CollectionEntryTiles) MarshalJSON() ([]byte, error) <span class="cov0" title="0">{
+        return json.Marshal(CollectionEntryTilesJSON{
+                Tiles: c.GeoDataTiles,
+        })
+}</span>
+
+// UnmarshalJSON parses a string to CollectionEntryTiles
+func (c *CollectionEntryTiles) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
+        return yaml.Unmarshal(b, c)
+}</span>
 
 // +kubebuilder:validation:Enum=raster;vector
 type TilesType string
