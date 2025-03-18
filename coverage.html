@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.8%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (81.5%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (83.3%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_features.go (80.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.2%)</option>
+				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.6%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -797,8 +797,16 @@ func validate(config *Config) error <span class="cov8" title="1">{
         }
 
         // custom validations
-        <span class="cov8" title="1">if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
-                return validateFeatureCollections(config.OgcAPI.Features.Collections)
+        <span class="cov8" title="1">var errs []error
+        if config.OgcAPI.Features != nil </span><span class="cov8" title="1">{
+                errs = append(errs, validateFeatureCollections(config.OgcAPI.Features.Collections))
+        }</span>
+        <span class="cov8" title="1">if config.OgcAPI.Tiles != nil </span><span class="cov8" title="1">{
+                errs = append(errs, validateTileProjections(config.OgcAPI.Tiles))
+        }</span>
+        <span class="cov8" title="1">err = errors.Join(errs...)
+        if err != nil </span><span class="cov8" title="1">{
+                return err
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
@@ -1788,6 +1796,28 @@ type HealthCheck struct {
         // Path to specific tile used for healthcheck
         // +optional
         TilePath *string `yaml:"tilePath,omitempty" json:"tilePath,omitempty" validate:"required_unless=Srs EPSG:28992"`
+}
+
+func validateTileProjections(tiles *OgcAPITiles) error <span class="cov8" title="1">{
+        var errMessages []string
+        if tiles.DatasetTiles != nil </span><span class="cov8" title="1">{
+                for _, srs := range tiles.DatasetTiles.SupportedSrs </span><span class="cov8" title="1">{
+                        if _, ok := AllTileProjections[srs.Srs]; !ok </span><span class="cov8" title="1">{
+                                errMessages = append(errMessages, fmt.Sprintf("validation failed for srs '%s'; srs is not supported", srs.Srs))
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">for _, collection := range tiles.Collections </span><span class="cov8" title="1">{
+                for _, srs := range collection.Tiles.GeoDataTiles.SupportedSrs </span><span class="cov8" title="1">{
+                        if _, ok := AllTileProjections[srs.Srs]; !ok </span><span class="cov0" title="0">{
+                                errMessages = append(errMessages, fmt.Sprintf("validation failed for srs '%s'; srs is not supported", srs.Srs))
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">if len(errMessages) &gt; 0 </span><span class="cov8" title="1">{
+                return fmt.Errorf("invalid config provided:\n%v", errMessages)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
