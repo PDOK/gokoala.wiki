@@ -135,7 +135,7 @@
 				
 				<option value="file39">github.com/PDOK/gokoala/internal/ogc/features/domain/geojson.go (100.0%)</option>
 				
-				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (87.2%)</option>
+				<option value="file40">github.com/PDOK/gokoala/internal/ogc/features/domain/mapper.go (87.1%)</option>
 				
 				<option value="file41">github.com/PDOK/gokoala/internal/ogc/features/domain/profile.go (95.8%)</option>
 				
@@ -5535,7 +5535,6 @@ type Link struct {
 import (
         "context"
         "fmt"
-        "log"
         "strings"
         "time"
 
@@ -5687,8 +5686,6 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *Feature, c
                                 // (Because of non strict tables in SQLite)
                                 if !isFloat64(columnValue.(float64)) </span><span class="cov8" title="1">{
                                         feature.Properties.Set(columnName, int64(v))
-                                        // Log this event to track occurrence.
-                                        log.Println("ATTENTION - Data type of column " + columnName + " is float64 but value is non floating. Data type converted to int64")
                                 }</span> else<span class="cov8" title="1"> {
                                         feature.Properties.Set(columnName, v)
                                 }</span>
