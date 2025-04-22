@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/PDOK/gokoala/internal/engine/downloader.go (81.3%)</option>
 				
-				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (81.9%)</option>
+				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (82.1%)</option>
 				
 				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (55.0%)</option>
 				
@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/PDOK/gokoala/internal/engine/problems.go (92.3%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/internal/engine/resources.go (87.5%)</option>
+				<option value="file18">github.com/PDOK/gokoala/internal/engine/resources.go (88.2%)</option>
 				
 				<option value="file19">github.com/PDOK/gokoala/internal/engine/router.go (90.0%)</option>
 				
@@ -161,7 +161,7 @@
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file53">github.com/PDOK/gokoala/internal/ogc/styles/main.go (93.4%)</option>
+				<option value="file53">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.7%)</option>
 				
 				<option value="file54">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.5%)</option>
 				
@@ -555,7 +555,6 @@ import (
 
 const (
         CookieMaxAge = 60 * 60 * 24
-        DefaultSrs   = "EPSG:28992"
 )
 
 // NewConfig read YAML config file, required to start GoKoala
@@ -1572,6 +1571,8 @@ import (
         "gopkg.in/yaml.v3"
 )
 
+var DefaultSrs = "EPSG:28992"
+
 // +kubebuilder:object:generate=true
 type OgcAPITiles struct {
         // Tiles for the entire dataset, these are hosted at the root of the API (/tiles endpoint).
@@ -2488,6 +2489,12 @@ func (e *Engine) RegisterShutdownHook(fn func()) <span class="cov8" title="1">{
         e.shutdownHooks = append(e.shutdownHooks, fn)
 }</span>
 
+// GetResourceHandler returns the underlying HTTP handler used by the /resources endpoint to serve resources/assets
+// Useful to 'rewrite' urls to resources/assets.
+func (e *Engine) GetResourceHandler() http.Handler <span class="cov8" title="1">{
+        return resourcesHandler
+}</span>
+
 // RebuildOpenAPI rebuild the full OpenAPI spec with the newly given parameters.
 // Use only once during bootstrap for specific use cases! For example: when you want to expand a
 // specific part of the OpenAPI spec with data outside the configuration file (e.g. from a database).
@@ -2680,11 +2687,11 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
         reverseProxy.ServeHTTP(w, r)</span>
 }
 
-func removeBody(proxyRes *http.Response) <span class="cov8" title="1">{
+func removeBody(r *http.Response) <span class="cov8" title="1">{
         buf := bytes.NewBuffer(make([]byte, 0))
-        proxyRes.Body = io.NopCloser(buf)
-        proxyRes.Header[HeaderContentLength] = []string{"0"}
-        proxyRes.Header[HeaderContentType] = []string{}
+        r.Body = io.NopCloser(buf)
+        r.Header[HeaderContentLength] = []string{"0"}
+        r.Header[HeaderContentType] = []string{}
 }</span>
 
 func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <span class="cov8" title="1">{
@@ -3150,6 +3157,8 @@ import (
         "github.com/go-chi/chi/v5"
 )
 
+var resourcesHandler http.Handler
+
 // Resources endpoint to serve static assets, either from local storage or through reverse proxy
 func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
         res := e.Config.Resources
@@ -3158,15 +3167,16 @@ func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">if res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov8" title="1">{
                 resourcesPath := *res.Directory
-                e.Router.Handle("/resources/*", http.StripPrefix("/resources", http.FileServer(http.Dir(resourcesPath))))
+                resourcesHandler = http.StripPrefix("/resources", http.FileServer(http.Dir(resourcesPath)))
         }</span> else<span class="cov0" title="0"> if res.URL != nil &amp;&amp; res.URL.String() != "" </span><span class="cov0" title="0">{
-                e.Router.Get("/resources/*", proxy(e.ReverseProxy, res.URL.String()))
+                resourcesHandler = proxy(e.ReverseProxy, res.URL.String())
         }</span>
+        <span class="cov8" title="1">e.Router.Handle("/resources/*", resourcesHandler)</span>
 }
 
 type revProxy func(w http.ResponseWriter, r *http.Request, target *url.URL, prefer204 bool, overwrite string)
 
-func proxy(revProxy revProxy, resourcesURL string) func(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+func proxy(reverseProxy revProxy, resourcesURL string) http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
                 resourcePath, _ := url.JoinPath("/", chi.URLParam(r, "*"))
                 target, err := url.ParseRequestURI(resourcesURL + resourcePath)
@@ -3175,7 +3185,7 @@ func proxy(revProxy revProxy, resourcesURL string) func(w http.ResponseWriter, r
                         RenderProblem(ProblemServerError, w)
                         return
                 }</span>
-                <span class="cov8" title="1">revProxy(w, r, target, true, "")</span>
+                <span class="cov8" title="1">reverseProxy(w, r, target, true, "")</span>
         }
 }
 </pre>
@@ -7681,7 +7691,8 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
         }
         e.Router.Get(stylesPath, styles.Styles())
         e.Router.Get(stylesPath+"/{style}", styles.Style())
-        e.Router.Get(stylesPath+"/{style}/metadata", styles.StyleMetadata())
+        e.Router.Get(stylesPath+"/{style}/metadata", styles.Metadata())
+        e.Router.Get(stylesPath+"/{style}/legend", styles.Legend())
         return styles</span>
 }
 
@@ -7695,16 +7706,8 @@ func (s *Styles) Styles() http.HandlerFunc <span class="cov8" title="1">{
 
 func (s *Styles) Style() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                style := chi.URLParam(r, "style")
-                styleID := strings.Split(style, projectionDelimiter)[0]
-                // Previously, the API did not utilise separate styles per projection; whereas the current implementation
-                // advertises all possible combinations of available styles and available projections as separate styles.
-                // To ensure that the use of style URLs without projection remains possible for previously published APIs,
-                // URLs without an explicit projection are defaulted to the first configured projection.
-                if style == styleID </span><span class="cov8" title="1">{
-                        style += projectionDelimiter + defaultProjection
-                }</span>
-                <span class="cov8" title="1">styleFormat := s.engine.CN.NegotiateFormat(r)
+                style, styleID := parseStyleParam(r)
+                styleFormat := s.engine.CN.NegotiateFormat(r)
                 var key engine.TemplateKey
                 if styleFormat == engine.FormatHTML </span><span class="cov0" title="0">{
                         key = engine.NewTemplateKeyWithNameAndLanguage(
@@ -7729,21 +7732,53 @@ func (s *Styles) Style() http.HandlerFunc <span class="cov8" title="1">{
         }
 }
 
-func (s *Styles) StyleMetadata() http.HandlerFunc <span class="cov8" title="1">{
+func (s *Styles) Metadata() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                style := chi.URLParam(r, "style")
-                styleID := strings.Split(style, projectionDelimiter)[0]
-                // Previously, the API did not utilise separate styles per projection; whereas the current implementation
-                // advertises all possible combinations of available styles and available projections as separate styles.
-                // To ensure that the use of style URLs without projection remains possible for previously published APIs,
-                // URLs without an explicit projection are defaulted to the first configured projection.
-                if style == styleID </span><span class="cov8" title="1">{
-                        style += projectionDelimiter + defaultProjection
-                }</span>
-                <span class="cov8" title="1">key := engine.NewTemplateKeyWithNameAndLanguage(
+                style, _ := parseStyleParam(r)
+                key := engine.NewTemplateKeyWithNameAndLanguage(
                         templatesDir+"styleMetadata.go."+s.engine.CN.NegotiateFormat(r), style, s.engine.CN.NegotiateLanguage(w, r))
-                s.engine.ServePage(w, r, key)</span>
+                s.engine.ServePage(w, r, key)
+        }</span>
+}
+
+func (s *Styles) Legend() http.HandlerFunc <span class="cov8" title="1">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                style, styleID := parseStyleParam(r)
+
+                // search matching legend when configured
+                var legend string
+                for _, supportedStyle := range s.engine.Config.OgcAPI.Styles.SupportedStyles </span><span class="cov8" title="1">{
+                        if supportedStyle.ID == styleID &amp;&amp; supportedStyle.Legend != nil </span><span class="cov8" title="1">{
+                                legend = *supportedStyle.Legend
+                                break</span>
+                        }
+                }
+                <span class="cov8" title="1">if legend == "" </span><span class="cov8" title="1">{
+                        engine.RenderProblem(engine.ProblemNotFound, w, "no legend available for style "+styleID)
+                        return
+                }</span>
+
+                <span class="cov8" title="1">oldPath := stylesPath + "/" + style + "/legend"
+                newPath := "/resources/" + legend
+                r.URL.Path = strings.Replace(r.URL.Path, oldPath, newPath, 1)
+
+                // rewrite legend url to configured legend resource (png file).
+                s.engine.GetResourceHandler().ServeHTTP(w, r)</span>
         }
+}
+
+func parseStyleParam(r *http.Request) (style string, styleID string) <span class="cov8" title="1">{
+        style = chi.URLParam(r, "style")
+        styleID = strings.Split(style, projectionDelimiter)[0]
+
+        // Previously, the API did not utilise separate styles per projection; whereas the current implementation
+        // advertises all possible combinations of available styles and available projections as separate styles.
+        // To ensure that the use of style URLs without projection remains possible for previously published APIs,
+        // URLs without an explicit projection are defaulted to the first configured projection.
+        if style == styleID </span><span class="cov8" title="1">{
+                style += projectionDelimiter + defaultProjection
+        }</span>
+        <span class="cov8" title="1">return style, styleID</span>
 }
 
 func renderStylesPerProjection(e *engine.Engine, supportedProjections []config.SupportedSrs) <span class="cov8" title="1">{
