@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (97.8%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (83.3%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (80.0%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/PDOK/gokoala/internal/engine/downloader.go (81.3%)</option>
 				
-				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (82.1%)</option>
+				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (81.9%)</option>
 				
 				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (55.0%)</option>
 				
@@ -91,7 +91,7 @@
 				
 				<option value="file17">github.com/PDOK/gokoala/internal/engine/problems.go (92.3%)</option>
 				
-				<option value="file18">github.com/PDOK/gokoala/internal/engine/resources.go (88.2%)</option>
+				<option value="file18">github.com/PDOK/gokoala/internal/engine/resources.go (88.9%)</option>
 				
 				<option value="file19">github.com/PDOK/gokoala/internal/engine/router.go (90.0%)</option>
 				
@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/PDOK/gokoala/internal/ogc/common/geospatial/main.go (100.0%)</option>
 				
-				<option value="file28">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/asserts.go (85.7%)</option>
+				<option value="file28">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/asserts.go (82.9%)</option>
 				
 				<option value="file29">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
@@ -161,7 +161,7 @@
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file53">github.com/PDOK/gokoala/internal/ogc/styles/main.go (94.7%)</option>
+				<option value="file53">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
 				
 				<option value="file54">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.5%)</option>
 				
@@ -618,7 +618,7 @@ type Config struct {
         // Reference to a PNG image to use a thumbnail on the landing page.
         // The full path is constructed by appending Resources + Thumbnail.
         // +optional
-        Thumbnail *string `yaml:"thumbnail,omitempty" json:"thumbnail,omitempty"`
+        Thumbnail *string `yaml:"thumbnail,omitempty" json:"thumbnail,omitempty" validate:"omitempty"`
 
         // Keywords to make this API beter discoverable
         // +optional
@@ -817,13 +817,40 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="1">{
         // Could use a deep dive and reflection.
         // But the settings with a path are not recursive and relatively limited in numbers.
         // GeoPackageCloudCache.Path is not verified. It will be created anyway in cloud_sqlite_vfs.createCacheDir during startup time.
-        if config.Resources != nil &amp;&amp; config.Resources.Directory != nil &amp;&amp; *config.Resources.Directory != "" &amp;&amp;
-                !isExistingLocalDir(*config.Resources.Directory) </span><span class="cov0" title="0">{
-                return errors.New("Config.Resources.Directory should be an existing directory: " + *config.Resources.Directory)
+        if config.Resources != nil </span><span class="cov8" title="1">{
+                if config.Resources.Directory != nil &amp;&amp; *config.Resources.Directory != "" &amp;&amp;
+                        !isExistingLocalDir(*config.Resources.Directory) </span><span class="cov0" title="0">{
+                        return errors.New("resources.directory should be an existing directory: " + *config.Resources.Directory)
+                }</span>
+        } else<span class="cov8" title="1"> if err := validateConfiguredResources(config); err != nil </span><span class="cov0" title="0">{
+                return err
         }</span>
         <span class="cov8" title="1">if config.OgcAPI.Styles != nil &amp;&amp; !isExistingLocalDir(config.OgcAPI.Styles.StylesDir) </span><span class="cov0" title="0">{
-                return errors.New("Config.OgcAPI.Styles.StylesDir should be an existing directory: " + config.OgcAPI.Styles.StylesDir)
+                return errors.New("stylesDir should be an existing directory: " + config.OgcAPI.Styles.StylesDir)
         }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// make sure resources dir/url is configured when config contains references to files like thumbnails or legends.
+func validateConfiguredResources(config *Config) error <span class="cov8" title="1">{
+        if config.Thumbnail != nil </span><span class="cov0" title="0">{
+                return errors.New("thumbnail cannot be used when 'resources' isn't specified")
+        }</span>
+        <span class="cov8" title="1">for _, coll := range config.AllCollections() </span><span class="cov8" title="1">{
+                if coll.Metadata != nil &amp;&amp; coll.Metadata.Thumbnail != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("thumbnail for collection %s cannot be used when 'resources' isn't specified", coll.ID)
+                }</span>
+        }
+        <span class="cov8" title="1">if config.OgcAPI.Styles != nil </span><span class="cov8" title="1">{
+                for _, style := range config.OgcAPI.Styles.SupportedStyles </span><span class="cov8" title="1">{
+                        if style.Thumbnail != nil </span><span class="cov0" title="0">{
+                                return fmt.Errorf("thumbnail for style %s option cannot be used when 'resources' isn't specified", style.ID)
+                        }</span>
+                        <span class="cov8" title="1">if style.Legend != nil </span><span class="cov0" title="0">{
+                                return fmt.Errorf("legend for style %s option cannot be used when 'resources' isn't specified", style.ID)
+                        }</span>
+                }
+        }
         <span class="cov8" title="1">return nil</span>
 }
 
@@ -2489,12 +2516,6 @@ func (e *Engine) RegisterShutdownHook(fn func()) <span class="cov8" title="1">{
         e.shutdownHooks = append(e.shutdownHooks, fn)
 }</span>
 
-// GetResourceHandler returns the underlying HTTP handler used by the /resources endpoint to serve resources/assets
-// Useful to 'rewrite' urls to resources/assets.
-func (e *Engine) GetResourceHandler() http.Handler <span class="cov8" title="1">{
-        return resourcesHandler
-}</span>
-
 // RebuildOpenAPI rebuild the full OpenAPI spec with the newly given parameters.
 // Use only once during bootstrap for specific use cases! For example: when you want to expand a
 // specific part of the OpenAPI spec with data outside the configuration file (e.g. from a database).
@@ -3157,15 +3178,14 @@ import (
         "github.com/go-chi/chi/v5"
 )
 
-var resourcesHandler http.Handler
-
 // Resources endpoint to serve static assets, either from local storage or through reverse proxy
 func newResourcesEndpoint(e *Engine) <span class="cov8" title="1">{
         res := e.Config.Resources
         if res == nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">var resourcesHandler http.Handler
+        if res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov8" title="1">{
                 resourcesPath := *res.Directory
                 resourcesHandler = http.StripPrefix("/resources", http.FileServer(http.Dir(resourcesPath)))
         }</span> else<span class="cov0" title="0"> if res.URL != nil &amp;&amp; res.URL.String() != "" </span><span class="cov0" title="0">{
@@ -3185,7 +3205,7 @@ func proxy(reverseProxy revProxy, resourcesURL string) http.HandlerFunc <span cl
                         RenderProblem(ProblemServerError, w)
                         return
                 }</span>
-                <span class="cov8" title="1">reverseProxy(w, r, target, true, "")</span>
+                <span class="cov8" title="1">reverseProxy(w, r, target, false, "")</span>
         }
 }
 </pre>
@@ -4042,20 +4062,20 @@ func assertIndexesExist(
                                 if coll.Metadata != nil &amp;&amp; coll.Metadata.TemporalProperties != nil </span><span class="cov8" title="1">{
                                         temporalBtreeColumns := strings.Join([]string{coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
                                         spatialBtreeColumns = strings.Join([]string{defaultSpatialBtreeColumns, coll.Metadata.TemporalProperties.StartDate, coll.Metadata.TemporalProperties.EndDate}, ",")
-                                        if err := assertIndexExists(table.TableName, db, temporalBtreeColumns, true); err != nil </span><span class="cov0" title="0">{
+                                        if err := assertIndexExists(table.TableName, db, temporalBtreeColumns, true, false); err != nil </span><span class="cov0" title="0">{
                                                 return err
                                         }</span>
                                 }
 
                                 // assert spatial b-tree index exists, this index substitutes the r-tree when querying large bounding boxes
                                 // if temporal columns are configured, they must be included in this index as well
-                                <span class="cov8" title="1">if err := assertIndexExists(table.TableName, db, spatialBtreeColumns, true); err != nil </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if err := assertIndexExists(table.TableName, db, spatialBtreeColumns, true, false); err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
 
                                 // assert the column for each property filter is indexed.
                                 <span class="cov8" title="1">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov8" title="1">{
-                                        if err := assertIndexExists(table.TableName, db, propertyFilter.Name, false); err != nil &amp;&amp; *propertyFilter.IndexRequired </span><span class="cov0" title="0">{
+                                        if err := assertIndexExists(table.TableName, db, propertyFilter.Name, false, true); err != nil &amp;&amp; *propertyFilter.IndexRequired </span><span class="cov0" title="0">{
                                                 return fmt.Errorf("%w. To disable this check set 'indexRequired' to 'false'", err)
                                         }</span>
                                 }
@@ -4066,7 +4086,7 @@ func assertIndexesExist(
         <span class="cov8" title="1">return nil</span>
 }
 
-func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool) error <span class="cov8" title="1">{
+func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool, containsMatch bool) error <span class="cov8" title="1">{
         query := fmt.Sprintf(`
 select group_concat(info.name) as indexed_columns
 from pragma_index_list('%s') as list,
@@ -4081,11 +4101,14 @@ group by list.name`, tableName)
         for rows.Next() </span><span class="cov8" title="1">{
                 var indexedColumns string
                 _ = rows.Scan(&amp;indexedColumns)
-                if columns == indexedColumns </span><span class="cov8" title="1">{
-                        exists = true // index on expected columns
-                }</span> else<span class="cov8" title="1"> if prefixMatch &amp;&amp; strings.HasPrefix(indexedColumns, columns) </span><span class="cov8" title="1">{
-                        exists = true // index with expected prefix columns
-                }</span>
+                switch </span>{
+                case columns == indexedColumns:<span class="cov8" title="1">
+                        exists = true</span>
+                case prefixMatch &amp;&amp; strings.HasPrefix(indexedColumns, columns):<span class="cov8" title="1">
+                        exists = true</span>
+                case containsMatch &amp;&amp; strings.Contains(indexedColumns, columns):<span class="cov0" title="0">
+                        exists = true</span>
+                }
         }
         <span class="cov8" title="1">defer rows.Close()
         if !exists </span><span class="cov8" title="1">{
@@ -7611,6 +7634,7 @@ func SetupBuildingBlocks(engine *engine.Engine) <span class="cov8" title="1">{
 import (
         "log"
         "net/http"
+        "net/url"
         "slices"
         "strings"
 
@@ -7658,7 +7682,8 @@ type stylesMetadataTemplateData struct {
 }
 
 type Styles struct {
-        engine *engine.Engine
+        engine                *engine.Engine
+        localResourcesHandler http.Handler
 }
 
 func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
@@ -7690,7 +7715,14 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov8" title="1">{
         e.Router.Get(stylesPath+"/{style}", styles.Style())
         e.Router.Get(stylesPath+"/{style}/metadata", styles.Metadata())
         e.Router.Get(stylesPath+"/{style}/legend", styles.Legend())
-        return styles</span>
+
+        if res := e.Config.Resources; e.Config.Resources != nil </span><span class="cov8" title="1">{
+                if res != nil &amp;&amp; res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov8" title="1">{
+                        resourcesPath := *res.Directory
+                        styles.localResourcesHandler = http.FileServer(http.Dir(resourcesPath))
+                }</span>
+        }
+        <span class="cov8" title="1">return styles</span>
 }
 
 func (s *Styles) Styles() http.HandlerFunc <span class="cov8" title="1">{
@@ -7740,7 +7772,7 @@ func (s *Styles) Metadata() http.HandlerFunc <span class="cov8" title="1">{
 
 func (s *Styles) Legend() http.HandlerFunc <span class="cov8" title="1">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
-                style, styleID := parseStyleParam(r)
+                _, styleID := parseStyleParam(r)
 
                 // search matching legend when configured
                 var legend string
@@ -7750,17 +7782,27 @@ func (s *Styles) Legend() http.HandlerFunc <span class="cov8" title="1">{
                                 break</span>
                         }
                 }
+                <span class="cov8" title="1">if s.engine.Config.Resources == nil </span><span class="cov0" title="0">{
+                        engine.RenderProblem(engine.ProblemNotFound, w, "no legends configured")
+                        return
+                }</span>
                 <span class="cov8" title="1">if legend == "" </span><span class="cov8" title="1">{
-                        engine.RenderProblem(engine.ProblemNotFound, w, "no legend available for style "+styleID)
+                        engine.RenderProblem(engine.ProblemNotFound, w, "no legend configured for style "+styleID)
                         return
                 }</span>
 
-                <span class="cov8" title="1">oldPath := stylesPath + "/" + style + "/legend"
-                newPath := "/resources/" + legend
-                r.URL.Path = strings.Replace(r.URL.Path, oldPath, newPath, 1)
-
                 // rewrite legend url to configured legend resource (png file).
-                s.engine.GetResourceHandler().ServeHTTP(w, r)</span>
+                <span class="cov8" title="1">switch </span>{
+                case s.localResourcesHandler != nil:<span class="cov8" title="1">
+                        r.URL.Path = legend
+                        s.localResourcesHandler.ServeHTTP(w, r)</span>
+                case s.engine.Config.Resources.URL != nil:<span class="cov0" title="0">
+                        legendURL, _ := url.JoinPath(s.engine.Config.Resources.URL.String(), legend)
+                        target, _ := url.ParseRequestURI(legendURL)
+                        s.engine.ReverseProxy(w, r, target, false, "")</span>
+                default:<span class="cov0" title="0">
+                        engine.RenderProblem(engine.ProblemServerError, w, "legend not properly configured")</span>
+                }
         }
 }
 
