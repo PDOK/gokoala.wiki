@@ -83,7 +83,7 @@
 				
 				<option value="file13">github.com/PDOK/gokoala/internal/engine/engine.go (81.9%)</option>
 				
-				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (55.0%)</option>
+				<option value="file14">github.com/PDOK/gokoala/internal/engine/health.go (60.0%)</option>
 				
 				<option value="file15">github.com/PDOK/gokoala/internal/engine/i18n.go (100.0%)</option>
 				
@@ -1632,11 +1632,13 @@ func (o *OgcAPITiles) UnmarshalJSON(b []byte) error <span class="cov0" title="0"
 
 func (o *OgcAPITiles) Defaults() <span class="cov8" title="1">{
         if o.DatasetTiles != nil &amp;&amp; o.DatasetTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
-                o.DatasetTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                o.DatasetTiles.HealthCheck.TilePath == nil &amp;&amp; *o.DatasetTiles.HealthCheck.Enabled </span><span class="cov8" title="1">{
                 o.DatasetTiles.deriveHealthCheckTilePath()
         }</span> else<span class="cov8" title="1"> if o.Collections != nil </span><span class="cov8" title="1">{
                 for _, coll := range o.Collections </span><span class="cov8" title="1">{
-                        if coll.Tiles != nil &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil </span><span class="cov8" title="1">{
+                        if coll.Tiles != nil &amp;&amp; coll.Tiles.GeoDataTiles.HealthCheck.Srs == DefaultSrs &amp;&amp;
+                                coll.Tiles.GeoDataTiles.HealthCheck.TilePath == nil &amp;&amp;
+                                *coll.Tiles.GeoDataTiles.HealthCheck.Enabled </span><span class="cov8" title="1">{
                                 coll.Tiles.GeoDataTiles.deriveHealthCheckTilePath()
                         }</span>
                 }
@@ -1815,6 +1817,9 @@ var HealthCheckDefaultTiles = map[int]TileCoordinates{
 
 // +kubebuilder:object:generate=true
 type HealthCheck struct {
+        // Enable/disable healthcheck on tiles. Defaults to true.
+        Enabled *bool `yaml:"enabled" json:"enabled" default:"true"`
+
         // Projection (SRS/CRS) used for tile healthcheck
         // +kubebuilder:default="EPSG:28992"
         // +kubebuilder:validation:Pattern=`^EPSG:\d+$`
@@ -2761,12 +2766,13 @@ func newHealthEndpoint(e *Engine) <span class="cov8" title="1">{
         if tilesConfig := e.Config.OgcAPI.Tiles; tilesConfig != nil </span><span class="cov8" title="1">{
                 var err error
                 switch </span>{
-                case tilesConfig.DatasetTiles != nil:<span class="cov8" title="1">
+                case tilesConfig.DatasetTiles != nil &amp;&amp; *tilesConfig.DatasetTiles.HealthCheck.Enabled:<span class="cov8" title="1">
                         target, err = url.Parse(tilesConfig.DatasetTiles.TileServer.String() + *tilesConfig.DatasetTiles.HealthCheck.TilePath)</span>
-                case len(tilesConfig.Collections) &gt; 0 &amp;&amp; tilesConfig.Collections[0].Tiles != nil:<span class="cov8" title="1">
+                case len(tilesConfig.Collections) &gt; 0 &amp;&amp; tilesConfig.Collections[0].Tiles != nil &amp;&amp;
+                        *tilesConfig.Collections[0].Tiles.GeoDataTiles.HealthCheck.Enabled:<span class="cov8" title="1">
                         target, err = url.Parse(tilesConfig.Collections[0].Tiles.GeoDataTiles.TileServer.String() + *tilesConfig.Collections[0].Tiles.GeoDataTiles.HealthCheck.TilePath)</span>
-                default:<span class="cov0" title="0">
-                        log.Println("cannot determine health check tilepath, falling back to basic check")</span>
+                default:<span class="cov8" title="1">
+                        log.Println("cannot determine health check tilepath or tiles health check is disabled, falling back to basic check")</span>
                 }
                 <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("invalid health check tilepath: %v", err)
@@ -2777,7 +2783,7 @@ func newHealthEndpoint(e *Engine) <span class="cov8" title="1">{
                 e.Router.Get("/health", func(w http.ResponseWriter, _ *http.Request) </span><span class="cov0" title="0">{
                         resp, err := client.Head(target.String())
                         if err != nil </span><span class="cov0" title="0">{
-                                // exact error is irrelevant for health monitoring, but log it for insight
+                                // the exact error is irrelevant for health monitoring, but log it for insight
                                 log.Printf("healthcheck failed: %v", err)
                                 w.WriteHeader(http.StatusNotFound)
                         }</span> else<span class="cov0" title="0"> {
