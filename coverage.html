@@ -145,29 +145,31 @@
 				
 				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
-				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/error.go (100.0%)</option>
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/feature.go (95.9%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/html.go (96.9%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/features.go (96.2%)</option>
 				
-				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
+				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/html.go (96.9%)</option>
 				
-				<option value="file48">github.com/PDOK/gokoala/internal/ogc/features/main.go (92.8%)</option>
+				<option value="file48">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file49">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
+				<option value="file49">github.com/PDOK/gokoala/internal/ogc/features/main.go (90.1%)</option>
 				
-				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/schema.go (83.3%)</option>
+				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
-				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.6%)</option>
+				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/schema.go (83.3%)</option>
 				
-				<option value="file52">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
+				<option value="file52">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.6%)</option>
 				
-				<option value="file53">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
+				<option value="file53">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (81.2%)</option>
 				
-				<option value="file54">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
+				<option value="file54">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file55">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
+				<option value="file55">github.com/PDOK/gokoala/internal/ogc/setup.go (100.0%)</option>
 				
-				<option value="file56">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.5%)</option>
+				<option value="file56">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
+				
+				<option value="file57">github.com/PDOK/gokoala/internal/ogc/tiles/main.go (90.5%)</option>
 				
 				</select>
 			</div>
@@ -1719,7 +1721,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1744,7 +1746,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5313,15 +5315,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="133">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="100">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="53">{
+        if !ok </span><span class="cov8" title="56">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="51">c.cache.Add(query, stmt)
+                <span class="cov8" title="54">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="44">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -5903,7 +5905,7 @@ type Profile struct {
 }
 
 func NewProfile(profileName ProfileName, baseURL url.URL, collectionNames []string) Profile <span class="cov8" title="103">{
-        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="213">{
+        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="212">{
                 return len(collectionNames[i]) &gt; len(collectionNames[j])
         }</span>)
         <span class="cov8" title="103">return Profile{
@@ -6289,31 +6291,77 @@ import (
         "fmt"
         "log"
         "net/http"
+        "strconv"
 
         "github.com/PDOK/gokoala/internal/engine"
+        "github.com/go-chi/chi/v5"
+        "github.com/google/uuid"
 )
 
-func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span class="cov10" title="2">{
-        msg := fmt.Sprintf("collection %s doesn't exist in this features service", collectionID)
-        log.Println(msg)
-        engine.RenderProblem(engine.ProblemNotFound, w, msg)
-}</span>
+// Feature endpoint serves a single Feature
+func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="105">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="20">{
+                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov2" title="2">{
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
 
-func handleFeatureNotFound(w http.ResponseWriter, collectionID string, featureID any) <span class="cov10" title="2">{
-        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%v'", featureID, collectionID)
-        log.Println(msg)
-        engine.RenderProblem(engine.ProblemNotFound, w, msg)
-}</span>
+                <span class="cov6" title="18">collectionID := chi.URLParam(r, "collectionId")
+                collection, ok := configuredCollections[collectionID]
+                if !ok </span><span class="cov1" title="1">{
+                        handleCollectionNotFound(w, collectionID)
+                        return
+                }</span>
+                <span class="cov6" title="17">featureID, err := parseFeatureID(r)
+                if err != nil </span><span class="cov1" title="1">{
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
+                <span class="cov6" title="16">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
+                outputSRID, contentCrs, err := url.parse()
+                if err != nil </span><span class="cov1" title="1">{
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
+                <span class="cov6" title="15">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
 
-// log error, but send generic message to client to prevent possible information leakage from datasource
-func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov10" title="2">{
-        msg := "failed to retrieve feature collection " + collectionID
-        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov10" title="2">{
-                // provide more context when user hits the query timeout
-                msg += ": querying the features took too long (timeout encountered). Simplify your request and try again, or contact support"
-        }</span>
-        <span class="cov10" title="2">log.Printf("%s, error: %v\n", msg, err)
-        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+                datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                feat, err := datasource.GetFeature(r.Context(), collectionID, featureID, f.defaultProfile)
+                if err != nil </span><span class="cov1" title="1">{
+                        handleFeatureQueryError(w, collectionID, featureID, err)
+                        return
+                }</span>
+                <span class="cov6" title="14">if feat == nil </span><span class="cov2" title="2">{
+                        handleFeatureNotFound(w, collectionID, featureID)
+                        return
+                }</span>
+
+                <span class="cov5" title="12">format := f.engine.CN.NegotiateFormat(r)
+                switch format </span>{
+                case engine.FormatHTML:<span class="cov3" title="3">
+                        f.html.feature(w, r, collectionID, collection.Features, feat)</span>
+                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov4" title="6">
+                        f.json.featureAsGeoJSON(w, r, collectionID, collection.Features, feat, url)</span>
+                case engine.FormatJSONFG:<span class="cov3" title="3">
+                        f.json.featureAsJSONFG(w, r, collectionID, collection.Features, feat, url, contentCrs)</span>
+                default:<span class="cov0" title="0">
+                        engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
+                        return</span>
+                }
+        }
+}
+
+func parseFeatureID(r *http.Request) (any, error) <span class="cov6" title="17">{
+        var featureID any
+        featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
+        if err != nil </span><span class="cov6" title="14">{
+                // fallback to numerical feature id
+                featureID, err = strconv.ParseInt(chi.URLParam(r, "featureId"), 10, 0)
+                if err != nil </span><span class="cov1" title="1">{
+                        return nil, errors.New("feature ID must be a UUID or number")
+                }</span>
+        }
+        <span class="cov6" title="16">return featureID, nil</span>
 }
 
 // log error, but sent generic message to client to prevent possible information leakage from datasource
@@ -6326,9 +6374,167 @@ func handleFeatureQueryError(w http.ResponseWriter, collectionID string, feature
         <span class="cov1" title="1">log.Printf("%s, error: %v\n", msg, err)
         engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
 }
+
+func handleFeatureNotFound(w http.ResponseWriter, collectionID string, featureID any) <span class="cov2" title="2">{
+        msg := fmt.Sprintf("the requested feature with id: %v does not exist in collection '%v'", featureID, collectionID)
+        log.Println(msg)
+        engine.RenderProblem(engine.ProblemNotFound, w, msg)
+}</span>
 </pre>
 		
 		<pre class="file" id="file46" style="display: none">package features
+
+import (
+        "context"
+        "errors"
+        "fmt"
+        "log"
+        "net/http"
+        "time"
+
+        "github.com/PDOK/gokoala/config"
+        "github.com/PDOK/gokoala/internal/engine"
+        ds "github.com/PDOK/gokoala/internal/ogc/features/datasources"
+        "github.com/PDOK/gokoala/internal/ogc/features/domain"
+        "github.com/go-chi/chi/v5"
+        "github.com/twpayne/go-geom"
+)
+
+var emptyFeatureCollection = &amp;domain.FeatureCollection{Features: make([]*domain.Feature, 0)}
+
+// Features endpoint serves a FeatureCollection with the given collectionId
+//
+// Beware: this is one of the most performance-sensitive pieces of code in the system.
+// Try to do as much initialization work outside the hot path, and only do essential
+// operations inside this method.
+func (f *Features) Features() http.HandlerFunc <span class="cov10" title="134">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="49">{
+                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov3" title="4">{
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
+
+                <span class="cov7" title="45">collectionID := chi.URLParam(r, "collectionId")
+                collection, ok := configuredCollections[collectionID]
+                if !ok </span><span class="cov1" title="1">{
+                        handleCollectionNotFound(w, collectionID)
+                        return
+                }</span>
+                <span class="cov7" title="44">url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox,
+                        referenceDate, propertyFilters, err := f.parseFeaturesURL(r, collection)
+                if err != nil </span><span class="cov1" title="1">{
+                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+                        return
+                }</span>
+                <span class="cov7" title="43">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
+
+                var newCursor domain.Cursors
+                var fc *domain.FeatureCollection
+                if querySingleDatasource(inputSRID, outputSRID, bbox) </span><span class="cov7" title="38">{
+                        // fast path
+                        datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                        fc, newCursor, err = datasource.GetFeatures(r.Context(), collectionID, ds.FeaturesCriteria{
+                                Cursor:           encodedCursor.Decode(url.checksum()),
+                                Limit:            limit,
+                                InputSRID:        inputSRID.GetOrDefault(),
+                                OutputSRID:       outputSRID.GetOrDefault(),
+                                Bbox:             bbox,
+                                TemporalCriteria: createTemporalCriteria(collection, referenceDate),
+                                PropertyFilters:  propertyFilters,
+                                // Add filter, filter-lang
+                        }, f.defaultProfile)
+                        if err != nil </span><span class="cov1" title="1">{
+                                handleFeaturesQueryError(w, collectionID, err)
+                                return
+                        }</span>
+                } else<span class="cov3" title="5"> {
+                        // slower path: get feature ids by input CRS (step 1), then the actual features in output CRS (step 2)
+                        var fids []int64
+                        datasource := f.datasources[DatasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
+                        fids, newCursor, err = datasource.GetFeatureIDs(r.Context(), collectionID, ds.FeaturesCriteria{
+                                Cursor:           encodedCursor.Decode(url.checksum()),
+                                Limit:            limit,
+                                InputSRID:        inputSRID.GetOrDefault(),
+                                OutputSRID:       outputSRID.GetOrDefault(),
+                                Bbox:             bbox,
+                                TemporalCriteria: createTemporalCriteria(collection, referenceDate),
+                                PropertyFilters:  propertyFilters,
+                                // Add filter, filter-lang
+                        })
+                        if err == nil &amp;&amp; fids != nil </span><span class="cov3" title="4">{
+                                datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                                fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids, f.defaultProfile)
+                        }</span>
+                        <span class="cov3" title="5">if err != nil </span><span class="cov1" title="1">{
+                                handleFeaturesQueryError(w, collectionID, err)
+                                return
+                        }</span>
+                }
+                <span class="cov7" title="41">if fc == nil </span><span class="cov1" title="1">{
+                        fc = emptyFeatureCollection
+                }</span>
+
+                <span class="cov7" title="41">format := f.engine.CN.NegotiateFormat(r)
+                switch format </span>{
+                case engine.FormatHTML:<span class="cov4" title="7">
+                        f.html.features(w, r, collectionID, newCursor, url, limit, &amp;referenceDate,
+                                propertyFilters, f.configuredPropertyFilters[collectionID], collection.Features, fc)</span>
+                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov7" title="27">
+                        f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, collection.Features, fc)</span>
+                case engine.FormatJSONFG:<span class="cov4" title="7">
+                        f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, collection.Features, fc, contentCrs)</span>
+                default:<span class="cov0" title="0">
+                        engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
+                        return</span>
+                }
+        }
+}
+
+func (f *Features) parseFeaturesURL(r *http.Request, collection config.GeoSpatialCollection) (featureCollectionURL,
+        domain.EncodedCursor, int, domain.SRID, domain.SRID, domain.ContentCrs, *geom.Bounds, time.Time, map[string]string, error) <span class="cov7" title="44">{
+
+        url := featureCollectionURL{
+                *f.engine.Config.BaseURL.URL,
+                r.URL.Query(),
+                f.engine.Config.OgcAPI.Features.Limit,
+                f.configuredPropertyFilters[collection.ID],
+                collection.HasDateTime(),
+        }
+        encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
+        return url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err
+}</span>
+
+func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Bounds) bool <span class="cov7" title="43">{
+        return bbox == nil ||
+                int(input) == int(output) ||
+                (int(input) == domain.UndefinedSRID &amp;&amp; int(output) == domain.WGS84SRID) ||
+                (int(input) == domain.WGS84SRID &amp;&amp; int(output) == domain.UndefinedSRID)
+}</span>
+
+func createTemporalCriteria(collection config.GeoSpatialCollection, referenceDate time.Time) ds.TemporalCriteria <span class="cov7" title="43">{
+        var temporalCriteria ds.TemporalCriteria
+        if collection.HasDateTime() </span><span class="cov5" title="12">{
+                temporalCriteria = ds.TemporalCriteria{
+                        ReferenceDate:     referenceDate,
+                        StartDateProperty: collection.Metadata.TemporalProperties.StartDate,
+                        EndDateProperty:   collection.Metadata.TemporalProperties.EndDate}
+        }</span>
+        <span class="cov7" title="43">return temporalCriteria</span>
+}
+
+// log error, but send generic message to client to prevent possible information leakage from datasource
+func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov2" title="2">{
+        msg := "failed to retrieve feature collection " + collectionID
+        if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov2" title="2">{
+                // provide more context when user hits the query timeout
+                msg += ": querying the features took too long (timeout encountered). Simplify your request and try again, or contact support"
+        }</span>
+        <span class="cov2" title="2">log.Printf("%s, error: %v\n", msg, err)
+        engine.RenderProblem(engine.ProblemServerError, w, msg)</span> // don't include sensitive information in details msg
+}
+</pre>
+		
+		<pre class="file" id="file47" style="display: none">package features
 
 import (
         "net/http"
@@ -6500,7 +6706,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
 }
 </pre>
 		
-		<pre class="file" id="file47" style="display: none">package features
+		<pre class="file" id="file48" style="display: none">package features
 
 import (
         "bytes"
@@ -6860,28 +7066,21 @@ func getMapSheetProperties(configuredFC *config.CollectionEntryFeatures) *config
 }
 </pre>
 		
-		<pre class="file" id="file48" style="display: none">package features
+		<pre class="file" id="file49" style="display: none">package features
 
 import (
-        "errors"
         "fmt"
         "log"
         "net/http"
-        "strconv"
-        "time"
 
         "github.com/PDOK/gokoala/config"
-        "github.com/PDOK/gokoala/internal/engine/util"
-        "github.com/google/uuid"
-        "github.com/twpayne/go-geom"
-
         "github.com/PDOK/gokoala/internal/engine"
+        "github.com/PDOK/gokoala/internal/engine/util"
         "github.com/PDOK/gokoala/internal/ogc/common/geospatial"
         ds "github.com/PDOK/gokoala/internal/ogc/features/datasources"
         "github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage"
         "github.com/PDOK/gokoala/internal/ogc/features/datasources/postgis"
         "github.com/PDOK/gokoala/internal/ogc/features/domain"
-        "github.com/go-chi/chi/v5"
 )
 
 const (
@@ -6889,8 +7088,7 @@ const (
 )
 
 var (
-        configuredCollections  map[string]config.GeoSpatialCollection
-        emptyFeatureCollection = &amp;domain.FeatureCollection{Features: make([]*domain.Feature, 0)}
+        configuredCollections map[string]config.GeoSpatialCollection
 )
 
 type DatasourceKey struct {
@@ -6936,182 +7134,6 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="85">{
         return f
 }</span>
 
-// Features serve a FeatureCollection with the given collectionId
-//
-// Beware: this is one of the most performance-sensitive pieces of code in the system.
-// Try to do as much initialization work outside the hot path, and only do essential
-// operations inside this method.
-func (f *Features) Features() http.HandlerFunc <span class="cov9" title="134">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov7" title="49">{
-                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov3" title="4">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
-                        return
-                }</span>
-
-                <span class="cov7" title="45">collectionID := chi.URLParam(r, "collectionId")
-                collection, ok := configuredCollections[collectionID]
-                if !ok </span><span class="cov1" title="1">{
-                        handleCollectionNotFound(w, collectionID)
-                        return
-                }</span>
-                <span class="cov7" title="44">url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox,
-                        referenceDate, propertyFilters, err := f.parseFeaturesURL(r, collection)
-                if err != nil </span><span class="cov1" title="1">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
-                        return
-                }</span>
-                <span class="cov7" title="43">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
-
-                var newCursor domain.Cursors
-                var fc *domain.FeatureCollection
-                if querySingleDatasource(inputSRID, outputSRID, bbox) </span><span class="cov7" title="38">{
-                        // fast path
-                        datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                        fc, newCursor, err = datasource.GetFeatures(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:           encodedCursor.Decode(url.checksum()),
-                                Limit:            limit,
-                                InputSRID:        inputSRID.GetOrDefault(),
-                                OutputSRID:       outputSRID.GetOrDefault(),
-                                Bbox:             bbox,
-                                TemporalCriteria: getTemporalCriteria(collection, referenceDate),
-                                PropertyFilters:  propertyFilters,
-                                // Add filter, filter-lang
-                        }, f.defaultProfile)
-                        if err != nil </span><span class="cov1" title="1">{
-                                handleFeaturesQueryError(w, collectionID, err)
-                                return
-                        }</span>
-                } else<span class="cov3" title="5"> {
-                        // slower path: get feature ids by input CRS (step 1), then the actual features in output CRS (step 2)
-                        var fids []int64
-                        datasource := f.datasources[DatasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
-                        fids, newCursor, err = datasource.GetFeatureIDs(r.Context(), collectionID, ds.FeaturesCriteria{
-                                Cursor:           encodedCursor.Decode(url.checksum()),
-                                Limit:            limit,
-                                InputSRID:        inputSRID.GetOrDefault(),
-                                OutputSRID:       outputSRID.GetOrDefault(),
-                                Bbox:             bbox,
-                                TemporalCriteria: getTemporalCriteria(collection, referenceDate),
-                                PropertyFilters:  propertyFilters,
-                                // Add filter, filter-lang
-                        })
-                        if err == nil &amp;&amp; fids != nil </span><span class="cov3" title="4">{
-                                datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                                fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids, f.defaultProfile)
-                        }</span>
-                        <span class="cov3" title="5">if err != nil </span><span class="cov1" title="1">{
-                                handleFeaturesQueryError(w, collectionID, err)
-                                return
-                        }</span>
-                }
-                <span class="cov7" title="41">if fc == nil </span><span class="cov1" title="1">{
-                        fc = emptyFeatureCollection
-                }</span>
-
-                <span class="cov7" title="41">format := f.engine.CN.NegotiateFormat(r)
-                switch format </span>{
-                case engine.FormatHTML:<span class="cov4" title="7">
-                        f.html.features(w, r, collectionID, newCursor, url, limit, &amp;referenceDate,
-                                propertyFilters, f.configuredPropertyFilters[collectionID], collection.Features, fc)</span>
-                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov6" title="27">
-                        f.json.featuresAsGeoJSON(w, r, collectionID, newCursor, url, collection.Features, fc)</span>
-                case engine.FormatJSONFG:<span class="cov4" title="7">
-                        f.json.featuresAsJSONFG(w, r, collectionID, newCursor, url, collection.Features, fc, contentCrs)</span>
-                default:<span class="cov0" title="0">
-                        engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
-                        return</span>
-                }
-        }
-}
-
-// Feature serves a single Feature
-func (f *Features) Feature() http.HandlerFunc <span class="cov8" title="105">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="20">{
-                if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov2" title="2">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
-                        return
-                }</span>
-
-                <span class="cov5" title="18">collectionID := chi.URLParam(r, "collectionId")
-                collection, ok := configuredCollections[collectionID]
-                if !ok </span><span class="cov1" title="1">{
-                        handleCollectionNotFound(w, collectionID)
-                        return
-                }</span>
-                <span class="cov5" title="17">featureID, err := parseFeatureID(r)
-                if err != nil </span><span class="cov1" title="1">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
-                        return
-                }</span>
-                <span class="cov5" title="16">url := featureURL{*f.engine.Config.BaseURL.URL, r.URL.Query()}
-                outputSRID, contentCrs, err := url.parse()
-                if err != nil </span><span class="cov1" title="1">{
-                        engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
-                        return
-                }</span>
-                <span class="cov5" title="15">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
-
-                datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
-                feat, err := datasource.GetFeature(r.Context(), collectionID, featureID, f.defaultProfile)
-                if err != nil </span><span class="cov1" title="1">{
-                        handleFeatureQueryError(w, collectionID, featureID, err)
-                        return
-                }</span>
-                <span class="cov5" title="14">if feat == nil </span><span class="cov2" title="2">{
-                        handleFeatureNotFound(w, collectionID, featureID)
-                        return
-                }</span>
-
-                <span class="cov5" title="12">format := f.engine.CN.NegotiateFormat(r)
-                switch format </span>{
-                case engine.FormatHTML:<span class="cov2" title="3">
-                        f.html.feature(w, r, collectionID, collection.Features, feat)</span>
-                case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov4" title="6">
-                        f.json.featureAsGeoJSON(w, r, collectionID, collection.Features, feat, url)</span>
-                case engine.FormatJSONFG:<span class="cov2" title="3">
-                        f.json.featureAsJSONFG(w, r, collectionID, collection.Features, feat, url, contentCrs)</span>
-                default:<span class="cov0" title="0">
-                        engine.RenderProblem(engine.ProblemNotAcceptable, w, fmt.Sprintf("format '%s' is not supported", format))
-                        return</span>
-                }
-        }
-}
-
-func (f *Features) parseFeaturesURL(r *http.Request, collection config.GeoSpatialCollection) (featureCollectionURL,
-        domain.EncodedCursor, int, domain.SRID, domain.SRID, domain.ContentCrs, *geom.Bounds, time.Time, map[string]string, error) <span class="cov7" title="44">{
-
-        url := featureCollectionURL{
-                *f.engine.Config.BaseURL.URL,
-                r.URL.Query(),
-                f.engine.Config.OgcAPI.Features.Limit,
-                f.configuredPropertyFilters[collection.ID],
-                collection.HasDateTime(),
-        }
-        encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err := url.parse()
-        return url, encodedCursor, limit, inputSRID, outputSRID, contentCrs, bbox, referenceDate, propertyFilters, err
-}</span>
-
-func parseFeatureID(r *http.Request) (any, error) <span class="cov5" title="17">{
-        var featureID any
-        featureID, err := uuid.Parse(chi.URLParam(r, "featureId"))
-        if err != nil </span><span class="cov5" title="14">{
-                // fallback to numerical feature id
-                featureID, err = strconv.ParseInt(chi.URLParam(r, "featureId"), 10, 0)
-                if err != nil </span><span class="cov1" title="1">{
-                        return nil, errors.New("feature ID must be a UUID or number")
-                }</span>
-        }
-        <span class="cov5" title="16">return featureID, nil</span>
-}
-
-func cacheConfiguredFeatureCollections(e *engine.Engine) map[string]config.GeoSpatialCollection <span class="cov8" title="85">{
-        result := make(map[string]config.GeoSpatialCollection)
-        for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov9" title="166">{
-                result[collection.ID] = collection
-        }</span>
-        <span class="cov8" title="85">return result</span>
-}
-
 func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span class="cov8" title="85">{
         configured := make(map[DatasourceKey]*DatasourceConfig, len(e.Config.OgcAPI.Features.Collections))
 
@@ -7146,6 +7168,14 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
                         result[k] = existing
                 }</span>
         }
+        <span class="cov8" title="85">return result</span>
+}
+
+func cacheConfiguredFeatureCollections(e *engine.Engine) map[string]config.GeoSpatialCollection <span class="cov8" title="85">{
+        result := make(map[string]config.GeoSpatialCollection)
+        for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov9" title="166">{
+                result[collection.ID] = collection
+        }</span>
         <span class="cov8" title="85">return result</span>
 }
 
@@ -7237,26 +7267,14 @@ func newDatasource(e *engine.Engine, coll config.GeoSpatialCollections, dsConfig
         return datasource</span>
 }
 
-func querySingleDatasource(input domain.SRID, output domain.SRID, bbox *geom.Bounds) bool <span class="cov7" title="43">{
-        return bbox == nil ||
-                int(input) == int(output) ||
-                (int(input) == domain.UndefinedSRID &amp;&amp; int(output) == domain.WGS84SRID) ||
-                (int(input) == domain.WGS84SRID &amp;&amp; int(output) == domain.UndefinedSRID)
+func handleCollectionNotFound(w http.ResponseWriter, collectionID string) <span class="cov2" title="2">{
+        msg := fmt.Sprintf("collection %s doesn't exist in this features service", collectionID)
+        log.Println(msg)
+        engine.RenderProblem(engine.ProblemNotFound, w, msg)
 }</span>
-
-func getTemporalCriteria(collection config.GeoSpatialCollection, referenceDate time.Time) ds.TemporalCriteria <span class="cov7" title="43">{
-        var temporalCriteria ds.TemporalCriteria
-        if collection.HasDateTime() </span><span class="cov5" title="12">{
-                temporalCriteria = ds.TemporalCriteria{
-                        ReferenceDate:     referenceDate,
-                        StartDateProperty: collection.Metadata.TemporalProperties.StartDate,
-                        EndDateProperty:   collection.Metadata.TemporalProperties.EndDate}
-        }</span>
-        <span class="cov7" title="43">return temporalCriteria</span>
-}
 </pre>
 		
-		<pre class="file" id="file49" style="display: none">package features
+		<pre class="file" id="file50" style="display: none">package features
 
 import (
         "fmt"
@@ -7276,12 +7294,12 @@ type OpenAPIPropertyFilter struct {
 }
 
 // rebuildOpenAPIForFeatures Rebuild OpenAPI spec with additional info from given datasources
-func rebuildOpenAPIForFeatures(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource, filters map[string]ds.PropertyFiltersWithAllowedValues) <span class="cov7" title="85">{
+func rebuildOpenAPIForFeatures(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource, filters map[string]ds.PropertyFiltersWithAllowedValues) <span class="cov6" title="85">{
         propertyFiltersByCollection, err := createPropertyFiltersByCollection(datasources, filters)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov7" title="85">e.RebuildOpenAPI(struct {
+        <span class="cov6" title="85">e.RebuildOpenAPI(struct {
                 PropertyFiltersByCollection map[string][]OpenAPIPropertyFilter
         }{
                 PropertyFiltersByCollection: propertyFiltersByCollection,
@@ -7294,7 +7312,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
         result := make(map[string][]OpenAPIPropertyFilter)
         for k, datasource := range datasources </span><span class="cov8" title="204">{
                 configuredPropertyFilters := filters[k.collectionID]
-                if len(configuredPropertyFilters) == 0 </span><span class="cov8" title="162">{
+                if len(configuredPropertyFilters) == 0 </span><span class="cov7" title="162">{
                         continue</span>
                 }
                 <span class="cov6" title="42">featTable, err := datasource.GetSchema(k.collectionID)
@@ -7303,10 +7321,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                 }
                 <span class="cov6" title="42">featTableColumns := featTable.FieldsWithDataType()
                 propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTableColumns))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="82">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov6" title="81">{
                         match := false
-                        for name, dataType := range featTableColumns </span><span class="cov10" title="653">{
-                                if fc.Name == name </span><span class="cov7" title="81">{
+                        for name, dataType := range featTableColumns </span><span class="cov10" title="799">{
+                                if fc.Name == name </span><span class="cov6" title="80">{
                                         // match found between property filter in config file and database column name
                                         dataType = datasourceToOpenAPI(dataType)
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
@@ -7319,12 +7337,12 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="82">if !match </span><span class="cov1" title="1">{
+                        <span class="cov6" title="81">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="41">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="41">{
+                <span class="cov6" title="41">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="42">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="41">result[k.collectionID] = propertyFilters</span>
@@ -7333,22 +7351,22 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
 }
 
 // translate database data types to OpenAPI data types
-func datasourceToOpenAPI(dataType string) string <span class="cov7" title="81">{
+func datasourceToOpenAPI(dataType string) string <span class="cov6" title="80">{
         switch strings.ToUpper(dataType) </span>{
         case "INTEGER":<span class="cov0" title="0">
                 dataType = "integer"</span>
         case "REAL", "NUMERIC":<span class="cov0" title="0">
                 dataType = "number"</span>
-        case "TEXT", "VARCHAR":<span class="cov7" title="81">
+        case "TEXT", "VARCHAR":<span class="cov6" title="80">
                 dataType = "string"</span>
         default:<span class="cov0" title="0">
                 dataType = "string"</span>
         }
-        <span class="cov7" title="81">return dataType</span>
+        <span class="cov6" title="80">return dataType</span>
 }
 </pre>
 		
-		<pre class="file" id="file50" style="display: none">package features
+		<pre class="file" id="file51" style="display: none">package features
 
 import (
         "log"
@@ -7366,7 +7384,7 @@ const schemasPath = "/schema"
 const schemaHTML = templatesDir + "schema.go.html"
 const schemaJSON = templatesDir + "schema.go.json"
 
-// Schema serves a schema that describes the features in the collection, either as HTML
+// Schema endpoint serves a schema that describes the features in the collection, either as HTML
 // or as JSON schema (https://json-schema.org/)
 func (f *Features) Schema() http.HandlerFunc <span class="cov6" title="92">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov3" title="7">{
@@ -7475,7 +7493,7 @@ func getCollectionTitleAndDesc(collection config.GeoSpatialCollection) (string, 
 }
 </pre>
 		
-		<pre class="file" id="file51" style="display: none">package features
+		<pre class="file" id="file52" style="display: none">package features
 
 import (
         "bytes"
@@ -7825,7 +7843,7 @@ func parseFilter(params url.Values) (filter string, filterSRID d.SRID, err error
 }
 </pre>
 		
-		<pre class="file" id="file52" style="display: none">package geovolumes
+		<pre class="file" id="file53" style="display: none">package geovolumes
 
 import (
         "errors"
@@ -7972,7 +7990,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpat
 }
 </pre>
 		
-		<pre class="file" id="file53" style="display: none">package processes
+		<pre class="file" id="file54" style="display: none">package processes
 
 import (
         "net/http"
@@ -8003,7 +8021,7 @@ func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span c
 }
 </pre>
 		
-		<pre class="file" id="file54" style="display: none">package ogc
+		<pre class="file" id="file55" style="display: none">package ogc
 
 import (
         "github.com/PDOK/gokoala/internal/engine"
@@ -8047,7 +8065,7 @@ func SetupBuildingBlocks(engine *engine.Engine) <span class="cov10" title="12">{
 }
 </pre>
 		
-		<pre class="file" id="file55" style="display: none">package styles
+		<pre class="file" id="file56" style="display: none">package styles
 
 import (
         "log"
@@ -8303,7 +8321,7 @@ func renderStylePerFormat(e *engine.Engine, style config.Style, styleInstanceID 
 }
 </pre>
 		
-		<pre class="file" id="file56" style="display: none">package tiles
+		<pre class="file" id="file57" style="display: none">package tiles
 
 import (
         "errors"
