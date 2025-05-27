@@ -155,7 +155,7 @@
 				
 				<option value="file49">github.com/PDOK/gokoala/internal/ogc/features/main.go (90.1%)</option>
 				
-				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
+				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (92.3%)</option>
 				
 				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/schema.go (84.6%)</option>
 				
@@ -1721,7 +1721,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1746,7 +1746,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="761">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5315,15 +5315,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="133">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="100">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="52">{
+        if !ok </span><span class="cov8" title="53">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="50">c.cache.Add(query, stmt)
+                <span class="cov8" title="51">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="48">return cachedStmt, nil</span>
+        <span class="cov8" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -5905,7 +5905,7 @@ type Profile struct {
 }
 
 func NewProfile(profileName ProfileName, baseURL url.URL, collectionNames []string) Profile <span class="cov8" title="103">{
-        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="213">{
+        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="212">{
                 return len(collectionNames[i]) &gt; len(collectionNames[j])
         }</span>)
         <span class="cov8" title="103">return Profile{
@@ -6147,15 +6147,6 @@ type Schema struct {
         Fields []Field
 }
 
-// FieldsWithDataType flatten fields to name=&gt;datatype
-func (s Schema) FieldsWithDataType() map[string]string <span class="cov4" title="44">{
-        result := make(map[string]string)
-        for _, field := range s.Fields </span><span class="cov7" title="809">{
-                result[field.Name] = field.Type
-        }</span>
-        <span class="cov4" title="44">return result</span>
-}
-
 // HasExternalFid convenience function
 func (s Schema) HasExternalFid() bool <span class="cov7" title="598">{
         for _, field := range s.Fields </span><span class="cov10" title="14192">{
@@ -6188,13 +6179,13 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="9532">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="9613">{
         lowerCaseType := strings.ToLower(f.Type)
 
         switch lowerCaseType </span>{
         case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "character varying", "varchar", "nvarchar", "clob":<span class="cov9" title="8397">
+        case "text", "char", "character", "character varying", "varchar", "nvarchar", "clob":<span class="cov9" title="8478">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="406">
                 return TypeFormat{Type: "integer"}</span>
@@ -7303,13 +7294,13 @@ type OpenAPIPropertyFilter struct {
 func rebuildOpenAPI(e *engine.Engine,
         datasources map[datasourceKey]ds.Datasource,
         filters map[string]ds.PropertyFiltersWithAllowedValues,
-        schemas map[string]domain.Schema) <span class="cov6" title="85">{
+        schemas map[string]domain.Schema) <span class="cov7" title="85">{
 
         propertyFiltersByCollection, err := createPropertyFiltersByCollection(datasources, filters)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov6" title="85">e.RebuildOpenAPI(openAPIParams{
+        <span class="cov7" title="85">e.RebuildOpenAPI(openAPIParams{
                 PropertyFiltersByCollection: propertyFiltersByCollection,
                 SchemasByCollection:         schemas,
         })</span>
@@ -7321,32 +7312,30 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
         result := make(map[string][]OpenAPIPropertyFilter)
         for k, datasource := range datasources </span><span class="cov8" title="204">{
                 configuredPropertyFilters := filters[k.collectionID]
-                if len(configuredPropertyFilters) == 0 </span><span class="cov7" title="162">{
+                if len(configuredPropertyFilters) == 0 </span><span class="cov8" title="162">{
                         continue</span>
                 }
                 <span class="cov6" title="42">featTable, err := datasource.GetSchema(k.collectionID)
                 if err != nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov6" title="42">featTableColumns := featTable.FieldsWithDataType()
-                propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTableColumns))
-                for _, fc := range configuredPropertyFilters </span><span class="cov6" title="82">{
+                <span class="cov6" title="42">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="82">{
                         match := false
-                        for name, dataType := range featTableColumns </span><span class="cov10" title="791">{
-                                if fc.Name == name </span><span class="cov6" title="81">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="616">{
+                                if fc.Name == field.Name </span><span class="cov7" title="81">{
                                         // match found between property filter in config file and database column name
-                                        dataType = datasourceToOpenAPI(dataType)
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
-                                                Name:          name,
+                                                Name:          field.Name,
                                                 Description:   fc.Description,
-                                                DataType:      dataType,
+                                                DataType:      field.ToTypeFormat().Type,
                                                 AllowedValues: fc.AllowedValues,
                                         })
                                         match = true
                                         break</span>
                                 }
                         }
-                        <span class="cov6" title="82">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="82">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -7357,21 +7346,6 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                 <span class="cov6" title="41">result[k.collectionID] = propertyFilters</span>
         }
         <span class="cov7" title="87">return result, nil</span>
-}
-
-// translate database data types to OpenAPI data types
-func datasourceToOpenAPI(dataType string) string <span class="cov6" title="81">{
-        switch strings.ToUpper(dataType) </span>{
-        case "INTEGER":<span class="cov0" title="0">
-                dataType = "integer"</span>
-        case "REAL", "NUMERIC":<span class="cov0" title="0">
-                dataType = "number"</span>
-        case "TEXT", "VARCHAR":<span class="cov6" title="81">
-                dataType = "string"</span>
-        default:<span class="cov0" title="0">
-                dataType = "string"</span>
-        }
-        <span class="cov6" title="81">return dataType</span>
 }
 </pre>
 		
