@@ -157,7 +157,7 @@
 				
 				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (85.3%)</option>
 				
-				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/schema.go (83.3%)</option>
+				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/schema.go (84.6%)</option>
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/features/url.go (97.6%)</option>
 				
@@ -1721,7 +1721,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1746,7 +1746,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5315,15 +5315,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="133">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="100">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="56">{
+        if !ok </span><span class="cov8" title="53">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="54">c.cache.Add(query, stmt)
+                <span class="cov8" title="51">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov7" title="44">return cachedStmt, nil</span>
+        <span class="cov8" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -5905,7 +5905,7 @@ type Profile struct {
 }
 
 func NewProfile(profileName ProfileName, baseURL url.URL, collectionNames []string) Profile <span class="cov8" title="103">{
-        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="212">{
+        sort.Slice(collectionNames, func(i, j int) bool </span><span class="cov10" title="213">{
                 return len(collectionNames[i]) &gt; len(collectionNames[j])
         }</span>)
         <span class="cov8" title="103">return Profile{
@@ -6188,15 +6188,15 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="6730">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="9532">{
         lowerCaseType := strings.ToLower(f.Type)
 
         switch lowerCaseType </span>{
-        case "boolean", "bool":<span class="cov5" title="100">
+        case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "character varying", "varchar", "nvarchar", "clob":<span class="cov9" title="5839">
+        case "text", "char", "character", "character varying", "varchar", "nvarchar", "clob":<span class="cov9" title="8397">
                 return TypeFormat{Type: "string"}</span>
-        case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="279">
+        case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="406">
                 return TypeFormat{Type: "integer"}</span>
         case "real", "float", "double", "double precision", "numeric", "decimal":<span class="cov2" title="3">
                 return TypeFormat{Type: "number", Format: "double"}</span>
@@ -6211,7 +6211,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="6730">{
                 // From OAF Part 5: Each temporal property SHALL be a "string" literal with the appropriate format
                 // (e.g., "date-time" or "date" for instances, depending on the temporal granularity).
                 return TypeFormat{Type: "string", Format: "time"}</span>
-        case "datetime", "timestamp":<span class="cov5" title="198">
+        case "datetime", "timestamp":<span class="cov6" title="276">
                 // From OAF Part 5: Each temporal property SHALL be a "string" literal with the appropriate format
                 // (e.g., "date-time" or "date" for instances, depending on the temporal granularity).
                 return TypeFormat{Type: "string", Format: "date-time"}</span>
@@ -6325,7 +6325,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="105">{
                 }</span>
                 <span class="cov6" title="15">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
 
-                datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                datasource := f.datasources[datasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                 feat, err := datasource.GetFeature(r.Context(), collectionID, featureID, f.defaultProfile)
                 if err != nil </span><span class="cov1" title="1">{
                         handleFeatureQueryError(w, collectionID, featureID, err)
@@ -6432,7 +6432,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="134">{
                 var fc *domain.FeatureCollection
                 if querySingleDatasource(inputSRID, outputSRID, bbox) </span><span class="cov7" title="38">{
                         // fast path
-                        datasource := f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                        datasource := f.datasources[datasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                         fc, newCursor, err = datasource.GetFeatures(r.Context(), collectionID, ds.FeaturesCriteria{
                                 Cursor:           encodedCursor.Decode(url.checksum()),
                                 Limit:            limit,
@@ -6450,7 +6450,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="134">{
                 } else<span class="cov3" title="5"> {
                         // slower path: get feature ids by input CRS (step 1), then the actual features in output CRS (step 2)
                         var fids []int64
-                        datasource := f.datasources[DatasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
+                        datasource := f.datasources[datasourceKey{srid: inputSRID.GetOrDefault(), collectionID: collectionID}]
                         fids, newCursor, err = datasource.GetFeatureIDs(r.Context(), collectionID, ds.FeaturesCriteria{
                                 Cursor:           encodedCursor.Decode(url.checksum()),
                                 Limit:            limit,
@@ -6462,7 +6462,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="134">{
                                 // Add filter, filter-lang
                         })
                         if err == nil &amp;&amp; fids != nil </span><span class="cov3" title="4">{
-                                datasource = f.datasources[DatasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
+                                datasource = f.datasources[datasourceKey{srid: outputSRID.GetOrDefault(), collectionID: collectionID}]
                                 fc, err = datasource.GetFeaturesByID(r.Context(), collectionID, fids, f.defaultProfile)
                         }</span>
                         <span class="cov3" title="5">if err != nil </span><span class="cov1" title="1">{
@@ -7091,19 +7091,19 @@ var (
         configuredCollections map[string]config.GeoSpatialCollection
 )
 
-type DatasourceKey struct {
+type datasourceKey struct {
         srid         int
         collectionID string
 }
 
-type DatasourceConfig struct {
+type datasourceConfig struct {
         collections config.GeoSpatialCollections
         ds          config.Datasource
 }
 
 type Features struct {
         engine                    *engine.Engine
-        datasources               map[DatasourceKey]ds.Datasource
+        datasources               map[datasourceKey]ds.Datasource
         configuredPropertyFilters map[string]ds.PropertyFiltersWithAllowedValues
         defaultProfile            domain.Profile
 
@@ -7116,8 +7116,8 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="85">{
         configuredCollections = cacheConfiguredFeatureCollections(e)
         configuredPropertyFilters := configurePropertyFiltersWithAllowedValues(datasources, configuredCollections)
 
-        renderSchemas(e, datasources)
-        rebuildOpenAPIForFeatures(e, datasources, configuredPropertyFilters)
+        schemas := renderSchemas(e, datasources)
+        rebuildOpenAPI(e, datasources, configuredPropertyFilters, schemas)
 
         f := &amp;Features{
                 engine:                    e,
@@ -7134,8 +7134,8 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="85">{
         return f
 }</span>
 
-func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span class="cov8" title="85">{
-        configured := make(map[DatasourceKey]*DatasourceConfig, len(e.Config.OgcAPI.Features.Collections))
+func createDatasources(e *engine.Engine) map[datasourceKey]ds.Datasource <span class="cov8" title="85">{
+        configured := make(map[datasourceKey]*datasourceConfig, len(e.Config.OgcAPI.Features.Collections))
 
         // configure collection specific datasources first
         configureCollectionDatasources(e, configured)
@@ -7153,7 +7153,7 @@ func createDatasources(e *engine.Engine) map[DatasourceKey]ds.Datasource <span c
         // are instantiated, since multiple collection can point to the same datasource and we only what to have a single
         // datasource/connection-pool serving those collections.
         <span class="cov8" title="85">createdDatasources := make(map[config.Datasource]ds.Datasource)
-        result := make(map[DatasourceKey]ds.Datasource, len(configured))
+        result := make(map[datasourceKey]ds.Datasource, len(configured))
         for k, cfg := range configured </span><span class="cov10" title="202">{
                 if cfg == nil </span><span class="cov0" title="0">{
                         continue</span>
@@ -7179,7 +7179,7 @@ func cacheConfiguredFeatureCollections(e *engine.Engine) map[string]config.GeoSp
         <span class="cov8" title="85">return result</span>
 }
 
-func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.Datasource,
+func configurePropertyFiltersWithAllowedValues(datasources map[datasourceKey]ds.Datasource,
         collections map[string]config.GeoSpatialCollection) map[string]ds.PropertyFiltersWithAllowedValues <span class="cov8" title="85">{
 
         result := make(map[string]ds.PropertyFiltersWithAllowedValues)
@@ -7204,17 +7204,17 @@ func configurePropertyFiltersWithAllowedValues(datasources map[DatasourceKey]ds.
 
 // configureTopLevelDatasources configures top-level datasources - in one or multiple CRS's - which can be
 // used by one or multiple collections (e.g., one GPKG that covers holds an entire dataset)
-func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*DatasourceConfig) <span class="cov8" title="85">{
+func configureTopLevelDatasources(e *engine.Engine, result map[datasourceKey]*datasourceConfig) <span class="cov8" title="85">{
         cfg := e.Config.OgcAPI.Features
         if cfg.Datasources == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="85">var defaultDS *DatasourceConfig
+        <span class="cov8" title="85">var defaultDS *datasourceConfig
         for _, coll := range cfg.Collections </span><span class="cov9" title="166">{
-                key := DatasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}
+                key := datasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}
                 if result[key] == nil </span><span class="cov9" title="165">{
                         if defaultDS == nil </span><span class="cov8" title="84">{
-                                defaultDS = &amp;DatasourceConfig{cfg.Collections, cfg.Datasources.DefaultWGS84}
+                                defaultDS = &amp;datasourceConfig{cfg.Collections, cfg.Datasources.DefaultWGS84}
                         }</span>
                         <span class="cov9" title="165">result[key] = defaultDS</span>
                 }
@@ -7226,9 +7226,9 @@ func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*Da
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
-                        <span class="cov7" title="35">key := DatasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}
+                        <span class="cov7" title="35">key := datasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}
                         if result[key] == nil </span><span class="cov7" title="35">{
-                                result[key] = &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
+                                result[key] = &amp;datasourceConfig{cfg.Collections, additional.Datasource}
                         }</span>
                 }
         }
@@ -7236,22 +7236,22 @@ func configureTopLevelDatasources(e *engine.Engine, result map[DatasourceKey]*Da
 
 // configureCollectionDatasources configures datasources - in one or multiple CRS's - which are specific
 // to a certain collection (e.g., a separate GPKG per collection)
-func configureCollectionDatasources(e *engine.Engine, result map[DatasourceKey]*DatasourceConfig) <span class="cov8" title="85">{
+func configureCollectionDatasources(e *engine.Engine, result map[datasourceKey]*datasourceConfig) <span class="cov8" title="85">{
         cfg := e.Config.OgcAPI.Features
         for _, coll := range cfg.Collections </span><span class="cov9" title="166">{
                 if coll.Features == nil || coll.Features.Datasources == nil </span><span class="cov9" title="165">{
                         continue</span>
                 }
-                <span class="cov1" title="1">defaultDS := &amp;DatasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
-                result[DatasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}] = defaultDS
+                <span class="cov1" title="1">defaultDS := &amp;datasourceConfig{cfg.Collections, coll.Features.Datasources.DefaultWGS84}
+                result[datasourceKey{srid: domain.WGS84SRID, collectionID: coll.ID}] = defaultDS
 
                 for _, additional := range coll.Features.Datasources.Additional </span><span class="cov1" title="1">{
                         srid, err := domain.EpsgToSrid(additional.Srs)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Fatal(err)
                         }</span>
-                        <span class="cov1" title="1">additionalDS := &amp;DatasourceConfig{cfg.Collections, additional.Datasource}
-                        result[DatasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}] = additionalDS</span>
+                        <span class="cov1" title="1">additionalDS := &amp;datasourceConfig{cfg.Collections, additional.Datasource}
+                        result[datasourceKey{srid: srid.GetOrDefault(), collectionID: coll.ID}] = additionalDS</span>
                 }
         }
 }
@@ -7284,7 +7284,13 @@ import (
 
         "github.com/PDOK/gokoala/internal/engine"
         ds "github.com/PDOK/gokoala/internal/ogc/features/datasources"
+        "github.com/PDOK/gokoala/internal/ogc/features/domain"
 )
+
+type openAPIParams struct {
+        PropertyFiltersByCollection map[string][]OpenAPIPropertyFilter
+        SchemasByCollection         map[string]domain.Schema
+}
 
 type OpenAPIPropertyFilter struct {
         Name          string
@@ -7293,20 +7299,23 @@ type OpenAPIPropertyFilter struct {
         AllowedValues []string
 }
 
-// rebuildOpenAPIForFeatures Rebuild OpenAPI spec with additional info from given datasources
-func rebuildOpenAPIForFeatures(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource, filters map[string]ds.PropertyFiltersWithAllowedValues) <span class="cov6" title="85">{
+// rebuildOpenAPI Rebuild OpenAPI spec for features with additional info from given parameters
+func rebuildOpenAPI(e *engine.Engine,
+        datasources map[datasourceKey]ds.Datasource,
+        filters map[string]ds.PropertyFiltersWithAllowedValues,
+        schemas map[string]domain.Schema) <span class="cov7" title="85">{
+
         propertyFiltersByCollection, err := createPropertyFiltersByCollection(datasources, filters)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov6" title="85">e.RebuildOpenAPI(struct {
-                PropertyFiltersByCollection map[string][]OpenAPIPropertyFilter
-        }{
+        <span class="cov7" title="85">e.RebuildOpenAPI(openAPIParams{
                 PropertyFiltersByCollection: propertyFiltersByCollection,
+                SchemasByCollection:         schemas,
         })</span>
 }
 
-func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasource,
+func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasource,
         filters map[string]ds.PropertyFiltersWithAllowedValues) (map[string][]OpenAPIPropertyFilter, error) <span class="cov7" title="88">{
 
         result := make(map[string][]OpenAPIPropertyFilter)
@@ -7321,10 +7330,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                 }
                 <span class="cov6" title="42">featTableColumns := featTable.FieldsWithDataType()
                 propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTableColumns))
-                for _, fc := range configuredPropertyFilters </span><span class="cov6" title="81">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov6" title="82">{
                         match := false
-                        for name, dataType := range featTableColumns </span><span class="cov10" title="799">{
-                                if fc.Name == name </span><span class="cov6" title="80">{
+                        for name, dataType := range featTableColumns </span><span class="cov10" title="748">{
+                                if fc.Name == name </span><span class="cov6" title="81">{
                                         // match found between property filter in config file and database column name
                                         dataType = datasourceToOpenAPI(dataType)
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
@@ -7337,7 +7346,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov6" title="81">if !match </span><span class="cov1" title="1">{
+                        <span class="cov6" title="82">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -7351,18 +7360,18 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
 }
 
 // translate database data types to OpenAPI data types
-func datasourceToOpenAPI(dataType string) string <span class="cov6" title="80">{
+func datasourceToOpenAPI(dataType string) string <span class="cov6" title="81">{
         switch strings.ToUpper(dataType) </span>{
         case "INTEGER":<span class="cov0" title="0">
                 dataType = "integer"</span>
         case "REAL", "NUMERIC":<span class="cov0" title="0">
                 dataType = "number"</span>
-        case "TEXT", "VARCHAR":<span class="cov6" title="80">
+        case "TEXT", "VARCHAR":<span class="cov6" title="81">
                 dataType = "string"</span>
         default:<span class="cov0" title="0">
                 dataType = "string"</span>
         }
-        <span class="cov6" title="80">return dataType</span>
+        <span class="cov6" title="81">return dataType</span>
 }
 </pre>
 		
@@ -7428,7 +7437,8 @@ type schemaTemplateData struct {
 }
 
 // renderSchemas pre-renders HTML and JSON schemas describing each feature collection.
-func renderSchemas(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource) <span class="cov6" title="85">{
+func renderSchemas(e *engine.Engine, datasources map[datasourceKey]ds.Datasource) map[string]domain.Schema <span class="cov6" title="85">{
+        schemasByCollection := make(map[string]domain.Schema)
         for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov7" title="166">{
                 title, description := getCollectionTitleAndDesc(collection)
 
@@ -7445,7 +7455,7 @@ func renderSchemas(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource
                 }...)
 
                 // the schema should be the same regardless of CRS, so we use WGS84 as it's the default and always present
-                datasource := datasources[DatasourceKey{srid: domain.WGS84SRID, collectionID: collection.ID}]
+                datasource := datasources[datasourceKey{srid: domain.WGS84SRID, collectionID: collection.ID}]
                 schema, err := datasource.GetSchema(collection.ID)
                 if err != nil </span><span class="cov5" title="27">{
                         log.Printf("Failed to render OGC API Features part 5 Schema for collection %s: %v", collection.ID, err)
@@ -7480,8 +7490,12 @@ func renderSchemas(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource
                         ),
                         engine.NewTemplateKey(schemaHTML,
                                 engine.WithInstanceName(collection.ID),
-                        ))</span>
+                        ),
+                )
+
+                schemasByCollection[collection.ID] = *schema</span>
         }
+        <span class="cov6" title="85">return schemasByCollection</span>
 }
 
 func getCollectionTitleAndDesc(collection config.GeoSpatialCollection) (string, *string) <span class="cov7" title="166">{
