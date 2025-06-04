@@ -1725,7 +1725,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1046">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1055">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1750,7 +1750,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5384,15 +5384,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="133">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="100">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="55">{
+        if !ok </span><span class="cov8" title="53">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="53">c.cache.Add(query, stmt)
+                <span class="cov8" title="51">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="45">return cachedStmt, nil</span>
+        <span class="cov8" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -7438,7 +7438,7 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="41">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="41">{
+                <span class="cov6" title="41">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="42">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="41">result[k.collectionID] = propertyFilters</span>
@@ -7884,7 +7884,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov6" title="65">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov6" title="64">{
+        for name := range configuredPropertyFilters </span><span class="cov6" title="65">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
