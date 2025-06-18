@@ -147,7 +147,7 @@
 				
 				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/domain/relation.go (90.0%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/domain/schema.go (97.9%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/domain/schema.go (98.0%)</option>
 				
 				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
@@ -1729,7 +1729,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1754,7 +1754,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5451,15 +5451,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="136">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="102">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="55">{
+        if !ok </span><span class="cov8" title="54">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="53">c.cache.Add(query, stmt)
+                <span class="cov8" title="52">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="47">return cachedStmt, nil</span>
+        <span class="cov8" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -6214,8 +6214,8 @@ func NewFeatureRelation(name, externalFidColumn string, collectionNames []string
 // newFeatureRelationName derive name of the feature relation.
 //
 // In the datasource we have fields named 'foobar_external_fid' or 'foobar_sometext_external_fid' containing UUID's to
-// features in the 'foobar' collection. The feature relation field name will be 'foobar' or 'foobar_sometext'. This is
-// the name of expose in the feature data (GeoJSON) and the schema (JSON-Schema).
+// features in the 'foobar' collection. The field containing this relation will be named 'foobar' or 'foobar_sometext'.
+// This name will appear in the feature data (GeoJSON) and the schema (JSON-Schema) to represent the feature relation.
 func newFeatureRelationName(name string, externalFidColumn string) string <span class="cov4" title="27">{
         regex, _ := regexp.Compile(regexRemoveSeparators + externalFidColumn + regexRemoveSeparators)
         return regex.ReplaceAllString(name, "")
@@ -6263,6 +6263,7 @@ func findReferencedCollection(collectionNames []string, name string) string <spa
 
 import (
         "errors"
+        "fmt"
         "log"
         "slices"
         "strings"
@@ -6316,23 +6317,23 @@ type Schema struct {
         Fields []Field
 }
 
-func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, error) <span class="cov6" title="263">{
+func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, error) <span class="cov6" title="264">{
         publicFields := make([]Field, 0, len(fields))
         nrOfGeomsFound := 0
 
-        for _, field := range fields </span><span class="cov9" title="6246">{
+        for _, field := range fields </span><span class="cov9" title="6248">{
                 if field.Name == "" </span><span class="cov1" title="1">{
                         return nil, errors.New("empty field name found, field name is required")
                 }</span>
-                <span class="cov9" title="6245">if field.Type == "" </span><span class="cov1" title="1">{
+                <span class="cov9" title="6247">if field.Type == "" </span><span class="cov1" title="1">{
                         return nil, errors.New("empty field type found, field type is required")
                 }</span>
                 // Don't include internal/non-public fields in schema
-                <span class="cov9" title="6244">if slices.Contains(fieldsToSkip, strings.ToLower(field.Name)) </span><span class="cov7" title="869">{
+                <span class="cov9" title="6246">if slices.Contains(fieldsToSkip, strings.ToLower(field.Name)) </span><span class="cov7" title="869">{
                         continue</span>
                 }
                 // Don't allow multiple geometries. OAF Part 5 does support multiple geometries, but GeoPackage and GeoJSON don't
-                <span class="cov9" title="5375">if slices.Contains(geometryTypes, strings.ToLower(field.Type)) </span><span class="cov6" title="235">{
+                <span class="cov8" title="5377">if slices.Contains(geometryTypes, strings.ToLower(field.Type)) </span><span class="cov6" title="236">{
                         nrOfGeomsFound++
                         if nrOfGeomsFound &gt; 1 </span><span class="cov1" title="1">{
                                 return nil, errors.New("more than one geometry field found! Currently only a single geometry " +
@@ -6340,22 +6341,17 @@ func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, er
                         }</span>
                 }
 
-                <span class="cov9" title="5374">field.IsFid = field.Name == fidColumn
+                <span class="cov8" title="5376">field.IsFid = field.Name == fidColumn
                 field.IsExternalFid = field.Name == externalFidColumn
 
                 publicFields = append(publicFields, field)</span>
         }
-        <span class="cov6" title="260">return &amp;Schema{publicFields}, nil</span>
-}
 
-// HasExternalFid convenience function to check if this schema defines an external feature ID
-func (s Schema) HasExternalFid() bool <span class="cov7" title="622">{
-        for _, field := range s.Fields </span><span class="cov10" title="14600">{
-                if field.IsExternalFid </span><span class="cov6" title="229">{
-                        return true
-                }</span>
-        }
-        <span class="cov6" title="393">return false</span>
+        <span class="cov6" title="261">schema := &amp;Schema{publicFields}
+        if externalFidColumn != "" &amp;&amp; !schema.HasExternalFid() </span><span class="cov1" title="1">{
+                return nil, fmt.Errorf("external feature ID column '%s' configured but not found in schema", externalFidColumn)
+        }</span>
+        <span class="cov6" title="260">return schema, nil</span>
 }
 
 // IsDate convenience function to check if the given field is a Date
@@ -6363,6 +6359,16 @@ func (s Schema) IsDate(field string) bool <span class="cov5" title="140">{
         f := s.findField(field)
         return f.ToTypeFormat().Format == formatDateOnly
 }</span>
+
+// HasExternalFid convenience function to check if this schema defines an external feature ID
+func (s Schema) HasExternalFid() bool <span class="cov7" title="694">{
+        for _, field := range s.Fields </span><span class="cov10" title="17250">{
+                if field.IsExternalFid </span><span class="cov6" title="300">{
+                        return true
+                }</span>
+        }
+        <span class="cov6" title="394">return false</span>
+}
 
 func (s Schema) findField(name string) Field <span class="cov5" title="140">{
         for _, f := range s.Fields </span><span class="cov6" title="552">{
@@ -6436,7 +6442,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10240">{
         case geometryType, geometryCollectionType:<span class="cov5" title="100">
                 // From OAF Part 5: the following special value is supported: "geometry-any" as the wildcard for any geometry type
                 return TypeFormat{Type: normalizedType, Format: "geometry-any"}</span>
-        case pointType, linestringType, polygonType, multipointType, multilinestringType, multipolygonType:<span class="cov6" title="218">
+        case pointType, linestringType, polygonType, multipointType, multilinestringType, multipolygonType:<span class="cov5" title="218">
                 // From OAF Part 5: Each spatial property SHALL include a "format" member with a string value "geometry",
                 // followed by a hyphen, followed by the name of the geometry type in lower case
                 return TypeFormat{Type: normalizedType, Format: "geometry-" + normalizedType}</span>
@@ -8020,7 +8026,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="16">{
-        for param := range f.params </span><span class="cov5" title="19">{
+        for param := range f.params </span><span class="cov5" title="20">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="1">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -8139,7 +8145,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="70">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="71">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="70">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
