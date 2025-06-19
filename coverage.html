@@ -125,7 +125,7 @@
 				
 				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (85.1%)</option>
 				
-				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (84.3%)</option>
+				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (84.1%)</option>
 				
 				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/stmtcache.go (100.0%)</option>
 				
@@ -1729,7 +1729,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1754,7 +1754,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="760">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5393,13 +5393,14 @@ func readSchema(db *sqlx.DB, table featureTable, fidColumn, externalFidColumn st
         }</span>
 
         <span class="cov6" title="235">if schemaExtension </span><span class="cov2" title="6">{
-                query = fmt.Sprintf("select a.name, a.type, a.\"notnull\", IFNULL(b.description, '') from pragma_table_info('%[1]s') a LEFT JOIN gpkg_data_columns b ON b.column_name = a.name AND b.table_name='%[1]s'", table.TableName)
+                query = fmt.Sprintf("select a.name, a.type, a.\"notnull\", ifnull(b.description, '') "+
+                        "from pragma_table_info('%[1]s') a "+
+                        "left join gpkg_data_columns b on b.column_name = a.name and b.table_name='%[1]s'", table.TableName)
         }</span> else<span class="cov6" title="229"> {
                 query = fmt.Sprintf("select name, type, \"notnull\" from pragma_table_info('%s')", table.TableName)
         }</span>
 
         <span class="cov6" title="235">rows, err := db.Queryx(query)
-
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -5412,7 +5413,6 @@ func readSchema(db *sqlx.DB, table featureTable, fidColumn, externalFidColumn st
                         err = rows.Scan(&amp;colName, &amp;colType, &amp;colNotNull, &amp;colDescription)
                 }</span> else<span class="cov9" title="6221"> {
                         err = rows.Scan(&amp;colName, &amp;colType, &amp;colNotNull)
-                        colDescription = ""
                 }</span>
                 <span class="cov10" title="6341">if err != nil </span><span class="cov0" title="0">{
                         return nil, err
@@ -6441,14 +6441,14 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10425">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10423">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8939">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8937">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="595">
                 return TypeFormat{Type: "integer"}</span>
@@ -7617,10 +7617,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="44">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="87">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="85">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="651">{
-                                if fc.Name == field.Name </span><span class="cov7" title="86">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="638">{
+                                if fc.Name == field.Name </span><span class="cov7" title="84">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -7632,12 +7632,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="87">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="85">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="43">{
+                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="44">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="43">result[k.collectionID] = propertyFilters</span>
@@ -8175,7 +8175,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="70">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="70">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="71">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
