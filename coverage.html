@@ -125,7 +125,7 @@
 				
 				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (85.1%)</option>
 				
-				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (84.1%)</option>
+				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (85.1%)</option>
 				
 				<option value="file36">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/stmtcache.go (100.0%)</option>
 				
@@ -1729,7 +1729,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1754,7 +1754,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="760">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5229,27 +5229,27 @@ type featureTable struct {
 // available filters, etc. from the GeoPackage. Terminates on failure.
 func readMetadata(db *sqlx.DB, collections config.GeoSpatialCollections, fidColumn, externalFidColumn string) (
         featureTableByCollectionID map[string]*featureTable,
-        propertyFiltersByCollectionID map[string]ds.PropertyFiltersWithAllowedValues) <span class="cov5" title="129">{
+        propertyFiltersByCollectionID map[string]ds.PropertyFiltersWithAllowedValues) <span class="cov6" title="129">{
 
         metadata, err := readDriverMetadata(db)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov5" title="129">log.Println(metadata)
+        <span class="cov6" title="129">log.Println(metadata)
 
         featureTableByCollectionID, err = readGpkgContents(collections, db, fidColumn, externalFidColumn)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov5" title="129">propertyFiltersByCollectionID, err = readPropertyFiltersWithAllowedValues(featureTableByCollectionID, collections, db)
+        <span class="cov6" title="129">propertyFiltersByCollectionID, err = readPropertyFiltersWithAllowedValues(featureTableByCollectionID, collections, db)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
-        <span class="cov5" title="129">return</span>
+        <span class="cov6" title="129">return</span>
 }
 
 // Read metadata about gpkg and sqlite driver
-func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov5" title="129">{
+func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov6" title="129">{
         type pragma struct {
                 UserVersion string `db:"user_version"`
         }
@@ -5268,13 +5268,13 @@ spatialite_target_cpu() as arch`).StructScan(&amp;m)
                 return "", fmt.Errorf("failed to connect with GeoPackage: %w", err)
         }</span>
 
-        <span class="cov5" title="129">var gpkgVersion pragma
+        <span class="cov6" title="129">var gpkgVersion pragma
         _ = db.QueryRowx(`pragma user_version`).StructScan(&amp;gpkgVersion)
         if gpkgVersion.UserVersion == "" </span><span class="cov0" title="0">{
                 gpkgVersion.UserVersion = "unknown"
         }</span>
 
-        <span class="cov5" title="129">return fmt.Sprintf("geopackage version: %s, sqlite version: %s, spatialite version: %s on %s",
+        <span class="cov6" title="129">return fmt.Sprintf("geopackage version: %s, sqlite version: %s, spatialite version: %s on %s",
                 gpkgVersion.UserVersion, m.Sqlite, m.Spatialite, m.Arch), nil</span>
 }
 
@@ -5283,7 +5283,7 @@ spatialite_target_cpu() as arch`).StructScan(&amp;m)
 // 'table_name' column. Also, in case there's no exact match between 'collection ID' and 'table_name' we use
 // the explicitly configured table name (from the YAML config).
 func readGpkgContents(collections config.GeoSpatialCollections, db *sqlx.DB,
-        fidColumn, externalFidColumn string) (map[string]*featureTable, error) <span class="cov5" title="129">{
+        fidColumn, externalFidColumn string) (map[string]*featureTable, error) <span class="cov6" title="129">{
 
         query := `
 select
@@ -5298,50 +5298,51 @@ where
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to retrieve gpkg_contents using query: %v\n, error: %w", query, err)
         }</span>
-        <span class="cov5" title="129">defer rows.Close()
+        <span class="cov6" title="129">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov6" title="129">defer rows.Close()
 
         result := make(map[string]*featureTable, 10)
         for rows.Next() </span><span class="cov6" title="235">{
-                row := featureTable{}
-                if err = rows.StructScan(&amp;row); err != nil </span><span class="cov0" title="0">{
+                table := featureTable{}
+                if err = rows.StructScan(&amp;table); err != nil </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("failed to read gpkg_contents record, error: %w", err)
                 }</span>
-                <span class="cov6" title="235">if row.TableName == "" </span><span class="cov0" title="0">{
+                <span class="cov6" title="235">if table.TableName == "" </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("feature table name is blank, error: %w", err)
                 }</span>
-                <span class="cov6" title="235">row.Schema, err = readSchema(db, row, fidColumn, externalFidColumn, collections)
-                if err != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("failed to read schema for table %s, error: %w", row.TableName, err)
-                }</span>
-
-                <span class="cov6" title="235">for _, collection := range collections </span><span class="cov7" title="485">{
-                        if row.TableName == collection.ID </span><span class="cov4" title="47">{
-                                result[collection.ID] = &amp;row
-                        }</span> else<span class="cov7" title="438"> if hasMatchingTableName(collection, row) </span><span class="cov6" title="143">{
-                                result[collection.ID] = &amp;row
+                <span class="cov6" title="235">hasCollection := false
+                for _, collection := range collections </span><span class="cov7" title="485">{
+                        if table.TableName == collection.ID </span><span class="cov5" title="47">{
+                                result[collection.ID] = &amp;table
+                                hasCollection = true
+                        }</span> else<span class="cov7" title="438"> if hasMatchingTableName(collection, table) </span><span class="cov6" title="143">{
+                                result[collection.ID] = &amp;table
+                                hasCollection = true
                         }</span>
                 }
+                <span class="cov6" title="235">if !hasCollection </span><span class="cov5" title="84">{
+                        log.Printf("Warning: table %s is present in GeoPackage but not configured as a collection", table.TableName)
+                }</span>
         }
-
-        <span class="cov5" title="129">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov5" title="129">if len(result) == 0 </span><span class="cov0" title="0">{
+        <span class="cov6" title="129">if len(result) == 0 </span><span class="cov0" title="0">{
                 return nil, errors.New("no records for 'features' found in gpkg_contents and/or gpkg_geometry_columns")
         }</span>
-        <span class="cov5" title="129">uniqueTables := make(map[string]struct{})
-        for _, table := range result </span><span class="cov6" title="190">{
-                uniqueTables[table.TableName] = struct{}{}
-        }</span>
-        <span class="cov5" title="129">if len(uniqueTables) != len(result) </span><span class="cov4" title="38">{
-                log.Printf("Warning: found %d unique table names for %d collections, "+
-                        "usually each collection is backed by its own unique table\n", len(uniqueTables), len(result))
-        }</span>
-        <span class="cov5" title="129">return result, nil</span>
+
+        <span class="cov6" title="129">for _, table := range result </span><span class="cov6" title="190">{
+                table.Schema, err = readSchema(db, *table, fidColumn, externalFidColumn, collections)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to read schema for table %s, error: %w", table.TableName, err)
+                }</span>
+        }
+
+        <span class="cov6" title="129">validateUniqueness(result)
+        return result, nil</span>
 }
 
 func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*featureTable,
-        collections config.GeoSpatialCollections, db *sqlx.DB) (map[string]ds.PropertyFiltersWithAllowedValues, error) <span class="cov5" title="129">{
+        collections config.GeoSpatialCollections, db *sqlx.DB) (map[string]ds.PropertyFiltersWithAllowedValues, error) <span class="cov6" title="129">{
 
         result := make(map[string]ds.PropertyFiltersWithAllowedValues)
         for _, collection := range collections </span><span class="cov6" title="221">{
@@ -5376,49 +5377,51 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*feat
                         }
                 }
         }
-        <span class="cov5" title="129">return result, nil</span>
+        <span class="cov6" title="129">return result, nil</span>
 }
 
-func readSchema(db *sqlx.DB, table featureTable, fidColumn, externalFidColumn string, collections config.GeoSpatialCollections) (*d.Schema, error) <span class="cov6" title="235">{
-        var query string
+func readSchema(db *sqlx.DB, table featureTable, fidColumn, externalFidColumn string,
+        collections config.GeoSpatialCollections) (*d.Schema, error) <span class="cov6" title="190">{
+
         collectionNames := make([]string, 0, len(collections))
-        for _, collection := range collections </span><span class="cov7" title="485">{
+        for _, collection := range collections </span><span class="cov7" title="382">{
                 collectionNames = append(collectionNames, collection.ID)
         }</span>
 
-        // if table gpkg_data_columns is included in geopackage, use it's description field to supplement the schema.
-        <span class="cov6" title="235">schemaExtension, err := hasSchemaExtension(db)
+        // if table "gpkg_data_columns" is included in geopackage, use its description field to supplement the schema.
+        <span class="cov6" title="190">schemaExtension, err := hasSchemaExtension(db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov6" title="235">if schemaExtension </span><span class="cov2" title="6">{
+        <span class="cov6" title="190">var query string
+        if schemaExtension </span><span class="cov2" title="4">{
                 query = fmt.Sprintf("select a.name, a.type, a.\"notnull\", ifnull(b.description, '') "+
                         "from pragma_table_info('%[1]s') a "+
                         "left join gpkg_data_columns b on b.column_name = a.name and b.table_name='%[1]s'", table.TableName)
-        }</span> else<span class="cov6" title="229"> {
+        }</span> else<span class="cov6" title="186"> {
                 query = fmt.Sprintf("select name, type, \"notnull\" from pragma_table_info('%s')", table.TableName)
         }</span>
 
-        <span class="cov6" title="235">rows, err := db.Queryx(query)
+        <span class="cov6" title="190">rows, err := db.Queryx(query)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov6" title="235">defer rows.Close()
+        <span class="cov6" title="190">defer rows.Close()
 
         fields := make([]d.Field, 0)
-        for rows.Next() </span><span class="cov10" title="6341">{
+        for rows.Next() </span><span class="cov10" title="5630">{
                 var colName, colType, colNotNull, colDescription string
-                if schemaExtension </span><span class="cov5" title="120">{
+                if schemaExtension </span><span class="cov5" title="80">{
                         err = rows.Scan(&amp;colName, &amp;colType, &amp;colNotNull, &amp;colDescription)
-                }</span> else<span class="cov9" title="6221"> {
+                }</span> else<span class="cov9" title="5550"> {
                         err = rows.Scan(&amp;colName, &amp;colType, &amp;colNotNull)
                 }</span>
-                <span class="cov10" title="6341">if err != nil </span><span class="cov0" title="0">{
+                <span class="cov10" title="5630">if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
 
-                <span class="cov10" title="6341">fields = append(fields, d.Field{
+                <span class="cov10" title="5630">fields = append(fields, d.Field{
                         Name:              colName,
                         Type:              colType,
                         Description:       colDescription,
@@ -5427,11 +5430,11 @@ func readSchema(db *sqlx.DB, table featureTable, fidColumn, externalFidColumn st
                         FeatureRelation:   d.NewFeatureRelation(colName, externalFidColumn, collectionNames),
                 })</span>
         }
-        <span class="cov6" title="235">schema, err := d.NewSchema(fields, fidColumn, externalFidColumn)
+        <span class="cov6" title="190">schema, err := d.NewSchema(fields, fidColumn, externalFidColumn)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov6" title="235">return schema, nil</span>
+        <span class="cov6" title="190">return schema, nil</span>
 }
 
 func hasMatchingTableName(collection config.GeoSpatialCollection, row featureTable) bool <span class="cov7" title="438">{
@@ -5439,13 +5442,24 @@ func hasMatchingTableName(collection config.GeoSpatialCollection, row featureTab
                 row.TableName == *collection.Features.TableName
 }</span>
 
-func hasSchemaExtension(db *sqlx.DB) (bool, error) <span class="cov6" title="235">{
+func hasSchemaExtension(db *sqlx.DB) (bool, error) <span class="cov6" title="190">{
         var hasExtension bool
-        err := db.Get(&amp;hasExtension, "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type='table' AND name=?);", "gpkg_data_columns")
+        err := db.Get(&amp;hasExtension, "select exists (select 1 from sqlite_master where type='table' and name='gpkg_data_columns')")
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
-        <span class="cov6" title="235">return hasExtension, nil</span>
+        <span class="cov6" title="190">return hasExtension, nil</span>
+}
+
+func validateUniqueness(result map[string]*featureTable) <span class="cov6" title="129">{
+        uniqueTables := make(map[string]struct{})
+        for _, table := range result </span><span class="cov6" title="190">{
+                uniqueTables[table.TableName] = struct{}{}
+        }</span>
+        <span class="cov6" title="129">if len(uniqueTables) != len(result) </span><span class="cov4" title="38">{
+                log.Printf("Warning: found %d unique table names for %d collections, "+
+                        "usually each collection is backed by its own unique table\n", len(uniqueTables), len(result))
+        }</span>
 }
 </pre>
 		
@@ -5481,15 +5495,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="138">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="102">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="55">{
+        if !ok </span><span class="cov8" title="54">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="53">c.cache.Add(query, stmt)
+                <span class="cov8" title="52">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="47">return cachedStmt, nil</span>
+        <span class="cov8" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -5650,19 +5664,19 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="7">{
 }
 
 // Before callback prior to execution of the given SQL query
-func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="1224">{
+func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="1134">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
 // After callback once execution of the given SQL query is done
-func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="1224">{
+func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="1134">{
         start := ctx.Value(sqlContextKey).(time.Time)
         timeSpent := time.Since(start)
         if timeSpent &gt; s.SlowQueryTime || s.LogSQL </span><span class="cov1" title="2">{
                 query = replaceBindVars(query, args)
                 log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
-        <span class="cov10" title="1224">return ctx, nil</span>
+        <span class="cov10" title="1134">return ctx, nil</span>
 }
 
 // replaceBindVars replaces '?' bind vars in order to log a complete query
@@ -5911,7 +5925,8 @@ func MapRowsToFeatures(ctx context.Context, rows *sqlx.Rows, fidColumn string, e
                         return result, nil, err
                 }</span>
                 <span class="cov6" title="239">feature := &amp;Feature{Properties: NewFeatureProperties(propertiesOrder)}
-                np, err := mapColumnsToFeature(ctx, firstRow, feature, columns, values, fidColumn, externalFidColumn, geomColumn, schema, mapGeom, mapRel)
+                np, err := mapColumnsToFeature(ctx, firstRow, feature, columns, values, fidColumn,
+                        externalFidColumn, geomColumn, schema, mapGeom, mapRel)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
                 }</span> else<span class="cov6" title="239"> if firstRow </span><span class="cov5" title="60">{
@@ -6230,8 +6245,8 @@ type FeatureRelation struct {
         CollectionID string
 }
 
-func NewFeatureRelation(name, externalFidColumn string, collectionNames []string) *FeatureRelation <span class="cov9" title="6349">{
-        if !isFeatureRelation(name, externalFidColumn) </span><span class="cov9" title="6334">{
+func NewFeatureRelation(name, externalFidColumn string, collectionNames []string) *FeatureRelation <span class="cov9" title="5638">{
+        if !isFeatureRelation(name, externalFidColumn) </span><span class="cov9" title="5623">{
                 return nil
         }</span>
         <span class="cov3" title="15">relationName := newFeatureRelationName(name, externalFidColumn)
@@ -6258,11 +6273,11 @@ func newFeatureRelationName(name string, externalFidColumn string) string <span 
 //
 // Meaning data sources should be pre-populated with a 'foobar_external_fid' field containing UUIDs of other features.
 // Creating these fields in the data source is beyond the scope of this application.
-func isFeatureRelation(columnName string, externalFidColumn string) bool <span class="cov10" title="11491">{
-        if externalFidColumn == "" || columnName == externalFidColumn </span><span class="cov8" title="3478">{
+func isFeatureRelation(columnName string, externalFidColumn string) bool <span class="cov10" title="10780">{
+        if externalFidColumn == "" || columnName == externalFidColumn </span><span class="cov8" title="2445">{
                 return false
         }</span>
-        <span class="cov9" title="8013">return strings.Contains(columnName, externalFidColumn)</span>
+        <span class="cov9" title="8335">return strings.Contains(columnName, externalFidColumn)</span>
 }
 
 func findReferencedCollection(collectionNames []string, name string) string <span class="cov3" title="15">{
@@ -6347,23 +6362,23 @@ type Schema struct {
         Fields []Field
 }
 
-func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, error) <span class="cov6" title="270">{
+func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, error) <span class="cov5" title="225">{
         publicFields := make([]Field, 0, len(fields))
         nrOfGeomsFound := 0
 
-        for _, field := range fields </span><span class="cov9" title="6368">{
+        for _, field := range fields </span><span class="cov8" title="5657">{
                 if field.Name == "" </span><span class="cov1" title="1">{
                         return nil, errors.New("empty field name found, field name is required")
                 }</span>
-                <span class="cov9" title="6367">if field.Type == "" </span><span class="cov1" title="1">{
+                <span class="cov8" title="5656">if field.Type == "" </span><span class="cov1" title="1">{
                         return nil, errors.New("empty field type found, field type is required")
                 }</span>
                 // Don't include internal/non-public fields in schema
-                <span class="cov9" title="6366">if slices.Contains(fieldsToSkip, strings.ToLower(field.Name)) </span><span class="cov7" title="893">{
+                <span class="cov8" title="5655">if slices.Contains(fieldsToSkip, strings.ToLower(field.Name)) </span><span class="cov7" title="713">{
                         continue</span>
                 }
                 // Don't allow multiple geometries. OAF Part 5 does support multiple geometries, but GeoPackage and GeoJSON don't
-                <span class="cov8" title="5473">if slices.Contains(geometryTypes, strings.ToLower(field.Type)) </span><span class="cov6" title="242">{
+                <span class="cov8" title="4942">if slices.Contains(geometryTypes, strings.ToLower(field.Type)) </span><span class="cov5" title="197">{
                         nrOfGeomsFound++
                         if nrOfGeomsFound &gt; 1 </span><span class="cov1" title="1">{
                                 return nil, errors.New("more than one geometry field found! Currently only a single geometry " +
@@ -6371,17 +6386,17 @@ func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, er
                         }</span>
                 }
 
-                <span class="cov8" title="5472">field.IsFid = field.Name == fidColumn
+                <span class="cov8" title="4941">field.IsFid = field.Name == fidColumn
                 field.IsExternalFid = field.Name == externalFidColumn
 
                 publicFields = append(publicFields, field)</span>
         }
 
-        <span class="cov6" title="267">schema := &amp;Schema{publicFields}
+        <span class="cov5" title="222">schema := &amp;Schema{publicFields}
         if externalFidColumn != "" &amp;&amp; !schema.HasExternalFid() </span><span class="cov1" title="1">{
                 return nil, fmt.Errorf("external feature ID column '%s' configured but not found in schema", externalFidColumn)
         }</span>
-        <span class="cov6" title="266">return schema, nil</span>
+        <span class="cov5" title="221">return schema, nil</span>
 }
 
 // IsDate convenience function to check if the given field is a Date
@@ -6391,9 +6406,9 @@ func (s Schema) IsDate(field string) bool <span class="cov5" title="140">{
 }</span>
 
 // HasExternalFid convenience function to check if this schema defines an external feature ID
-func (s Schema) HasExternalFid() bool <span class="cov7" title="710">{
-        for _, field := range s.Fields </span><span class="cov10" title="17506">{
-                if field.IsExternalFid </span><span class="cov6" title="300">{
+func (s Schema) HasExternalFid() bool <span class="cov7" title="717">{
+        for _, field := range s.Fields </span><span class="cov10" title="17807">{
+                if field.IsExternalFid </span><span class="cov6" title="307">{
                         return true
                 }</span>
         }
@@ -6441,14 +6456,14 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10423">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10424">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8937">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8938">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="595">
                 return TypeFormat{Type: "integer"}</span>
@@ -7617,10 +7632,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="44">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="85">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="86">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="638">{
-                                if fc.Name == field.Name </span><span class="cov7" title="84">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="642">{
+                                if fc.Name == field.Name </span><span class="cov7" title="85">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -7632,7 +7647,7 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="85">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="86">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -8056,7 +8071,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="16">{
-        for param := range f.params </span><span class="cov5" title="20">{
+        for param := range f.params </span><span class="cov5" title="19">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="1">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -8175,7 +8190,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="70">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="71">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="70">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
