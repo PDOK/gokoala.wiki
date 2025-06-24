@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/PDOK/gokoala/config/ogcapi_features.go (80.0%)</option>
 				
-				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.6%)</option>
+				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.7%)</option>
 				
 				<option value="file10">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -1729,7 +1729,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1054">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1754,7 +1754,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="772">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -1873,10 +1873,12 @@ func validateTileProjections(tiles *OgcAPITiles) error <span class="cov6" title=
                 }
         }
         <span class="cov6" title="60">for _, collection := range tiles.Collections </span><span class="cov5" title="32">{
-                for _, srs := range collection.Tiles.GeoDataTiles.SupportedSrs </span><span class="cov5" title="46">{
-                        if _, ok := AllTileProjections[srs.Srs]; !ok </span><span class="cov0" title="0">{
-                                errMessages = append(errMessages, fmt.Sprintf("validation failed for srs '%s'; srs is not supported", srs.Srs))
-                        }</span>
+                if collection.Tiles != nil </span><span class="cov5" title="32">{
+                        for _, srs := range collection.Tiles.GeoDataTiles.SupportedSrs </span><span class="cov5" title="46">{
+                                if _, ok := AllTileProjections[srs.Srs]; !ok </span><span class="cov0" title="0">{
+                                        errMessages = append(errMessages, fmt.Sprintf("validation failed for srs '%s'; srs is not supported", srs.Srs))
+                                }</span>
+                        }
                 }
         }
         <span class="cov6" title="60">if len(errMessages) &gt; 0 </span><span class="cov1" title="1">{
@@ -6466,14 +6468,14 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10423">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10424">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8937">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8938">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="595">
                 return TypeFormat{Type: "integer"}</span>
@@ -7642,10 +7644,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="44">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="85">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="86">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="638">{
-                                if fc.Name == field.Name </span><span class="cov7" title="84">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="642">{
+                                if fc.Name == field.Name </span><span class="cov7" title="85">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -7657,12 +7659,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="85">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="86">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="44">{
+                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="43">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="43">result[k.collectionID] = propertyFilters</span>
@@ -8200,7 +8202,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="70">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="71">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="70">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
