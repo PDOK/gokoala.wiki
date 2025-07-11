@@ -163,7 +163,7 @@
 				
 				<option value="file53">github.com/PDOK/gokoala/internal/ogc/features/json.go (85.7%)</option>
 				
-				<option value="file54">github.com/PDOK/gokoala/internal/ogc/features/main.go (80.9%)</option>
+				<option value="file54">github.com/PDOK/gokoala/internal/ogc/features/main.go (92.3%)</option>
 				
 				<option value="file55">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (92.3%)</option>
 				
@@ -1745,7 +1745,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1770,7 +1770,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="770">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5666,15 +5666,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="138">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="102">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="56">{
+        if !ok </span><span class="cov8" title="55">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="54">c.cache.Add(query, stmt)
+                <span class="cov8" title="53">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov8" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -6627,14 +6627,14 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10424">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10425">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="139">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8938">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="8939">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="595">
                 return TypeFormat{Type: "integer"}</span>
@@ -7522,6 +7522,7 @@ import (
         "fmt"
         "log"
         "net/http"
+        "sync"
 
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
@@ -7623,25 +7624,42 @@ func createDatasources(e *engine.Engine) map[datasourceKey]ds.Datasource <span c
 }
 
 func determineAxisOrder(datasources map[datasourceKey]ds.Datasource) map[int]domain.AxisOrder <span class="cov8" title="90">{
-        // TODO: disable swapping x/y axis until https://github.com/PDOK/gokoala/pull/312 is resolved.
-        if true </span><span class="cov8" title="90">{
-                return map[int]domain.AxisOrder{}
-        }</span>
-        <span class="cov0" title="0">log.Println("start determining axis order for all configured CRS's")
+        log.Println("start determining axis order for all configured CRS's")
         order := map[int]domain.AxisOrder{
                 domain.WGS84SRID: domain.AxisOrderXY, // We know CRS84 is XY, see https://spatialreference.org/ref/ogc/CRS84/
         }
-        for key := range datasources </span><span class="cov0" title="0">{
-                if _, ok := order[key.srid]; !ok </span><span class="cov0" title="0">{
-                        axisOrder, err := GetAxisOrder(domain.SRID(key.srid))
-                        if err != nil </span><span class="cov0" title="0">{
-                                log.Printf("Warning: failed to determine whether EPSG:%d needs "+
-                                        "swap of X/Y axis: %v. Defaulting to XY order.", key.srid, err)
-                        }</span>
-                        <span class="cov0" title="0">order[key.srid] = axisOrder</span>
+
+        var mu sync.Mutex
+        var wg sync.WaitGroup
+        for key := range datasources </span><span class="cov10" title="214">{
+                mu.Lock()
+                _, exists := order[key.srid]
+                mu.Unlock()
+
+                if !exists </span><span class="cov7" title="36">{
+                        wg.Add(1)
+
+                        // use goroutine to avoid blocking on GetAxisOrder(). The mutex is necessary
+                        // to avoid race conditions on the map.
+                        go func() </span><span class="cov7" title="36">{
+                                defer wg.Done()
+
+                                axisOrder, err := GetAxisOrder(domain.SRID(key.srid))
+                                if err != nil </span><span class="cov7" title="36">{
+                                        log.Printf("Warning: failed to determine whether EPSG:%d needs "+
+                                                "swap of X/Y axis: %v. Defaulting to XY order.", key.srid, err)
+                                        axisOrder = domain.AxisOrderXY
+                                }</span>
+
+                                <span class="cov7" title="36">mu.Lock()
+                                order[key.srid] = axisOrder
+                                mu.Unlock()</span>
+                        }()
                 }
         }
-        <span class="cov0" title="0">log.Println("done determining axis order for all configured CRS's")
+        <span class="cov8" title="90">wg.Wait()
+
+        log.Println("done determining axis order for all configured CRSs")
         return order</span>
 }
 
@@ -7803,10 +7821,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="44">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="86">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="87">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="642">{
-                                if fc.Name == field.Name </span><span class="cov7" title="85">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="651">{
+                                if fc.Name == field.Name </span><span class="cov7" title="86">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -7818,12 +7836,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="86">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="87">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="44">{
+                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="43">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="43">result[k.collectionID] = propertyFilters</span>
@@ -7863,40 +7881,40 @@ type ProjInfo struct {
 }
 
 // GetAxisOrder return XY or YX axis order for the given SRID
-func GetAxisOrder(srid domain.SRID) (domain.AxisOrder, error) <span class="cov10" title="8">{
+func GetAxisOrder(srid domain.SRID) (domain.AxisOrder, error) <span class="cov10" title="44">{
         epsgCode := fmt.Sprintf("%s%d", domain.EPSGPrefix, srid)
         info, err := execProjInfo(epsgCode)
-        if err != nil </span><span class="cov7" title="5">{
+        if err != nil </span><span class="cov9" title="41">{
                 return -1, err
         }</span>
         // east/north == XY, north/east == YX.
-        <span class="cov5" title="3">if info.CoordinateSystem.Axis[0].Direction == "north" </span><span class="cov1" title="1">{
+        <span class="cov3" title="3">if info.CoordinateSystem.Axis[0].Direction == "north" </span><span class="cov1" title="1">{
                 return domain.AxisOrderYX, nil
         }</span>
-        <span class="cov4" title="2">return domain.AxisOrderXY, nil</span>
+        <span class="cov2" title="2">return domain.AxisOrderXY, nil</span>
 }
 
-func execProjInfo(epsgCode string) (*ProjInfo, error) <span class="cov10" title="8">{
+func execProjInfo(epsgCode string) (*ProjInfo, error) <span class="cov10" title="44">{
         _, err := execLookPath(projInfoTool)
-        if err != nil </span><span class="cov1" title="1">{
+        if err != nil </span><span class="cov9" title="37">{
                 return nil, fmt.Errorf("%s command not found in PATH: %w", projInfoTool, err)
         }</span>
 
         // Run 'projinfo' and return output in PROJJSON format (https://proj.org/en/stable/specifications/projjson.html)
-        <span class="cov9" title="7">cmd := execCommand(projInfoTool, epsgCode, "-o", "projjson", "--single-line", "-q")
+        <span class="cov5" title="7">cmd := execCommand(projInfoTool, epsgCode, "-o", "projjson", "--single-line", "-q")
         output, err := cmd.Output()
         if err != nil </span><span class="cov1" title="1">{
                 return nil, fmt.Errorf("failed to execute %s command: %w", projInfoTool, err)
         }</span>
 
-        <span class="cov8" title="6">var projInfo ProjInfo
+        <span class="cov5" title="6">var projInfo ProjInfo
         if err := json.Unmarshal([]byte(strings.TrimSpace(string(output))), &amp;projInfo); err != nil </span><span class="cov1" title="1">{
                 return nil, fmt.Errorf("failed to parse %s output: %w", projInfoTool, err)
         }</span>
-        <span class="cov7" title="5">if len(projInfo.CoordinateSystem.Axis) &lt; 1 </span><span class="cov4" title="2">{
+        <span class="cov4" title="5">if len(projInfo.CoordinateSystem.Axis) &lt; 1 </span><span class="cov2" title="2">{
                 return nil, fmt.Errorf("invalid %s output: axis not found", projInfoTool)
         }</span>
-        <span class="cov5" title="3">return &amp;projInfo, nil</span>
+        <span class="cov3" title="3">return &amp;projInfo, nil</span>
 }
 </pre>
 		
@@ -8242,7 +8260,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="16">{
-        for param := range f.params </span><span class="cov5" title="19">{
+        for param := range f.params </span><span class="cov5" title="20">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="1">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
