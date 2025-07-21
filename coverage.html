@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.7%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/config/theme.go (75.0%)</option>
+				<option value="file10">github.com/PDOK/gokoala/config/theme.go (74.3%)</option>
 				
 				<option value="file11">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -278,7 +278,6 @@ var (
                 &amp;cli.StringFlag{
                         Name:     "theme-file",
                         Usage:    "reference to a (customized) YAML configuration file for the theme",
-                        Value:    "themes/pdok/theme.yaml",
                         Required: false,
                         EnvVars:  []string{"THEME_CONFIG"},
                 },
@@ -1745,7 +1744,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1054">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1770,7 +1769,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -1908,54 +1907,110 @@ func validateTileProjections(tiles *OgcAPITiles) error <span class="cov6" title=
 
 import (
         "fmt"
+        "html/template"
+        "log"
         "os"
         "path/filepath"
+
+        "dario.cat/mergo"
 
         "github.com/go-playground/validator/v10"
         "gopkg.in/yaml.v3"
 )
 
+const (
+        defaultThemeConfig = "themes/pdok/theme.yaml"
+)
+
 type Theme struct {
-        Logo  *ThemeLogo   `yaml:"logo,omitempty" json:"logo,omitempty" validate:"omitempty"`
-        Color *ThemeColors `yaml:"color,omitempty" json:"color,omitempty" validate:"omitempty"`
-        Path  string
+        Logo     *ThemeLogo     `yaml:"logo" json:"logo" validate:"required"`
+        Color    *ThemeColors   `yaml:"color" json:"color" validate:"required"`
+        Includes *ThemeIncludes `yaml:"includes" json:"includes"`
+        Path     string
 }
 
 type ThemeLogo struct {
-        Header    string `yaml:"header,omitempty" json:"header,omitempty" validate:"omitempty"`
-        Footer    string `yaml:"footer,omitempty" json:"footer,omitempty" validate:"omitempty"`
-        Opengraph string `yaml:"opengraph,omitempty" json:"opengraph,omitempty" validate:"omitempty"`
-        Favicon   string `yaml:"favicon,omitempty" json:"favicon,omitempty" validate:"omitempty"`
-        Favicon16 string `yaml:"favicon16,omitempty" json:"favicon16,omitempty" validate:"omitempty"`
-        Favicon32 string `yaml:"favicon32,omitempty" json:"favicon32,omitempty" validate:"omitempty"`
+        Header    string `yaml:"header" json:"header" validate:"required"`
+        Footer    string `yaml:"footer" json:"footer" validate:"required"`
+        Opengraph string `yaml:"opengraph" json:"opengraph" validate:"required"`
+        Favicon   string `yaml:"favicon" json:"favicon" validate:"required"`
+        Favicon16 string `yaml:"favicon16" json:"favicon16" validate:"required"`
+        Favicon32 string `yaml:"favicon32" json:"favicon32" validate:"required"`
 }
 
 type ThemeColors struct {
-        Primary   string `yaml:"primary,omitempty" json:"primary,omitempty" validate:"hexcolor,omitempty"`
-        Secondary string `yaml:"secondary,omitempty" json:"secondary,omitempty" validate:"hexcolor,omitempty"`
-        Link      string `yaml:"link,omitempty" json:"link,omitempty" validate:"hexcolor,omitempty"`
+        Primary   string `yaml:"primary" json:"primary" validate:"required,hexcolor"`
+        Secondary string `yaml:"secondary" json:"secondary" validate:"required,hexcolor"`
+        Link      string `yaml:"link" json:"link" validate:"required,hexcolor"`
 }
 
-func NewTheme(cfg string) (theme *Theme, err error) <span class="cov10" title="167">{
-        yamlData, err := os.ReadFile(cfg)
+type ThemeIncludes struct {
+        HTMLFile   string `yaml:"html"`
+        ParsedHTML template.HTML
+}
+
+func NewTheme(cfg string) (theme *Theme, err error) <span class="cov8" title="167">{
+        theme, err = getThemeFromFile(defaultThemeConfig)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("failed to read theme file %w", err)
+                return nil, err
         }</span>
 
-        <span class="cov10" title="167">err = yaml.Unmarshal(yamlData, &amp;theme)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("failed to unmarshal theme file, error: %w", err)
-        }</span>
+        <span class="cov8" title="167">var customTheme *Theme
+        if cfg != "" </span><span class="cov8" title="167">{
+                // If a custom theme is present, also fetch it
+                customTheme, err = getThemeFromFile(cfg)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                // Overwrite the basetheme
+                <span class="cov8" title="167">err = mergo.Merge(theme, customTheme, mergo.WithOverride)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatalf("ERROR: %v", err)
+                        return nil, err
+                }</span>
+        }
 
         // check 'validate' tags
-        <span class="cov10" title="167">v := validator.New()
+        <span class="cov8" title="167">v := validator.New()
         err = v.Struct(theme)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, formatValidationErr(err)
         }</span>
         // if valid, set theme location
-        <span class="cov10" title="167">theme.Path = filepath.Dir(cfg)
+        <span class="cov8" title="167">theme.Path = filepath.Dir(cfg)
+        theme.ParseHTML()
         return theme, nil</span>
+}
+
+func (t *Theme) ParseHTML() <span class="cov8" title="167">{
+        if t.Includes == nil </span><span class="cov0" title="0">{
+                t.Includes = &amp;ThemeIncludes{}
+        }</span>
+        <span class="cov8" title="167">path := filepath.Join(t.Path, t.Includes.HTMLFile)
+        content, err := os.ReadFile(path)
+        if err != nil </span><span class="cov8" title="167">{
+                log.Printf("failed to read html file %v", err)
+                t.Includes.ParsedHTML = ""
+                return
+        }</span>
+
+        // #nosec G203 - trusted html so no threat
+        <span class="cov0" title="0">t.Includes.ParsedHTML = template.HTML(content)</span>
+}
+
+func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov10" title="334">{
+        yamlData, err := os.ReadFile(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to read theme file %w", err)
+        }</span>
+
+        <span class="cov10" title="334">err = yaml.Unmarshal(yamlData, &amp;theme)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to unmarshal theme file, error: %w", err)
+        }</span>
+
+        <span class="cov10" title="334">return</span>
 }
 </pre>
 		
@@ -8389,7 +8444,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="71">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="71">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="70">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov4" title="13">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
