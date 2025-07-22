@@ -1769,7 +1769,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -5731,15 +5731,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="139">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="103">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="55">{
+        if !ok </span><span class="cov8" title="57">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="53">c.cache.Add(query, stmt)
+                <span class="cov8" title="55">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov8" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -6692,14 +6692,14 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10547">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="10549">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="142">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="9046">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="9048">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int8":<span class="cov6" title="599">
                 return TypeFormat{Type: "integer"}</span>
@@ -7886,10 +7886,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="44">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="85">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="87">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="638">{
-                                if fc.Name == field.Name </span><span class="cov7" title="84">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="651">{
+                                if fc.Name == field.Name </span><span class="cov7" title="86">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -7901,12 +7901,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="85">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="87">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="44">{
+                <span class="cov6" title="43">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="42">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="43">result[k.collectionID] = propertyFilters</span>
@@ -8325,7 +8325,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="16">{
-        for param := range f.params </span><span class="cov5" title="20">{
+        for param := range f.params </span><span class="cov5" title="19">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="1">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
