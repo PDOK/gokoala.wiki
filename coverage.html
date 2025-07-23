@@ -77,7 +77,7 @@
 				
 				<option value="file10">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.7%)</option>
 				
-				<option value="file11">github.com/PDOK/gokoala/config/theme.go (74.3%)</option>
+				<option value="file11">github.com/PDOK/gokoala/config/theme.go (68.6%)</option>
 				
 				<option value="file12">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/internal/engine/themes.go (80.0%)</option>
+				<option value="file25">github.com/PDOK/gokoala/internal/engine/themes.go (78.3%)</option>
 				
 				<option value="file26">github.com/PDOK/gokoala/internal/engine/types/date.go (100.0%)</option>
 				
@@ -1877,7 +1877,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1902,7 +1902,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="770">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="769">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -2087,17 +2087,19 @@ func NewTheme(cfg string) (theme *Theme, err error) <span class="cov8" title="22
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+        <span class="cov8" title="228">theme.ParseHTML()
 
-        <span class="cov8" title="228">var customTheme *Theme
+        var customTheme *Theme
         if cfg != "" </span><span class="cov8" title="228">{
                 // If a custom theme is present, also fetch it
                 customTheme, err = getThemeFromFile(cfg)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
+                <span class="cov8" title="228">theme.ParseHTML()
 
                 // Overwrite the basetheme
-                <span class="cov8" title="228">err = mergo.Merge(theme, customTheme, mergo.WithOverride)
+                err = mergo.Merge(theme, customTheme, mergo.WithOverride)
                 if err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("ERROR: %v", err)
                         return nil, err
@@ -2111,25 +2113,23 @@ func NewTheme(cfg string) (theme *Theme, err error) <span class="cov8" title="22
                 return nil, formatValidationErr(err)
         }</span>
         // if valid, set theme location
-        <span class="cov8" title="228">theme.Path = filepath.Dir(cfg)
-        theme.ParseHTML()
-        return theme, nil</span>
+        <span class="cov8" title="228">return theme, nil</span>
 }
 
-func (t *Theme) ParseHTML() <span class="cov8" title="228">{
+func (t *Theme) ParseHTML() <span class="cov10" title="456">{
         if t.Includes == nil </span><span class="cov0" title="0">{
                 t.Includes = &amp;ThemeIncludes{}
         }</span>
-        <span class="cov8" title="228">path := filepath.Join(t.Path, t.Includes.HTMLFile)
+        <span class="cov10" title="456">path := filepath.Join(t.Path, t.Includes.HTMLFile)
         content, err := os.ReadFile(path)
-        if err != nil </span><span class="cov8" title="228">{
+        if err != nil </span><span class="cov0" title="0">{
                 log.Printf("failed to read html file %v", err)
                 t.Includes.ParsedHTML = ""
                 return
         }</span>
 
         // #nosec G203 - trusted html so no threat
-        <span class="cov0" title="0">t.Includes.ParsedHTML = template.HTML(content)</span>
+        <span class="cov10" title="456">t.Includes.ParsedHTML = template.HTML(content)</span>
 }
 
 func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov10" title="456">{
@@ -2138,12 +2138,13 @@ func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov10"
                 return nil, fmt.Errorf("failed to read theme file %w", err)
         }</span>
 
-        <span class="cov10" title="456">err = yaml.Unmarshal(yamlData, &amp;theme)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov10" title="456">if err = yaml.Unmarshal(yamlData, &amp;theme); err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to unmarshal theme file, error: %w", err)
         }</span>
 
-        <span class="cov10" title="456">return</span>
+        <span class="cov10" title="456">theme.Path = filepath.Dir(path)
+
+        return</span>
 }
 </pre>
 		
@@ -4123,13 +4124,16 @@ func newCSSEndpoint(e *Engine) <span class="cov7" title="229">{
 }
 
 func newThemeAssetEndpoint(e *Engine, themePath string, file string) string <span class="cov10" title="1377">{
-        // Get the (full) clean dir from config, relative to theme.yaml (remove any "./" prefixes if added)
         cleanPath := filepath.Dir(file)
 
-        dir := filepath.Join(themePath, cleanPath)
+        var prefix string
+        if cleanPath == "." </span><span class="cov0" title="0">{
+                prefix = "/theme"
+        }</span> else<span class="cov10" title="1377"> {
+                prefix = "/theme/" + filepath.ToSlash(cleanPath)
+        }</span>
 
-        // Prefix so http#StripPrefix knows what to remove from URL
-        prefix := "/theme/" + cleanPath
+        <span class="cov10" title="1377">dir := filepath.Join(themePath, cleanPath)
 
         // Actual route for chi
         route := prefix + "/*"
@@ -6230,15 +6234,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="143">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="103">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="55">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="53">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov7" title="44">return cachedStmt, nil</span>
+        <span class="cov8" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
