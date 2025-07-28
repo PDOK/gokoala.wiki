@@ -145,7 +145,7 @@
 				
 				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/warmup.go (81.2%)</option>
 				
-				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/asserts.go (77.5%)</option>
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/asserts.go (78.0%)</option>
 				
 				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/metadata.go (84.5%)</option>
 				
@@ -1602,6 +1602,13 @@ type Postgres struct {
         // Password when connecting to the PostgreSQL server.
         // +kubebuilder:default="postgres"
         Pass string `yaml:"pass" json:"pass" validate:"required" default:"postgres"`
+
+        // When true the geometry column in the feature table needs to be indexed. Initialization will fail
+        // when no index is present, when false the index check is skipped. For large tables an index is recommended!
+        //
+        // +kubebuilder:default=true
+        // +optional
+        SpatialIndexRequired *bool `yaml:"spatialIndexRequired,omitempty" json:"spatialIndexRequired,omitempty" default:"true"`
 }
 
 func (p *Postgres) ConnectionString() string <span class="cov10" title="62">{
@@ -6243,15 +6250,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="143">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="103">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="56">{
+        if !ok </span><span class="cov8" title="55">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="54">c.cache.Add(query, stmt)
+                <span class="cov8" title="53">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov8" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
@@ -6326,10 +6333,9 @@ import (
 )
 
 // assertIndexesExist asserts required indexes in Postgres exists
-func assertIndexesExist(
-        configuredCollections config.GeoSpatialCollections,
-        featureTableByCollectionID map[string]*common.FeatureTable,
-        db *pgxpool.Pool) error <span class="cov6" title="62">{
+//
+//nolint:nestif
+func assertIndexesExist(configuredCollections config.GeoSpatialCollections, featureTableByCollectionID map[string]*common.FeatureTable, db *pgxpool.Pool, spatialIndexRequired bool) error <span class="cov6" title="62">{
 
         for collID, table := range featureTableByCollectionID </span><span class="cov7" title="110">{
                 if table == nil </span><span class="cov0" title="0">{
@@ -6346,9 +6352,11 @@ func assertIndexesExist(
                                 }
 
                                 // assert geometry column has GIST (rtree) index
-                                <span class="cov6" title="75">if err := assertSpatialIndex(table.TableName, db, table.GeometryColumnName); err != nil </span><span class="cov0" title="0">{
-                                        return err
-                                }</span>
+                                <span class="cov6" title="75">if spatialIndexRequired </span><span class="cov6" title="75">{
+                                        if err := assertSpatialIndex(table.TableName, db, table.GeometryColumnName); err != nil </span><span class="cov0" title="0">{
+                                                return err
+                                        }</span>
+                                }
 
                                 // assert the column for each property filter is indexed
                                 <span class="cov6" title="75">for _, propertyFilter := range coll.Features.Filters.Properties </span><span class="cov6" title="65">{
@@ -6753,7 +6761,7 @@ func NewPostgres(collections config.GeoSpatialCollections, pgConfig config.Postg
         pg.FeatureTableByCollectionID, pg.PropertyFiltersByCollectionID = readMetadata(
                 db, collections, pg.FidColumn, pg.ExternalFidColumn, pg.schemaName)
 
-        if err = assertIndexesExist(collections, pg.FeatureTableByCollectionID, db); err != nil </span><span class="cov0" title="0">{
+        if err = assertIndexesExist(collections, pg.FeatureTableByCollectionID, db, *pgConfig.SpatialIndexRequired); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="62">return pg, nil</span>
@@ -7655,7 +7663,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16604">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16602">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -7665,7 +7673,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16604">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="196">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14184">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14182">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="999">
                 return TypeFormat{Type: "integer"}</span>
@@ -7706,12 +7714,12 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16604">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="16604">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="16602">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
-        <span class="cov9" title="16602">return s</span>
+        <span class="cov9" title="16600">return s</span>
 }
 </pre>
 		
@@ -8937,10 +8945,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
-                                if fc.Name == field.Name </span><span class="cov7" title="196">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
+                                if fc.Name == field.Name </span><span class="cov7" title="194">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -8952,12 +8960,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -9341,7 +9349,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="108">{
-        for param := range fc.params </span><span class="cov8" title="265">{
+        for param := range fc.params </span><span class="cov8" title="264">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -9511,7 +9519,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="104">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="92">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="93">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
