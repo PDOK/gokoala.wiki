@@ -77,7 +77,7 @@
 				
 				<option value="file10">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.7%)</option>
 				
-				<option value="file11">github.com/PDOK/gokoala/config/theme.go (68.6%)</option>
+				<option value="file11">github.com/PDOK/gokoala/config/theme.go (75.0%)</option>
 				
 				<option value="file12">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.0%)</option>
 				
-				<option value="file25">github.com/PDOK/gokoala/internal/engine/themes.go (78.3%)</option>
+				<option value="file25">github.com/PDOK/gokoala/internal/engine/themes.go (75.0%)</option>
 				
 				<option value="file26">github.com/PDOK/gokoala/internal/engine/types/date.go (100.0%)</option>
 				
@@ -294,7 +294,7 @@ var (
                         Name:     "theme-file",
                         Usage:    "reference to a (customized) YAML configuration file for the theme",
                         Required: false,
-                        EnvVars:  []string{"THEME_CONFIG"},
+                        EnvVars:  []string{"THEME_FILE"},
                 },
         }
 )
@@ -1884,7 +1884,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1054">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1909,7 +1909,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -2066,7 +2066,6 @@ type Theme struct {
         Logo     *ThemeLogo     `yaml:"logo" json:"logo" validate:"required"`
         Color    *ThemeColors   `yaml:"color" json:"color" validate:"required"`
         Includes *ThemeIncludes `yaml:"includes" json:"includes"`
-        Path     string
 }
 
 type ThemeLogo struct {
@@ -2094,27 +2093,26 @@ func NewTheme(cfg string) (theme *Theme, err error) <span class="cov8" title="22
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="228">theme.ParseHTML()
 
-        var customTheme *Theme
+        <span class="cov8" title="228">var customTheme *Theme
         if cfg != "" </span><span class="cov8" title="228">{
                 // If a custom theme is present, also fetch it
                 customTheme, err = getThemeFromFile(cfg)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="228">theme.ParseHTML()
-
                 // Overwrite the basetheme
-                err = mergo.Merge(theme, customTheme, mergo.WithOverride)
+                <span class="cov8" title="228">err = mergo.Merge(theme, customTheme, mergo.WithOverride)
                 if err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("ERROR: %v", err)
                         return nil, err
                 }</span>
         }
 
+        <span class="cov8" title="228">theme.ParseHTML()
+
         // check 'validate' tags
-        <span class="cov8" title="228">v := validator.New()
+        v := validator.New()
         err = v.Struct(theme)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, formatValidationErr(err)
@@ -2123,20 +2121,19 @@ func NewTheme(cfg string) (theme *Theme, err error) <span class="cov8" title="22
         <span class="cov8" title="228">return theme, nil</span>
 }
 
-func (t *Theme) ParseHTML() <span class="cov10" title="456">{
+func (t *Theme) ParseHTML() <span class="cov8" title="228">{
         if t.Includes == nil </span><span class="cov0" title="0">{
                 t.Includes = &amp;ThemeIncludes{}
         }</span>
-        <span class="cov10" title="456">path := filepath.Join(t.Path, t.Includes.HTMLFile)
-        content, err := os.ReadFile(path)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="228">content, err := os.ReadFile(t.Includes.HTMLFile)
+        if err != nil </span><span class="cov8" title="228">{
                 log.Printf("failed to read html file %v", err)
                 t.Includes.ParsedHTML = ""
                 return
         }</span>
 
         // #nosec G203 - trusted html so no threat
-        <span class="cov10" title="456">t.Includes.ParsedHTML = template.HTML(content)</span>
+        <span class="cov0" title="0">t.Includes.ParsedHTML = template.HTML(content)</span>
 }
 
 func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov10" title="456">{
@@ -2144,14 +2141,31 @@ func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov10"
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to read theme file %w", err)
         }</span>
+        <span class="cov10" title="456">absolutePath, err := filepath.Abs(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to get absolute path for theme file %w", err)
+        }</span>
+        <span class="cov10" title="456">dir := filepath.Dir(absolutePath)
 
-        <span class="cov10" title="456">if err = yaml.Unmarshal(yamlData, &amp;theme); err != nil </span><span class="cov0" title="0">{
+        if err = yaml.Unmarshal(yamlData, &amp;theme); err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to unmarshal theme file, error: %w", err)
         }</span>
 
-        <span class="cov10" title="456">theme.Path = filepath.Dir(path)
+        <span class="cov10" title="456">if theme.Logo != nil </span><span class="cov10" title="456">{
+                theme.Logo = &amp;ThemeLogo{
+                        Header:    filepath.Join(dir, theme.Logo.Header),
+                        Footer:    filepath.Join(dir, theme.Logo.Footer),
+                        Opengraph: filepath.Join(dir, theme.Logo.Opengraph),
+                        Favicon:   filepath.Join(dir, theme.Logo.Favicon),
+                        Favicon16: filepath.Join(dir, theme.Logo.Favicon16),
+                        Favicon32: filepath.Join(dir, theme.Logo.Favicon32),
+                }
+        }</span>
 
-        return</span>
+        <span class="cov10" title="456">if theme.Includes != nil </span><span class="cov10" title="456">{
+                theme.Includes.HTMLFile = filepath.Join(dir, theme.Includes.HTMLFile)
+        }</span>
+        <span class="cov10" title="456">return</span>
 }
 </pre>
 		
@@ -4101,12 +4115,12 @@ func newThemeEndpoints(theme *config.Theme, e *Engine) <span class="cov7" title=
 
         // Replace the theme Logo properties with the absolute paths for the template
         theme.Logo = &amp;config.ThemeLogo{
-                Header:    newThemeAssetEndpoint(e, theme.Path, theme.Logo.Header),
-                Footer:    newThemeAssetEndpoint(e, theme.Path, theme.Logo.Footer),
-                Opengraph: newThemeAssetEndpoint(e, theme.Path, theme.Logo.Opengraph),
-                Favicon:   newThemeAssetEndpoint(e, theme.Path, theme.Logo.Favicon),
-                Favicon16: newThemeAssetEndpoint(e, theme.Path, theme.Logo.Favicon16),
-                Favicon32: newThemeAssetEndpoint(e, theme.Path, theme.Logo.Favicon32),
+                Header:    newThemeAssetEndpoint(e, theme.Logo.Header),
+                Footer:    newThemeAssetEndpoint(e, theme.Logo.Footer),
+                Opengraph: newThemeAssetEndpoint(e, theme.Logo.Opengraph),
+                Favicon:   newThemeAssetEndpoint(e, theme.Logo.Favicon),
+                Favicon16: newThemeAssetEndpoint(e, theme.Logo.Favicon16),
+                Favicon32: newThemeAssetEndpoint(e, theme.Logo.Favicon32),
         }
 }</span>
 
@@ -4130,29 +4144,16 @@ func newCSSEndpoint(e *Engine) <span class="cov7" title="229">{
         })
 }
 
-func newThemeAssetEndpoint(e *Engine, themePath string, file string) string <span class="cov10" title="1377">{
-        cleanPath := filepath.Dir(file)
+func newThemeAssetEndpoint(e *Engine, file string) string <span class="cov10" title="1377">{
 
-        var prefix string
-        if cleanPath == "." </span><span class="cov0" title="0">{
-                prefix = "/theme"
-        }</span> else<span class="cov10" title="1377"> {
-                prefix = "/theme/" + filepath.ToSlash(cleanPath)
-        }</span>
+        route := "/theme/" + filepath.Base(file)
 
-        <span class="cov10" title="1377">dir := filepath.Join(themePath, cleanPath)
-
-        // Actual route for chi
-        route := prefix + "/*"
-
-        // Serve the route
-        fs := http.StripPrefix(prefix, http.FileServer(http.Dir(dir)))
         e.Router.Get(route, func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
-                fs.ServeHTTP(w, r)
+                http.ServeFile(w, r, file)
         }</span>)
 
         <span class="cov10" title="1377">var absolutePath string
-        if !strings.HasPrefix(file, "/") </span><span class="cov9" title="1370">{
+        if !strings.HasPrefix(file, "/") </span><span class="cov1" title="2">{
                 absolutePath = "/"
         }</span>
 
@@ -7663,7 +7664,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16602">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -7673,7 +7674,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16602">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="196">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14182">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14183">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="999">
                 return TypeFormat{Type: "integer"}</span>
@@ -7714,12 +7715,12 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16602">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="16602">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="16603">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
-        <span class="cov9" title="16600">return s</span>
+        <span class="cov9" title="16601">return s</span>
 }
 </pre>
 		
@@ -8945,10 +8946,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
-                                if fc.Name == field.Name </span><span class="cov7" title="194">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
+                                if fc.Name == field.Name </span><span class="cov7" title="195">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -8960,7 +8961,7 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -9349,7 +9350,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="108">{
-        for param := range fc.params </span><span class="cov8" title="264">{
+        for param := range fc.params </span><span class="cov8" title="265">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -9519,7 +9520,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="104">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="93">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="92">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
