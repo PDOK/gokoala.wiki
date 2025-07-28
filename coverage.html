@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (100.0%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (86.6%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (87.0%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/asserts.go (82.9%)</option>
 				
@@ -1877,7 +1877,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1902,7 +1902,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -4647,7 +4647,7 @@ func (dc *DatasourceCommon) GetFeatureTable(collection string) (*FeatureTable, e
         <span class="cov8" title="464">return table, nil</span>
 }
 
-// SelectGeom abstract function type to select geometry from table
+// SelectGeom function signature to select geometry from a table
 // while taking axis order into account
 type SelectGeom func(order domain.AxisOrder, table *FeatureTable) string
 
@@ -4755,10 +4755,10 @@ import (
         "github.com/twpayne/go-geom"
 )
 
-// MapRelation abstract function type to map feature relations
+// MapRelation function signature to map feature relations
 type MapRelation func(columnName string, columnValue any, externalFidColumn string) (newColumnName, newColumnNameWithoutProfile string, newColumnValue any)
 
-// MapGeom abstract function type to map datasource-specific geometry
+// MapGeom function signature to map datasource-specific geometry
 // (in GeoPackage, PostGIS, WKB, etc. format) to general-purpose geometry
 type MapGeom func(columnValue any) (geom.T, error)
 
@@ -4834,7 +4834,7 @@ func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
         <span class="cov5" title="103">return result, prevNextID, ctx.Err()</span>
 }
 
-//nolint:cyclop,funlen
+//nolint:cyclop
 func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Feature, columns []string, values []any,
         fidColumn string, externalFidColumn string, geomColumn string, schema *domain.Schema, mapGeom MapGeom, mapRel MapRelation,
         formatOpts FormatOpts) (*domain.PrevNextFID, error) <span class="cov6" title="413">{
@@ -4889,45 +4889,54 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Fea
                                 feature.Properties.Set(columnName, nil)
                                 continue</span>
                         }
-                        // Grab any non-nil, non-id, non-bounding box &amp; non-geometry column as a feature property
-                        <span class="cov9" title="8822">switch v := columnValue.(type) </span>{
-                        case []byte:<span class="cov0" title="0">
-                                asBytes := make([]byte, len(v))
-                                copy(asBytes, v)
-                                feature.Properties.Set(columnName, string(asBytes))</span>
-                        case int32, int64:<span class="cov6" title="325">
-                                feature.Properties.Set(columnName, v)</span>
-                        case float64:<span class="cov1" title="2">
-                                // Check to determine whether the content of the columnValue is truly a floating point value.
-                                // (Because of non-strict tables in SQLite)
-                                if !types.IsFloat(v) </span><span class="cov1" title="1">{
-                                        feature.Properties.Set(columnName, int64(v))
-                                }</span> else<span class="cov1" title="1"> {
-                                        feature.Properties.Set(columnName, v)
-                                }</span>
-                        case time.Time:<span class="cov6" title="229">
-                                timeVal := v
-                                if formatOpts.ForceUTC </span><span class="cov6" title="224">{
-                                        timeVal = timeVal.UTC()
-                                }</span>
-                                // Map as date (= without time) only when defined as such in the schema AND when no time component is present
-                                <span class="cov6" title="229">if types.IsDate(timeVal) &amp;&amp; schema.IsDate(columnName) </span><span class="cov1" title="2">{
-                                        feature.Properties.Set(columnName, types.NewDate(timeVal))
-                                }</span> else<span class="cov6" title="227"> {
-                                        feature.Properties.Set(columnName, timeVal)
-                                }</span>
-                        case string:<span class="cov9" title="8061">
-                                feature.Properties.Set(columnName, v)</span>
-                        case bool:<span class="cov6" title="204">
-                                feature.Properties.Set(columnName, v)</span>
-                        default:<span class="cov1" title="1">
-                                return nil, fmt.Errorf("unexpected type: %v: %T", columns[i], v)</span>
-                        }
+                        // map any non-nil, non-id, non-bounding box and non-geometry column as a feature property
+                        <span class="cov9" title="8822">if err := mapColumnValueToFeature(columnValue, feature, columnName, formatOpts, schema); err != nil </span><span class="cov1" title="1">{
+                                return nil, err
+                        }</span>
                 }
         }
 
         <span class="cov6" title="411">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
         return &amp;prevNextID, ctx.Err()</span>
+}
+
+func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnName string,
+        formatOpts FormatOpts, schema *domain.Schema) error <span class="cov9" title="8822">{
+
+        switch v := columnValue.(type) </span>{
+        case []byte:<span class="cov0" title="0">
+                asBytes := make([]byte, len(v))
+                copy(asBytes, v)
+                feature.Properties.Set(columnName, string(asBytes))</span>
+        case int32, int64:<span class="cov6" title="325">
+                feature.Properties.Set(columnName, v)</span>
+        case float64:<span class="cov1" title="2">
+                // Check to determine whether the content of the columnValue is truly a floating point value.
+                // (Because of non-strict tables in SQLite)
+                if !types.IsFloat(v) </span><span class="cov1" title="1">{
+                        feature.Properties.Set(columnName, int64(v))
+                }</span> else<span class="cov1" title="1"> {
+                        feature.Properties.Set(columnName, v)
+                }</span>
+        case time.Time:<span class="cov6" title="229">
+                timeVal := v
+                if formatOpts.ForceUTC </span><span class="cov6" title="224">{
+                        timeVal = timeVal.UTC()
+                }</span>
+                // Map as date (= without time) only when defined as such in the schema AND when no time component is present
+                <span class="cov6" title="229">if types.IsDate(timeVal) &amp;&amp; schema.IsDate(columnName) </span><span class="cov1" title="2">{
+                        feature.Properties.Set(columnName, types.NewDate(timeVal))
+                }</span> else<span class="cov6" title="227"> {
+                        feature.Properties.Set(columnName, timeVal)
+                }</span>
+        case string:<span class="cov9" title="8061">
+                feature.Properties.Set(columnName, v)</span>
+        case bool:<span class="cov6" title="204">
+                feature.Properties.Set(columnName, v)</span>
+        default:<span class="cov1" title="1">
+                return fmt.Errorf("column %s has unexpected type: %T for value %v", columnName, v, columnValue)</span>
+        }
+        <span class="cov9" title="8821">return nil</span>
 }
 
 // mapExternalFid run a second pass over columns to map external feature ID, including relations to other features
@@ -7646,7 +7655,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16604">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -7656,7 +7665,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="196">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14183">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14184">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="999">
                 return TypeFormat{Type: "integer"}</span>
@@ -7697,12 +7706,12 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="16603">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="16604">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
-        <span class="cov9" title="16601">return s</span>
+        <span class="cov9" title="16602">return s</span>
 }
 </pre>
 		
@@ -8928,10 +8937,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
-                                if fc.Name == field.Name </span><span class="cov7" title="195">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
+                                if fc.Name == field.Name </span><span class="cov7" title="196">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -8943,12 +8952,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -9332,7 +9341,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="108">{
-        for param := range fc.params </span><span class="cov8" title="264">{
+        for param := range fc.params </span><span class="cov8" title="265">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
