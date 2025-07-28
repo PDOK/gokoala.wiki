@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (100.0%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (87.0%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (86.1%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/asserts.go (82.9%)</option>
 				
@@ -1884,7 +1884,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1054">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1053">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1909,7 +1909,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -4760,6 +4760,7 @@ import (
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine/types"
         "github.com/PDOK/gokoala/internal/ogc/features/domain"
+        "github.com/google/uuid"
         "github.com/twpayne/go-geom"
 )
 
@@ -4941,6 +4942,8 @@ func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnNam
                 feature.Properties.Set(columnName, v)</span>
         case bool:<span class="cov6" title="204">
                 feature.Properties.Set(columnName, v)</span>
+        case uuid.UUID:<span class="cov0" title="0">
+                feature.Properties.Set(columnName, v.String())</span>
         default:<span class="cov1" title="1">
                 return fmt.Errorf("column %s has unexpected type: %T for value %v", columnName, v, columnValue)</span>
         }
@@ -6034,7 +6037,7 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                                                 "from may take a long time. Index on this column is recommended", pf.Name)
                                 }</span>
                                 // select distinct values from given column
-                                <span class="cov2" title="6">query := fmt.Sprintf("select distinct ft.%s from %s ft", pf.Name, featTable.TableName)
+                                <span class="cov2" title="6">query := fmt.Sprintf("select distinct ft.%[1]s from %[2]s ft order by ft.%[1]s", pf.Name, featTable.TableName)
                                 var values []string
                                 err := db.Select(&amp;values, query)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -6573,7 +6576,7 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                                                 "from may take a long time. Index on this column is recommended", pf.Name)
                                 }</span>
                                 // select distinct values from given column
-                                <span class="cov3" title="6">query := fmt.Sprintf("select distinct \"%s\" from \"%s\"", pf.Name, featTable.TableName)
+                                <span class="cov3" title="6">query := fmt.Sprintf("select distinct \"%[1]s\" from \"%[2]s\" order by \"%[1]s\"", pf.Name, featTable.TableName)
                                 rows, err := db.Query(context.Background(), query)
                                 if err != nil </span><span class="cov0" title="0">{
                                         return nil, fmt.Errorf("failed to derive allowed values using query: %v\n, error: %w", query, err)
@@ -7664,7 +7667,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16604">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -7674,7 +7677,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="196">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14183">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14184">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="999">
                 return TypeFormat{Type: "integer"}</span>
@@ -7715,12 +7718,12 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16603">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="16603">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="16604">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
-        <span class="cov9" title="16601">return s</span>
+        <span class="cov9" title="16602">return s</span>
 }
 </pre>
 		
@@ -8946,10 +8949,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
-                                if fc.Name == field.Name </span><span class="cov7" title="195">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
+                                if fc.Name == field.Name </span><span class="cov7" title="196">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -8961,12 +8964,12 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
