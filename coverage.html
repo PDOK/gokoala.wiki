@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/PDOK/gokoala/config/collections.go (98.1%)</option>
 				
-				<option value="file2">github.com/PDOK/gokoala/config/config.go (80.3%)</option>
+				<option value="file2">github.com/PDOK/gokoala/config/config.go (80.5%)</option>
 				
 				<option value="file3">github.com/PDOK/gokoala/config/duration.go (90.9%)</option>
 				
@@ -928,7 +928,8 @@ func formatValidationErr(err error) error <span class="cov1" title="2">{
         var valErrs validator.ValidationErrors
         if errors.As(err, &amp;valErrs) </span><span class="cov1" title="2">{
                 for _, valErr := range valErrs </span><span class="cov2" title="3">{
-                        errMessages = append(errMessages, valErr.Error()+"\n")
+                        errMsg := fmt.Sprintf("field: '%s', value: '%v', error: %v\n", valErr.Field(), valErr.Value(), valErr.Error())
+                        errMessages = append(errMessages, errMsg)
                 }</span>
         }
         <span class="cov1" title="2">return fmt.Errorf("invalid config provided:\n%v", errMessages)</span>
@@ -1576,31 +1577,38 @@ type Postgres struct {
 
         // Hostname of the PostgreSQL server.
         // +kubebuilder:default="localhost"
-        Host string `yaml:"host" json:"host" validate:"required,hostname_rfc1123" default:"localhost"`
+        // +optional
+        Host string `yaml:"host" json:"host" validate:"required" default:"localhost"`
 
         // Port number of the PostgreSQL server.
         // +kubebuilder:default=5432
+        // +optional
         Port uint `yaml:"port" json:"port" validate:"required,port" default:"5432"`
 
         // Name of the PostgreSQL database containing the data.
         // +kubebuilder:default="postgres"
+        // +optional
         DatabaseName string `yaml:"databaseName" json:"databaseName" validate:"required" default:"postgres"`
 
         // Name of the PostgreSQL schema containing the data.
         // +kubebuilder:default="public"
+        // +optional
         Schema string `yaml:"schema" json:"schema" validate:"required" default:"public"`
 
         // The SSL mode to use, e.g. 'disable', 'allow', 'prefer', 'require', 'verify-ca' or 'verify-full'.
         // +kubebuilder:validation:Enum=disable;allow;prefer;require;verify-ca;verify-full
         // +kubebuilder:default="disable"
+        // +optional
         SSLMode string `yaml:"sslMode" json:"sslMode" validate:"required" default:"disable"`
 
         // Username when connecting to the PostgreSQL server.
         // +kubebuilder:default="postgres"
+        // +optional
         User string `yaml:"user" json:"user" validate:"required" default:"postgres"`
 
         // Password when connecting to the PostgreSQL server.
         // +kubebuilder:default="postgres"
+        // +optional
         Pass string `yaml:"pass" json:"pass" validate:"required" default:"postgres"`
 
         // When true the geometry column in the feature table needs to be indexed. Initialization will fail
@@ -1884,7 +1892,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1909,7 +1917,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
         <span class="cov9" title="696">return result</span>
@@ -6261,15 +6269,15 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="143">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="103">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="57">{
+        if !ok </span><span class="cov8" title="55">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="55">c.cache.Add(query, stmt)
+                <span class="cov8" title="53">c.cache.Add(query, stmt)
                 return stmt, nil</span>
         }
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov8" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements
