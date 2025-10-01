@@ -77,7 +77,7 @@
 				
 				<option value="file10">github.com/PDOK/gokoala/config/ogcapi_tiles.go (90.7%)</option>
 				
-				<option value="file11">github.com/PDOK/gokoala/config/theme.go (72.1%)</option>
+				<option value="file11">github.com/PDOK/gokoala/config/theme.go (72.7%)</option>
 				
 				<option value="file12">github.com/PDOK/gokoala/config/url.go (84.0%)</option>
 				
@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/PDOK/gokoala/internal/engine/util/maps.go (100.0%)</option>
 				
-				<option value="file31">github.com/PDOK/gokoala/internal/ogc/common/core/main.go (93.5%)</option>
+				<option value="file31">github.com/PDOK/gokoala/internal/ogc/common/core/main.go (93.3%)</option>
 				
 				<option value="file32">github.com/PDOK/gokoala/internal/ogc/common/geospatial/collectiontype.go (80.0%)</option>
 				
@@ -234,8 +234,6 @@ import (
         eng "github.com/PDOK/gokoala/internal/engine"
         "github.com/PDOK/gokoala/internal/ogc"
         "github.com/urfave/cli/v2"
-
-        _ "go.uber.org/automaxprocs"
 )
 
 var (
@@ -403,17 +401,17 @@ func (c GeoSpatialCollection) MarshalJSON() ([]byte, error) <span class="cov1" t
         })
 }</span>
 
-// UnmarshalJSON parses a string to GeoSpatialCollection
+// UnmarshalJSON parses a string to GeoSpatialCollection.
 func (c *GeoSpatialCollection) UnmarshalJSON(b []byte) error <span class="cov1" title="2">{
         return yaml.Unmarshal(b, c)
 }</span>
 
-// HasDateTime true when collection has temporal support, false otherwise
+// HasDateTime true when collection has temporal support, false otherwise.
 func (c *GeoSpatialCollection) HasDateTime() bool <span class="cov7" title="165">{
         return c.Metadata != nil &amp;&amp; c.Metadata.TemporalProperties != nil
 }</span>
 
-// HasTableName true when collection uses the given table, false otherwise
+// HasTableName true when collection uses the given table, false otherwise.
 func (c *GeoSpatialCollection) HasTableName(table string) bool <span class="cov8" title="775">{
         return c.Features != nil &amp;&amp; c.Features.TableName != nil &amp;&amp;
                 table == *c.Features.TableName
@@ -508,7 +506,7 @@ type DownloadLink struct {
         MediaType MediaType `yaml:"mediaType" json:"mediaType" validate:"required"`
 }
 
-// HasCollections does this API offer collections with for example features, tiles, 3d tiles, etc
+// HasCollections does this API offer collections with for example features, tiles, 3d tiles, etc.
 func (c *Config) HasCollections() bool <span class="cov8" title="409">{
         return c.AllCollections() != nil
 }</span>
@@ -533,6 +531,7 @@ func (c *Config) AllCollections() GeoSpatialCollections <span class="cov9" title
         }</span> else<span class="cov9" title="1770"> {
                 sortByAlphabet(result)
         }</span>
+
         <span class="cov9" title="1772">return result</span>
 }
 
@@ -546,6 +545,7 @@ func (g GeoSpatialCollections) FeaturePropertiesByID() map[string]*FeatureProper
                 }
                 <span class="cov7" title="250">result[collection.ID] = collection.Features.FeatureProperties</span>
         }
+
         <span class="cov7" title="209">return result</span>
 }
 
@@ -557,6 +557,7 @@ func (g GeoSpatialCollections) Unique() []GeoSpatialCollection <span class="cov7
         for pair := collectionsByID.Oldest(); pair != nil; pair = pair.Next() </span><span class="cov8" title="578">{
                 result = append(result, pair.Value)
         }</span>
+
         <span class="cov7" title="352">return result</span>
 }
 
@@ -565,6 +566,7 @@ func (g GeoSpatialCollections) Unique() []GeoSpatialCollection <span class="cov7
 func (g GeoSpatialCollections) ContainsID(id string) bool <span class="cov8" title="676">{
         collectionsByID := g.toMap()
         _, ok := collectionsByID.Get(id)
+
         return ok
 }</span>
 
@@ -582,6 +584,7 @@ func (g GeoSpatialCollections) toMap() orderedmap.OrderedMap[string, GeoSpatialC
                         collectionsByID.Set(current.ID, current)
                 }</span>
         }
+
         <span class="cov9" title="1028">return *collectionsByID</span>
 }
 
@@ -596,6 +599,7 @@ func sortByAlphabet(collection []GeoSpatialCollection) <span class="cov9" title=
                 <span class="cov10" title="2107">if collection[j].Metadata != nil &amp;&amp; collection[j].Metadata.Title != nil </span><span class="cov9" title="1388">{
                         jName = *collection[j].Metadata.Title
                 }</span>
+
                 <span class="cov10" title="2107">return iName &lt; jName</span>
         })
 }
@@ -630,29 +634,6 @@ const (
         AppName      = "GoKoala"
         CookieMaxAge = 60 * 60 * 24
 )
-
-// NewConfig read YAML config file, required to start GoKoala
-func NewConfig(configFile string) (*Config, error) <span class="cov8" title="252">{
-        yamlData, err := os.ReadFile(configFile)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("failed to read config file %w", err)
-        }</span>
-
-        // expand environment variables
-        <span class="cov8" title="252">yamlData = []byte(os.ExpandEnv(string(yamlData)))
-
-        var config *Config
-        err = yaml.Unmarshal(yamlData, &amp;config)
-        if err != nil </span><span class="cov2" title="3">{
-                return nil, fmt.Errorf("failed to unmarshal config file, error: %w", err)
-        }</span>
-
-        <span class="cov8" title="249">err = validateLocalPaths(config)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("validation error in config file, error: %w", err)
-        }</span>
-        <span class="cov8" title="249">return config, nil</span>
-}
 
 // +kubebuilder:object:generate=true
 type Config struct {
@@ -726,7 +707,31 @@ type Config struct {
         Resources *Resources `yaml:"resources,omitempty" json:"resources,omitempty"`
 }
 
-// UnmarshalYAML hooks into unmarshalling to set defaults and validate config
+// NewConfig read YAML config file, required to start GoKoala.
+func NewConfig(configFile string) (*Config, error) <span class="cov8" title="252">{
+        yamlData, err := os.ReadFile(configFile)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to read config file %w", err)
+        }</span>
+
+        // expand environment variables
+        <span class="cov8" title="252">yamlData = []byte(os.ExpandEnv(string(yamlData)))
+
+        var config *Config
+        err = yaml.Unmarshal(yamlData, &amp;config)
+        if err != nil </span><span class="cov2" title="3">{
+                return nil, fmt.Errorf("failed to unmarshal config file, error: %w", err)
+        }</span>
+
+        <span class="cov8" title="249">err = validateLocalPaths(config)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("validation error in config file, error: %w", err)
+        }</span>
+
+        <span class="cov8" title="249">return config, nil</span>
+}
+
+// UnmarshalYAML hooks into unmarshalling to set defaults and validate config.
 func (c *Config) UnmarshalYAML(unmarshal func(interface{}) error) error <span class="cov8" title="252">{
         type cfg Config
         if err := unmarshal((*cfg)(c)); err != nil </span><span class="cov0" title="0">{
@@ -740,6 +745,7 @@ func (c *Config) UnmarshalYAML(unmarshal func(interface{}) error) error <span cl
         <span class="cov8" title="252">if err := validate(c); err != nil </span><span class="cov2" title="3">{
                 return err
         }</span>
+
         <span class="cov8" title="249">return nil</span>
 }
 
@@ -844,6 +850,7 @@ func setDefaults(config *Config) error <span class="cov8" title="252">{
         <span class="cov8" title="252">if config.OgcAPI.Tiles != nil </span><span class="cov6" title="60">{
                 config.OgcAPI.Tiles.Defaults()
         }</span>
+
         <span class="cov8" title="252">return nil</span>
 }
 
@@ -871,6 +878,7 @@ func validate(config *Config) error <span class="cov8" title="252">{
         if err != nil </span><span class="cov1" title="1">{
                 return err
         }</span>
+
         <span class="cov8" title="249">return nil</span>
 }
 
@@ -892,6 +900,7 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="249">{
         <span class="cov8" title="249">if config.OgcAPI.Styles != nil &amp;&amp; !isExistingLocalDir(config.OgcAPI.Styles.StylesDir) </span><span class="cov0" title="0">{
                 return errors.New("stylesDir should be an existing directory: " + config.OgcAPI.Styles.StylesDir)
         }</span>
+
         <span class="cov8" title="249">return nil</span>
 }
 
@@ -915,11 +924,13 @@ func validateConfiguredResources(config *Config) error <span class="cov8" title=
                         }</span>
                 }
         }
+
         <span class="cov8" title="230">return nil</span>
 }
 
 func isExistingLocalDir(path string) bool <span class="cov6" title="71">{
         fileInfo, err := os.Stat(path)
+
         return err == nil &amp;&amp; fileInfo.IsDir()
 }</span>
 
@@ -936,6 +947,7 @@ func formatValidationErr(err error) error <span class="cov1" title="2">{
                         errMessages = append(errMessages, errMsg)
                 }</span>
         }
+
         <span class="cov1" title="2">return fmt.Errorf("invalid config provided:\n%v", errMessages)</span>
 }
 </pre>
@@ -961,7 +973,7 @@ type Duration struct {
 // MarshalJSON turn duration tag into JSON
 // Value instead of pointer receiver because only that way it can be used for both.
 func (d Duration) MarshalJSON() ([]byte, error) <span class="cov1" title="1">{
-        return json.Marshal(d.Duration.String())
+        return json.Marshal(d.String())
 }</span>
 
 func (d *Duration) UnmarshalJSON(b []byte) error <span class="cov10" title="157">{
@@ -992,6 +1004,7 @@ func (d *Duration) DeepCopy() *Duration <span class="cov1" title="1">{
         }</span>
         <span class="cov1" title="1">out := &amp;Duration{}
         d.DeepCopyInto(out)
+
         return out</span>
 }
 </pre>
@@ -1013,16 +1026,17 @@ type Language struct {
 // MarshalJSON turn language tag into JSON
 // Value instead of pointer receiver because only that way it can be used for both.
 func (l Language) MarshalJSON() ([]byte, error) <span class="cov1" title="1">{
-        return json.Marshal(l.Tag.String())
+        return json.Marshal(l.String())
 }</span>
 
-// UnmarshalJSON turn JSON into Language
+// UnmarshalJSON turn JSON into Language.
 func (l *Language) UnmarshalJSON(b []byte) error <span class="cov1" title="1">{
         var s string
         if err := json.Unmarshal(b, &amp;s); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov1" title="1">*l = Language{language.Make(s)}
+
         return nil</span>
 }
 
@@ -1038,6 +1052,7 @@ func (l *Language) DeepCopy() *Language <span class="cov1" title="1">{
         }</span>
         <span class="cov1" title="1">out := &amp;Language{}
         l.DeepCopyInto(out)
+
         return out</span>
 }
 </pre>
@@ -1068,6 +1083,7 @@ func LowercaseID(fl validator.FieldLevel) bool <span class="cov10" title="407">{
         if !valid </span><span class="cov2" title="2">{
                 log.Printf("Invalid ID %s", valAsString)
         }</span>
+
         <span class="cov10" title="407">return valid</span>
 }
 </pre>
@@ -1092,7 +1108,7 @@ func (m MediaType) MarshalJSON() ([]byte, error) <span class="cov7" title="4">{
         return json.Marshal(m.String())
 }</span>
 
-// UnmarshalJSON turn JSON into MediaType
+// UnmarshalJSON turn JSON into MediaType.
 func (m *MediaType) UnmarshalJSON(b []byte) error <span class="cov4" title="2">{
         var s string
         if err := json.Unmarshal(b, &amp;s); err != nil </span><span class="cov0" title="0">{
@@ -1103,16 +1119,17 @@ func (m *MediaType) UnmarshalJSON(b []byte) error <span class="cov4" title="2">{
                 return err
         }</span>
         <span class="cov4" title="2">m.MediaType = mt
+
         return nil</span>
 }
 
 // MarshalYAML turns MediaType into YAML.
 // Value instead of pointer receiver because only that way it can be used for both.
 func (m MediaType) MarshalYAML() (interface{}, error) <span class="cov7" title="4">{
-        return m.MediaType.String(), nil
+        return m.String(), nil
 }</span>
 
-// UnmarshalYAML parses a string to MediaType
+// UnmarshalYAML parses a string to MediaType.
 func (m *MediaType) UnmarshalYAML(unmarshal func(any) error) error <span class="cov10" title="8">{
         var s string
         if err := unmarshal(&amp;s); err != nil </span><span class="cov0" title="0">{
@@ -1123,6 +1140,7 @@ func (m *MediaType) UnmarshalYAML(unmarshal func(any) error) error <span class="
                 return err
         }</span>
         <span class="cov10" title="8">m.MediaType = mt
+
         return nil</span>
 }
 
@@ -1138,6 +1156,7 @@ func (m *MediaType) DeepCopy() *MediaType <span class="cov1" title="1">{
         }</span>
         <span class="cov1" title="1">out := &amp;MediaType{}
         m.DeepCopyInto(out)
+
         return out</span>
 }
 </pre>
@@ -1268,11 +1287,13 @@ func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span cla
                         <span class="cov3" title="11">for _, d := range coll.Features.Datasources.Additional </span><span class="cov3" title="7">{
                                 uniqueSRSs[d.Srs] = struct{}{}
                         }</span>
+
                         <span class="cov3" title="11">break</span>
                 }
         }
         <span class="cov9" title="808">result := util.Keys(uniqueSRSs)
         slices.Sort(result)
+
         return result</span>
 }
 
@@ -1310,7 +1331,7 @@ func (c CollectionEntryFeatures) MarshalJSON() ([]byte, error) <span class="cov0
         return json.Marshal(c)
 }</span>
 
-// UnmarshalJSON parses a string to CollectionEntryFeatures
+// UnmarshalJSON parses a string to CollectionEntryFeatures.
 func (c *CollectionEntryFeatures) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
         return yaml.Unmarshal(b, c)
 }</span>
@@ -1474,6 +1495,7 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
         <span class="cov7" title="173">if len(errMessages) &gt; 0 </span><span class="cov0" title="0">{
                 return fmt.Errorf("invalid config provided:\n%v", errMessages)
         }</span>
+
         <span class="cov7" title="173">return nil</span>
 }
 </pre>
@@ -1482,7 +1504,7 @@ func validateFeatureCollections(collections GeoSpatialCollections) error <span c
 
 import (
         "fmt"
-        "math/rand"
+        "math/rand/v2"
         "net"
         "os"
         "path/filepath"
@@ -1751,13 +1773,15 @@ type GeoPackageCloud struct {
 func (gc *GeoPackageCloud) CacheDir() (string, error) <span class="cov2" title="2">{
         fileNameWithoutExt := strings.TrimSuffix(gc.File, filepath.Ext(gc.File))
         if gc.Cache.Path != nil </span><span class="cov1" title="1">{
-                randomSuffix := strconv.Itoa(rand.Intn(99999)) //nolint:gosec // random isn't used for security purposes
+                randomSuffix := strconv.Itoa(rand.IntN(99999)) //nolint:gosec // random isn't used for security purposes
+
                 return filepath.Join(*gc.Cache.Path, fileNameWithoutExt+"-"+randomSuffix), nil
         }</span>
         <span class="cov1" title="1">cacheDir, err := os.MkdirTemp("", fileNameWithoutExt)
         if err != nil </span><span class="cov0" title="0">{
                 return "", fmt.Errorf("failed to create tempdir to cache %s, error %w", fileNameWithoutExt, err)
         }</span>
+
         <span class="cov1" title="1">return cacheDir, nil</span>
 }
 
@@ -1822,7 +1846,7 @@ func (o OgcAPITiles) MarshalJSON() ([]byte, error) <span class="cov0" title="0">
         })
 }</span>
 
-// UnmarshalJSON parses a string to OgcAPITiles
+// UnmarshalJSON parses a string to OgcAPITiles.
 func (o *OgcAPITiles) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
         return yaml.Unmarshal(b, o)
 }</span>
@@ -1861,7 +1885,7 @@ func (c CollectionEntryTiles) MarshalJSON() ([]byte, error) <span class="cov0" t
         })
 }</span>
 
-// UnmarshalJSON parses a string to CollectionEntryTiles
+// UnmarshalJSON parses a string to CollectionEntryTiles.
 func (c *CollectionEntryTiles) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
         return yaml.Unmarshal(b, c)
 }</span>
@@ -1883,6 +1907,7 @@ func (o *OgcAPITiles) HasType(t TilesType) bool <span class="cov6" title="53">{
                         return true
                 }</span>
         }
+
         <span class="cov5" title="27">return false</span>
 }
 
@@ -1894,17 +1919,18 @@ var AllTileProjections = map[string]string{
         "EPSG:3857":  "WebMercatorQuad",
 }
 
-// HasProjection true when the given projection is supported for this dataset
+// HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1046">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
         }
+
         <span class="cov7" title="195">return false</span>
 }
 
-// GetProjections projections supported for this dataset
+// GetProjections projections supported for this dataset.
 func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="696">{
         supportedSrsSet := map[SupportedSrs]struct{}{}
         if o.DatasetTiles != nil </span><span class="cov9" title="573">{
@@ -1921,9 +1947,10 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="762">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
+
         <span class="cov9" title="696">return result</span>
 }
 
@@ -1991,7 +2018,7 @@ type TileCoordinates struct {
         y int
 }
 
-// default tiles for EPSG:28992 - location centered just outside a village in the province of Friesland
+// default tiles for EPSG:28992 - location centered just outside a village in the province of Friesland.
 var HealthCheckDefaultTiles = map[int]TileCoordinates{
         0:  {x: 0, y: 0},
         1:  {x: 1, y: 0},
@@ -2051,6 +2078,7 @@ func validateTileProjections(tiles *OgcAPITiles) error <span class="cov6" title=
         <span class="cov6" title="60">if len(errMessages) &gt; 0 </span><span class="cov1" title="1">{
                 return fmt.Errorf("invalid config provided:\n%v", errMessages)
         }</span>
+
         <span class="cov6" title="59">return nil</span>
 }
 </pre>
@@ -2117,6 +2145,7 @@ func NewTheme(cfg string) (theme *Theme, err error) <span class="cov7" title="24
                 <span class="cov7" title="241">err = mergo.Merge(theme, customTheme, mergo.WithOverride)
                 if err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("ERROR: %v", err)
+
                         return nil, err
                 }</span>
         }
@@ -2141,6 +2170,7 @@ func (t *Theme) ParseHTML() <span class="cov7" title="241">{
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("failed to read html file %v", err)
                 t.Includes.ParsedHTML = ""
+
                 return
         }</span>
 
@@ -2148,7 +2178,7 @@ func (t *Theme) ParseHTML() <span class="cov7" title="241">{
         <span class="cov7" title="241">t.Includes.ParsedHTML = template.HTML(content)</span>
 }
 
-func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov7" title="482">{
+func getThemeFromFile(path string) (*Theme, error) <span class="cov7" title="482">{
         yamlData, err := os.ReadFile(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to read theme file %w", err)
@@ -2159,6 +2189,7 @@ func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov7" 
         }</span>
         <span class="cov7" title="482">dir := filepath.Dir(absolutePath)
 
+        var theme Theme
         if err = yaml.Unmarshal(yamlData, &amp;theme); err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to unmarshal theme file, error: %w", err)
         }</span>
@@ -2177,13 +2208,15 @@ func getThemeFromFile(path string) (theme *Theme, err error) <span class="cov7" 
         <span class="cov7" title="482">if theme.Includes != nil </span><span class="cov7" title="482">{
                 theme.Includes.HTMLFile = filepath.Join(dir, theme.Includes.HTMLFile)
         }</span>
-        <span class="cov7" title="482">return</span>
+
+        <span class="cov7" title="482">return &amp;theme, nil</span>
 }
 
 func pathJoinIfPresent(base string, file string) (result string) <span class="cov10" title="2892">{
         if file != "" </span><span class="cov10" title="2892">{
                 result = filepath.Join(base, file)
         }</span>
+
         <span class="cov10" title="2892">return</span>
 }
 </pre>
@@ -2229,6 +2262,7 @@ func (u *URL) UnmarshalYAML(unmarshal func(any) error) error <span class="cov10"
         }</span> else<span class="cov10" title="647"> if parsedURL != nil </span><span class="cov10" title="647">{
                 u.URL = parsedURL
         }</span>
+
         <span class="cov10" title="647">return nil</span>
 }
 
@@ -2238,7 +2272,8 @@ func (u URL) MarshalJSON() ([]byte, error) <span class="cov2" title="4">{
         if u.URL == nil </span><span class="cov1" title="2">{
                 return json.Marshal("")
         }</span>
-        <span class="cov1" title="2">return json.Marshal(u.URL.String())</span>
+
+        <span class="cov1" title="2">return json.Marshal(u.String())</span>
 }
 
 // UnmarshalJSON parses a string to URL and also removes trailing slash if present,
@@ -2253,7 +2288,8 @@ func (u URL) MarshalYAML() (interface{}, error) <span class="cov2" title="4">{
         if u.URL == nil </span><span class="cov1" title="2">{
                 return "", nil
         }</span>
-        <span class="cov1" title="2">return u.URL.String(), nil</span>
+
+        <span class="cov1" title="2">return u.String(), nil</span>
 }
 
 // DeepCopyInto copies the receiver, writes into out.
@@ -2270,6 +2306,7 @@ func (u *URL) DeepCopy() *URL <span class="cov1" title="1">{
         }</span>
         <span class="cov1" title="1">out := &amp;URL{}
         u.DeepCopyInto(out)
+
         return out</span>
 }
 
@@ -2277,6 +2314,7 @@ func parseURL(s string) (*url.URL, error) <span class="cov10" title="647">{
         if !validURLRegexp.MatchString(s) </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("invalid URL: %s", s)
         }</span>
+
         <span class="cov10" title="647">return url.Parse(strings.TrimSuffix(s, "/"))</span>
 }
 </pre>
@@ -2424,10 +2462,11 @@ func (cn *ContentNegotiation) GetStyleFormatExtension(format string) string <spa
         if extension, exists := StyleFormatExtension[format]; exists </span><span class="cov5" title="42">{
                 return extension
         }</span>
+
         <span class="cov0" title="0">return ""</span>
 }
 
-// NegotiateFormat performs content negotiation, not idempotent (since it removes the ?f= param)
+// NegotiateFormat performs content negotiation, not idempotent (since it removes the ?f= param).
 func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span class="cov7" title="203">{
         requestedFormat := cn.getFormatFromQueryParam(req)
         if requestedFormat == "" </span><span class="cov5" title="45">{
@@ -2436,10 +2475,11 @@ func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span cl
         <span class="cov7" title="203">if requestedFormat == "" </span><span class="cov0" title="0">{
                 requestedFormat = FormatJSON // default
         }</span>
+
         <span class="cov7" title="203">return requestedFormat</span>
 }
 
-// NegotiateLanguage performs language negotiation, not idempotent (since it removes the ?lang= param)
+// NegotiateLanguage performs language negotiation, not idempotent (since it removes the ?lang= param).
 func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="99">{
         requestedLanguage := cn.getLanguageFromQueryParam(w, req)
         if requestedLanguage == language.Und </span><span class="cov6" title="97">{
@@ -2451,6 +2491,7 @@ func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http
         <span class="cov6" title="99">if requestedLanguage == language.Und </span><span class="cov6" title="93">{
                 requestedLanguage = language.Dutch // default
         }</span>
+
         <span class="cov6" title="99">return requestedLanguage</span>
 }
 
@@ -2458,6 +2499,7 @@ func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span cl
         if key.MediaTypeOverwrite != "" </span><span class="cov7" title="301">{
                 return key.MediaTypeOverwrite
         }</span>
+
         <span class="cov9" title="2037">return cn.mediaTypesByFormat[key.Format]</span>
 }
 
@@ -2471,6 +2513,7 @@ func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string 
                 queryParams.Del(FormatParam)
                 req.URL.RawQuery = queryParams.Encode()
         }</span>
+
         <span class="cov7" title="203">return requestedFormat</span>
 }
 
@@ -2478,8 +2521,10 @@ func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) strin
         accepted, _, err := contenttype.GetAcceptableMediaType(req, cn.availableMediaTypes)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("Failed to parse Accept header: %v. Continuing\n", err)
+
                 return ""
         }</span>
+
         <span class="cov5" title="45">return cn.formatsByMediaType[accepted.String()]</span>
 }
 
@@ -2505,6 +2550,7 @@ func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, r
                 queryParams.Del(languageParam)
                 req.URL.RawQuery = queryParams.Encode()</span>
         }
+
         <span class="cov6" title="99">return requestedLanguage</span>
 }
 
@@ -2534,6 +2580,7 @@ func (cn *ContentNegotiation) getLanguageFromCookie(req *http.Request) language.
         <span class="cov1" title="1">m := language.NewMatcher(cn.availableLanguages)
         _, langIndex, _ := m.Match(accepted...)
         requestedLanguage = cn.availableLanguages[langIndex]
+
         return requestedLanguage</span>
 }
 
@@ -2543,12 +2590,14 @@ func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.
                 accepted, _, err := language.ParseAcceptLanguage(req.Header.Get(HeaderAcceptLanguage))
                 if err != nil </span><span class="cov0" title="0">{
                         log.Printf("Failed to parse Accept-Language header: %v. Continuing\n", err)
+
                         return requestedLanguage
                 }</span>
                 <span class="cov2" title="3">m := language.NewMatcher(cn.availableLanguages)
                 _, langIndex, _ := m.Match(accepted...)
                 requestedLanguage = cn.availableLanguages[langIndex]</span>
         }
+
         <span class="cov6" title="96">return requestedLanguage</span>
 }
 </pre>
@@ -2571,7 +2620,7 @@ import (
 
 const bufferSize = 1 * 1024 * 1024 // 1MiB
 
-// Part piece of the file to download when HTTP Range Requests are supported
+// Part piece of the file to download when HTTP Range Requests are supported.
 type Part struct {
         Start int64
         End   int64
@@ -2613,6 +2662,7 @@ func Download(url url.URL, outputFilepath string, parallelism int, tlsSkipVerify
         }</span>
 
         <span class="cov10" title="2">timeSpent := time.Since(start)
+
         return &amp;timeSpent, err</span>
 }
 
@@ -2625,6 +2675,7 @@ func checkRemoteFile(url url.URL, client *http.Client) (supportRanges bool, cont
 
         contentLength = res.ContentLength
         supportRanges = res.Header.Get(HeaderAcceptRanges) == "bytes" &amp;&amp; contentLength != 0
+
         return</span>
 }
 
@@ -2637,6 +2688,7 @@ func downloadWithSingleConnection(url url.URL, outputFile *os.File, client *http
 
         buf := make([]byte, bufferSize)
         _, err = io.CopyBuffer(outputFile, res.Body, buf)
+
         return err</span>
 }
 
@@ -2657,6 +2709,7 @@ func downloadWithMultipleConnections(url url.URL, outputFile *os.File, contentLe
                         return downloadPart(client, url, outputFile.Name(), part)
                 }</span>)
         }
+
         <span class="cov1" title="1">return wg.Wait()</span>
 }
 
@@ -2688,6 +2741,7 @@ func downloadPart(client *http.Client, url url.URL, outputFilepath string, part 
 
         <span class="cov10" title="2">buf := make([]byte, bufferSize)
         _, err = io.CopyBuffer(outputFile, res.Body, buf)
+
         return err</span>
 }
 
@@ -2699,6 +2753,7 @@ func assertFileValid(outputFile *os.File, contentLength int64) error <span class
         <span class="cov10" title="2">if fi.Size() != contentLength </span><span class="cov0" title="0">{
                 return fmt.Errorf("invalid file, content-length %d and file size %d mismatch", contentLength, fi.Size())
         }</span>
+
         <span class="cov10" title="2">return nil</span>
 }
 
@@ -2711,10 +2766,11 @@ func createHTTPClient(tlsSkipVerify bool, timeout time.Duration, retryDelay time
                 },
         }
         //nolint:bodyclose // false positive
-        retryPolicy := failsafehttp.RetryPolicyBuilder().
+        retryPolicy := failsafehttp.NewRetryPolicyBuilder().
                 WithBackoff(retryDelay, retryMaxDelay). //nolint:bodyclose // false positive
                 WithMaxRetries(maxRetries).             //nolint:bodyclose // false positive
                 Build()                                 //nolint:bodyclose // false positive
+
         return &amp;http.Client{
                 Timeout:   timeout,
                 Transport: failsafehttp.NewRoundTripper(transport, retryPolicy),
@@ -2753,7 +2809,7 @@ const (
         shutdownTimeout = 5 * time.Second
 )
 
-// Engine encapsulates shared non-OGC API specific logic
+// Engine encapsulates shared non-OGC API specific logic.
 type Engine struct {
         Config    *config.Config
         OpenAPI   *OpenAPI
@@ -2764,7 +2820,7 @@ type Engine struct {
         shutdownHooks []func()
 }
 
-// NewEngine builds a new Engine
+// NewEngine builds a new Engine.
 func NewEngine(configFile string, themeFile string, openAPIFile string, enableTrailingSlash bool, enableCORS bool) (*Engine, error) <span class="cov7" title="238">{
         cfg, err := config.NewConfig(configFile)
         if err != nil </span><span class="cov0" title="0">{
@@ -2774,10 +2830,11 @@ func NewEngine(configFile string, themeFile string, openAPIFile string, enableTr
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+
         <span class="cov7" title="238">return NewEngineWithConfig(cfg, theme, openAPIFile, enableTrailingSlash, enableCORS), nil</span>
 }
 
-// NewEngineWithConfig builds a new Engine
+// NewEngineWithConfig builds a new Engine.
 func NewEngineWithConfig(config *config.Config, theme *config.Theme, openAPIFile string, enableTrailingSlash bool, enableCORS bool) *Engine <span class="cov7" title="242">{
         contentNegotiation := newContentNegotiation(config.AvailableLanguages)
         templates := newTemplates(config, theme)
@@ -2797,10 +2854,11 @@ func NewEngineWithConfig(config *config.Config, theme *config.Theme, openAPIFile
         newHealthEndpoint(engine)
         newResourcesEndpoint(engine)
         newThemeEndpoints(theme, engine)
+
         return engine
 }</span>
 
-// Start the engine by initializing all components and starting the server
+// Start the engine by initializing all components and starting the server.
 func (e *Engine) Start(address string, debugPort int, shutdownDelay int) error <span class="cov1" title="2">{
         // debug server (binds to localhost).
         if debugPort &gt; 0 </span><span class="cov1" title="2">{
@@ -2818,50 +2876,6 @@ func (e *Engine) Start(address string, debugPort int, shutdownDelay int) error <
 
         // main server
         <span class="cov1" title="2">return e.startServer("main server", address, shutdownDelay, e.Router)</span>
-}
-
-// startServer creates and starts an HTTP server, also takes care of graceful shutdown
-func (e *Engine) startServer(name string, address string, shutdownDelay int, router *chi.Mux) error <span class="cov2" title="4">{
-        // create HTTP server
-        server := http.Server{
-                Addr:    address,
-                Handler: router,
-
-                ReadTimeout:       15 * time.Second,
-                ReadHeaderTimeout: 15 * time.Second,
-        }
-
-        ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT)
-        defer stop()
-
-        go func() </span><span class="cov2" title="4">{
-                log.Printf("%s listening on http://%2s", name, address)
-                // ListenAndServe always returns a non-nil error. After Shutdown or
-                // Close, the returned error is ErrServerClosed
-                if err := server.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) </span><span class="cov0" title="0">{
-                        log.Fatalf("failed to shutdown %s: %v", name, err)
-                }</span>
-        }()
-
-        // listen for interrupt signal and then perform shutdown
-        <span class="cov2" title="4">&lt;-ctx.Done()
-        stop()
-
-        // execute shutdown hooks
-        for _, shutdownHook := range e.shutdownHooks </span><span class="cov2" title="4">{
-                shutdownHook()
-        }</span>
-
-        <span class="cov2" title="4">if shutdownDelay &gt; 0 </span><span class="cov1" title="1">{
-                log.Printf("stop signal received, initiating shutdown of %s after %d seconds delay", name, shutdownDelay)
-                time.Sleep(time.Duration(shutdownDelay) * time.Second)
-        }</span>
-        <span class="cov2" title="4">log.Printf("shutting down %s gracefully", name)
-
-        // shutdown with a max timeout.
-        timeoutCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
-        defer cancel()
-        return server.Shutdown(timeoutCtx)</span>
 }
 
 // RegisterShutdownHook register a func to execute during graceful shutdown, e.g. to clean up resources.
@@ -2894,24 +2908,6 @@ func (e *Engine) RenderTemplatesWithParams(urlPath string, params any, breadcrum
         e.renderTemplates(urlPath, params, breadcrumbs, true, keys...)
 }</span>
 
-func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="1673">{
-        for _, key := range keys </span><span class="cov10" title="2437">{
-                e.Templates.renderAndSaveTemplate(key, breadcrumbs, params)
-
-                if validate </span><span class="cov9" title="1953">{
-                        // we already perform OpenAPI validation here during startup to catch
-                        // issues early on, in addition to runtime OpenAPI response validation
-                        // all templates are created in all available languages, hence all are checked
-                        for lang := range e.Templates.localizers </span><span class="cov9" title="2248">{
-                                key.Language = lang
-                                if err := e.validateStaticResponse(key, urlPath); err != nil </span><span class="cov0" title="0">{
-                                        log.Fatal(err)
-                                }</span>
-                        }
-                }
-        }
-}
-
 // RenderAndServe renders an already parsed HTML or non-HTML template on-the-fly depending
 // on the format in the given TemplateKey. The result isn't stored in engine, it's served directly to the client.
 //
@@ -2924,6 +2920,7 @@ func (e *Engine) RenderAndServe(w http.ResponseWriter, r *http.Request, key Temp
         if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
                 log.Printf("%v", err.Error())
                 RenderProblem(ProblemBadRequest, w, err.Error())
+
                 return
         }</span>
 
@@ -2949,6 +2946,7 @@ func (e *Engine) RenderAndServe(w http.ResponseWriter, r *http.Request, key Temp
         if err := e.OpenAPI.ValidateResponse(contentType, output, r); err != nil </span><span class="cov0" title="0">{
                 log.Printf("%v", err.Error())
                 RenderProblem(ProblemServerError, w, err.Error())
+
                 return
         }</span>
         <span class="cov4" title="17">writeResponse(w, contentType, output)</span>
@@ -2969,6 +2967,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                 if err := e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov2" title="3">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
         }
@@ -2981,6 +2980,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                 if err != nil </span><span class="cov1" title="1">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemNotFound, w)
+
                         return
                 }</span>
                 <span class="cov5" title="73">if s.contentType == "" </span><span class="cov5" title="73">{
@@ -2992,6 +2992,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                 if err := e.OpenAPI.ValidateResponse(s.contentType, output, r); err != nil </span><span class="cov0" title="0">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemServerError, w, err.Error())
+
                         return
                 }</span>
         }
@@ -3035,13 +3036,13 @@ func ServeContentType(contentType string) ServeOption <span class="cov6" title="
         }</span>
 }
 
-// ReverseProxy forwards given HTTP request to given target server, and optionally tweaks response
+// ReverseProxy forwards given HTTP request to given target server, and optionally tweaks response.
 func (e *Engine) ReverseProxy(w http.ResponseWriter, r *http.Request, target *url.URL,
         prefer204 bool, contentTypeOverwrite string) <span class="cov3" title="13">{
         e.ReverseProxyAndValidate(w, r, target, prefer204, contentTypeOverwrite, false)
 }</span>
 
-// ReverseProxyAndValidate forwards given HTTP request to given target server, and optionally tweaks and validates response
+// ReverseProxyAndValidate forwards given HTTP request to given target server, and optionally tweaks and validates response.
 func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request, target *url.URL,
         prefer204 bool, contentTypeOverwrite string, validateResponse bool) <span class="cov4" title="20">{
 
@@ -3087,6 +3088,7 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                         }</span>
                         <span class="cov1" title="1">e.Serve(w, r, ServeValidation(false, true), ServeContentType(contentType), ServeOutput(res))</span>
                 }
+
                 <span class="cov4" title="20">return nil</span>
         }
 
@@ -3096,6 +3098,69 @@ func (e *Engine) ReverseProxyAndValidate(w http.ResponseWriter, r *http.Request,
                 ErrorHandler:   errorHandler,
         }
         reverseProxy.ServeHTTP(w, r)</span>
+}
+
+// startServer creates and starts an HTTP server, also takes care of graceful shutdown.
+func (e *Engine) startServer(name string, address string, shutdownDelay int, router *chi.Mux) error <span class="cov2" title="4">{
+        // create HTTP server
+        server := http.Server{
+                Addr:    address,
+                Handler: router,
+
+                ReadTimeout:       15 * time.Second,
+                ReadHeaderTimeout: 15 * time.Second,
+        }
+
+        ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT)
+        defer stop()
+
+        go func() </span><span class="cov2" title="4">{
+                log.Printf("%s listening on http://%2s", name, address)
+                // ListenAndServe always returns a non-nil error. After Shutdown or
+                // Close, the returned error is ErrServerClosed
+                if err := server.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) </span><span class="cov0" title="0">{
+                        log.Fatalf("failed to shutdown %s: %v", name, err)
+                }</span>
+        }()
+
+        // listen for interrupt signal and then perform shutdown
+        <span class="cov2" title="4">&lt;-ctx.Done()
+        stop()
+
+        // execute shutdown hooks
+        for _, shutdownHook := range e.shutdownHooks </span><span class="cov2" title="4">{
+                shutdownHook()
+        }</span>
+
+        <span class="cov2" title="4">if shutdownDelay &gt; 0 </span><span class="cov1" title="1">{
+                log.Printf("stop signal received, initiating shutdown of %s after %d seconds delay", name, shutdownDelay)
+                time.Sleep(time.Duration(shutdownDelay) * time.Second)
+        }</span>
+        <span class="cov2" title="4">log.Printf("shutting down %s gracefully", name)
+
+        // shutdown with a max timeout.
+        timeoutCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+        defer cancel()
+
+        return server.Shutdown(timeoutCtx)</span>
+}
+
+func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="1673">{
+        for _, key := range keys </span><span class="cov10" title="2437">{
+                e.Templates.renderAndSaveTemplate(key, breadcrumbs, params)
+
+                if validate </span><span class="cov9" title="1953">{
+                        // we already perform OpenAPI validation here during startup to catch
+                        // issues early on, in addition to runtime OpenAPI response validation
+                        // all templates are created in all available languages, hence all are checked
+                        for lang := range e.Templates.localizers </span><span class="cov9" title="2248">{
+                                key.Language = lang
+                                if err := e.validateStaticResponse(key, urlPath); err != nil </span><span class="cov0" title="0">{
+                                        log.Fatal(err)
+                                }</span>
+                        }
+                }
+        }
 }
 
 func removeBody(r *http.Response) <span class="cov1" title="1">{
@@ -3117,10 +3182,11 @@ func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("validation of template %s failed: %w", key.Name, err)
         }</span>
+
         <span class="cov9" title="2248">return nil</span>
 }
 
-// return response output to client
+// return response output to client.
 func writeResponse(w http.ResponseWriter, contentType string, output []byte) <span class="cov6" title="171">{
         if contentType != "" </span><span class="cov6" title="171">{
                 w.Header().Set(HeaderContentType, contentType)
@@ -3128,7 +3194,7 @@ func writeResponse(w http.ResponseWriter, contentType string, output []byte) <sp
         <span class="cov6" title="171">SafeWrite(w.Write, output)</span>
 }
 
-// SafeWrite executes the given http.ResponseWriter.Write while logging errors
+// SafeWrite executes the given http.ResponseWriter.Write while logging errors.
 func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov7" title="188">{
         _, err := write(body)
         if err != nil </span><span class="cov0" title="0">{
@@ -3202,6 +3268,7 @@ func newLocalizers(availableLanguages []config.Language) map[language.Tag]i18n.L
                 bundle.MustLoadMessageFile("assets/i18n/" + lang.String() + ".yaml")
                 localizers[lang.Tag] = *i18n.NewLocalizer(bundle, lang.String())
         }</span>
+
         <span class="cov9" title="242">return localizers</span>
 }
 </pre>
@@ -3255,7 +3322,7 @@ type OpenAPI struct {
         extraOpenAPIFiles []string
 }
 
-// init once
+// init once.
 func init() <span class="cov3" title="11">{
         htmlRegex := regexp.MustCompile(HTMLRegex)
 
@@ -3270,6 +3337,7 @@ func init() <span class="cov3" title="11">{
                         <span class="cov6" title="999">if !htmlRegex.Match(data) </span><span class="cov0" title="0">{
                                 return nil, errors.New("response doesn't contain HTML")
                         }</span>
+
                         <span class="cov6" title="999">return string(data), nil</span>
                 })
 
@@ -3283,6 +3351,7 @@ func init() <span class="cov3" title="11">{
                                 if err := dec.Decode(&amp;value); err != nil </span><span class="cov0" title="0">{
                                         return nil, errors.New("response doesn't contain valid JSON")
                                 }</span>
+
                                 <span class="cov6" title="562">return value, nil</span>
                         })
         }
@@ -3367,6 +3436,7 @@ func mergeSpecs(ctx context.Context, config *gokoalaconfig.Config, files []strin
                 <span class="cov7" title="1683">resultSpecJSON = mergedJSON
                 resultSpec = loadSpec(loader, mergedJSON)</span>
         }
+
         <span class="cov6" title="414">return resultSpec, resultSpecJSON</span>
 }
 
@@ -3385,6 +3455,7 @@ func orderByOpenAPIConvention(output map[string]any) any <span class="cov7" titl
         <span class="cov7" title="1269">for k, v := range output </span><span class="cov8" title="6345">{
                 result.Set(k, v)
         }</span>
+
         <span class="cov7" title="1269">return result</span>
 }
 
@@ -3394,6 +3465,7 @@ func loadSpec(loader *openapi3.Loader, mergedJSON []byte, fileName ...string) *o
                 log.Print(string(mergedJSON))
                 log.Fatalf("failed to load merged OpenAPI spec %s, due to %v", fileName, err)
         }</span>
+
         <span class="cov7" title="1683">return resultSpec</span>
 }
 
@@ -3411,6 +3483,7 @@ func newOpenAPIRouter(doc *openapi3.T) routers.Router <span class="cov6" title="
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to setup OpenAPI router: %v", err)
         }</span>
+
         <span class="cov6" title="414">return openAPIRouter</span>
 }
 
@@ -3423,6 +3496,7 @@ func renderOpenAPITemplate(config *gokoalaconfig.Config, fileName string, params
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{Config: config, Params: params}); err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to render %s, error: %v", file, err)
         }</span>
+
         <span class="cov7" title="1683">return rendered.Bytes()</span>
 }
 
@@ -3438,9 +3512,11 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov5" titl
                         if errors.As(err, &amp;schemaErr) &amp;&amp; schemaErr.SchemaField == "maximum" </span><span class="cov0" title="0">{
                                 return nil
                         }</span>
+
                         <span class="cov3" title="15">return fmt.Errorf("request doesn't conform to OpenAPI spec: %w", err)</span>
                 }
         }
+
         <span class="cov5" title="229">return nil</span>
 }
 
@@ -3464,6 +3540,7 @@ func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Requ
                         return fmt.Errorf("response doesn't conform to OpenAPI spec: %w", err)
                 }</span>
         }
+
         <span class="cov7" title="2418">return nil</span>
 }
 
@@ -3472,6 +3549,7 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
         if err != nil </span><span class="cov4" title="94">{
                 log.Printf("route not found in OpenAPI spec for url %s (host: %s), "+
                         "skipping OpenAPI validation", r.URL, r.Host)
+
                 return nil, err
         }</span>
         <span class="cov7" title="2568">opts := &amp;openapi3filter.Options{
@@ -3480,6 +3558,7 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
         opts.WithCustomSchemaErrorFunc(func(err *openapi3.SchemaError) string </span><span class="cov3" title="13">{
                 return err.Reason
         }</span>)
+
         <span class="cov7" title="2568">return &amp;openapi3filter.RequestValidationInput{
                 Request:    r,
                 PathParams: pathParams,
@@ -3502,6 +3581,7 @@ func normalizeBaseURL(baseURL string) string <span class="cov7" title="2662">{
         serverURL, _ := url.Parse(baseURL)
         result := strings.Replace(baseURL, serverURL.Scheme, "http", 1)
         result = strings.Replace(result, serverURL.Path, "", 1)
+
         return result
 }</span>
 </pre>
@@ -3526,7 +3606,7 @@ type ProblemKind int
 
 var Now = time.Now // allow mocking
 
-// The following problems should be added to openapi/problems.go.json
+// The following problems should be added to openapi/problems.go.json.
 var (
         ProblemBadRequest    = ProblemKind(http.StatusBadRequest)
         ProblemNotFound      = ProblemKind(http.StatusNotFound)
@@ -3572,7 +3652,7 @@ import (
         "github.com/go-chi/chi/v5"
 )
 
-// Resources endpoint to serve static assets, either from local storage or through reverse proxy
+// Resources endpoint to serve static assets, either from local storage or through reverse proxy.
 func newResourcesEndpoint(e *Engine) <span class="cov10" title="244">{
         res := e.Config.Resources
         if res == nil </span><span class="cov9" title="223">{
@@ -3597,6 +3677,7 @@ func proxy(reverseProxy revProxy, resourcesURL string) http.HandlerFunc <span cl
                 if err != nil </span><span class="cov1" title="1">{
                         log.Printf("invalid target url, can't proxy resources: %v", err)
                         RenderProblem(ProblemServerError, w)
+
                         return
                 }</span>
                 <span class="cov1" title="1">reverseProxy(w, r, target, false, "")</span>
@@ -3640,6 +3721,7 @@ func newRouter(version string, enableTrailingSlash bool, enableCORS bool) *chi.M
         // add semver header, implements https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-57
         router.Use(middleware.SetHeader(HeaderAPIVersion, version))
         router.Use(middleware.Compress(5, CompressibleMediaTypes...)) // enable gzip responses
+
         return router</span>
 }
 
@@ -3647,6 +3729,7 @@ func optionsFallback(next http.Handler) http.Handler <span class="cov10" title="
         return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="22">{
                 if r.Method == http.MethodOptions </span><span class="cov0" title="0">{
                         w.WriteHeader(http.StatusOK)
+
                         return
                 }</span>
                 <span class="cov6" title="22">next.ServeHTTP(w, r)</span>
@@ -3720,7 +3803,7 @@ const (
         layoutFile = "layout.go.html"
 )
 
-// TemplateKey unique key to register and lookup Go templates
+// TemplateKey unique key to register and lookup Go templates.
 type TemplateKey struct {
         // Name of the template, the filename including extension
         Name string
@@ -3767,15 +3850,17 @@ type TemplateData struct {
         url *url.URL
 }
 
-// QueryString returns ?=foo=a&amp;bar=b style query string of the current page
+// QueryString returns ?=foo=a&amp;bar=b style query string of the current page.
 func (td *TemplateData) QueryString(format string) string <span class="cov7" title="1077">{
         if td.url != nil </span><span class="cov4" title="34">{
                 q := td.url.Query()
                 if format != "" </span><span class="cov4" title="34">{
                         q.Set(FormatParam, format)
                 }</span>
+
                 <span class="cov4" title="34">return "?" + q.Encode()</span>
         }
+
         <span class="cov7" title="1043">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
 }
 
@@ -3784,7 +3869,7 @@ type Breadcrumb struct {
         Path string
 }
 
-// WithLanguage sets the language of a TemplateKey
+// WithLanguage sets the language of a TemplateKey.
 func WithLanguage(language language.Tag) TemplateKeyOption <span class="cov4" title="74">{
         return func(tk *TemplateKey) </span><span class="cov4" title="74">{
                 tk.Language = language
@@ -3796,21 +3881,21 @@ func (e *Engine) WithNegotiatedLanguage(w http.ResponseWriter, r *http.Request) 
         return WithLanguage(e.CN.NegotiateLanguage(w, r))
 }</span>
 
-// WithInstanceName sets the instance name of a TemplateKey
+// WithInstanceName sets the instance name of a TemplateKey.
 func WithInstanceName(instanceName string) TemplateKeyOption <span class="cov7" title="1390">{
         return func(tk *TemplateKey) </span><span class="cov7" title="1390">{
                 tk.InstanceName = instanceName
         }</span>
 }
 
-// WithMediaTypeOverwrite overwrites the mediatype of the Format in a TemplateKey
+// WithMediaTypeOverwrite overwrites the mediatype of the Format in a TemplateKey.
 func WithMediaTypeOverwrite(mediaType string) TemplateKeyOption <span class="cov6" title="293">{
         return func(tk *TemplateKey) </span><span class="cov6" title="293">{
                 tk.MediaTypeOverwrite = mediaType
         }</span>
 }
 
-// NewTemplateKey builds a TemplateKey with the given path and options
+// NewTemplateKey builds a TemplateKey with the given path and options.
 func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span class="cov7" title="2479">{
         cleanPath := filepath.Clean(path)
         tk := TemplateKey{
@@ -3823,12 +3908,14 @@ func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span cl
         for _, opt := range opts </span><span class="cov7" title="1757">{
                 opt(&amp;tk)
         }</span>
+
         <span class="cov7" title="2479">return tk</span>
 }
 
 func ExpandTemplateKey(key TemplateKey, language language.Tag) TemplateKey <span class="cov6" title="353">{
         copyKey := key
         copyKey.Language = language
+
         return copyKey
 }</span>
 
@@ -3853,6 +3940,7 @@ func newTemplates(config *config.Config, theme *config.Theme) *Templates <span c
                 Theme:             theme,
                 localizers:        newLocalizers(config.AvailableLanguages),
         }
+
         return templates
 }</span>
 
@@ -3860,6 +3948,7 @@ func (t *Templates) getParsedTemplate(key TemplateKey) (any, error) <span class=
         if parsedTemplate, ok := t.ParsedTemplates[key]; ok </span><span class="cov3" title="17">{
                 return parsedTemplate, nil
         }</span>
+
         <span class="cov0" title="0">return nil, fmt.Errorf("no parsed template with name %s", key.Name)</span>
 }
 
@@ -3867,6 +3956,7 @@ func (t *Templates) getRenderedTemplate(key TemplateKey) ([]byte, error) <span c
         if RenderedTemplate, ok := t.RenderedTemplates[key]; ok </span><span class="cov7" title="2321">{
                 return RenderedTemplate, nil
         }</span>
+
         <span class="cov1" title="1">return nil, fmt.Errorf("no rendered template with name %s", key.Name)</span>
 }
 
@@ -3905,6 +3995,7 @@ func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (strin
         templateFuncs := t.createTemplateFuncs(lang)
         parsed := htmltemplate.Must(htmltemplate.New(layoutFile).
                 Funcs(templateFuncs).ParseFiles(templatesDir+layoutFile, file))
+
         return file, parsed
 }</span>
 func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.URL,
@@ -3921,6 +4012,7 @@ func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.U
         }); err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to execute HTML template %s, error: %v", file, err)
         }</span>
+
         <span class="cov7" title="1060">return rendered.Bytes()</span>
 }
 
@@ -3929,6 +4021,7 @@ func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (st
         templateFuncs := t.createTemplateFuncs(lang)
         parsed := texttemplate.Must(texttemplate.New(filepath.Base(file)).
                 Funcs(templateFuncs).Parse(util.ReadFile(file)))
+
         return file, parsed
 }</span>
 
@@ -3946,6 +4039,7 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
                 // pretty print all JSON (or derivatives like TileJSON)
                 result = util.PrettyPrintJSON(result, key.Name)
         }</span>
+
         <span class="cov7" title="1699">return result</span>
 }
 
@@ -3955,6 +4049,7 @@ func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span 
                 "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="27285">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
+
                         return htmltemplate.HTML(translated) //nolint:gosec // since we trust our language files
                 }</span>,
         })
@@ -3986,7 +4081,7 @@ var (
         linkRegex           = regexp.MustCompile(`^https?://\S+$`)
 )
 
-// Initialize functions to be used in html/json/etc templates
+// Initialize functions to be used in html/json/etc templates.
 func init() <span class="cov2" title="11">{
         customFuncs := texttemplate.FuncMap{
                 // custom template functions (keep lowercase)
@@ -4002,7 +4097,7 @@ func init() <span class="cov2" title="11">{
         globalTemplateFuncs = combineFuncMaps(customFuncs, sprigFuncs)
 }</span>
 
-// combine given FuncMaps
+// combine given FuncMaps.
 func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="3089">{
         result := make(map[string]any)
         for _, funcMap := range funcMaps </span><span class="cov6" title="6178">{
@@ -4010,10 +4105,11 @@ func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov
                         result[k] = v
                 }</span>
         }
+
         <span class="cov6" title="3089">return result</span>
 }
 
-// markdown turn Markdown into HTML
+// markdown turn Markdown into HTML.
 func markdown(s *string) htmltemplate.HTML <span class="cov4" title="267">{
         if s == nil </span><span class="cov4" title="110">{
                 return ""
@@ -4035,17 +4131,18 @@ func markdown(s *string) htmltemplate.HTML <span class="cov4" title="267">{
         return htmltemplate.HTML(gomarkdown.Render(doc, renderer))</span> //nolint:gosec
 }
 
-// unmarkdown remove Markdown, so we can use the given string in non-HTML (JSON) output
+// unmarkdown remove Markdown, so we can use the given string in non-HTML (JSON) output.
 func unmarkdown(s *string) string <span class="cov6" title="1936">{
         if s == nil </span><span class="cov3" title="56">{
                 return ""
         }</span>
         <span class="cov6" title="1880">withoutMarkdown := stripmd.Strip(*s)
         withoutLinebreaks := strings.ReplaceAll(withoutMarkdown, "\n", " ")
+
         return withoutLinebreaks</span>
 }
 
-// truncateText truncate text to avoid overly long text on overview pages
+// truncateText truncate text to avoid overly long text on overview pages.
 func truncateText(s *string, limit int) *string <span class="cov3" title="44">{
         if s == nil </span><span class="cov0" title="0">{
                 return s
@@ -4054,12 +4151,14 @@ func truncateText(s *string, limit int) *string <span class="cov3" title="44">{
                 // truncate at last space or newline before given character limit
                 cutoff := strings.LastIndexAny((*s)[:limit], " \n")
                 t := (*s)[:cutoff] + "..."
+
                 return &amp;t
         }</span>
+
         <span class="cov3" title="42">return s</span>
 }
 
-// humanSize converts size in bytes to a human-readable size
+// humanSize converts size in bytes to a human-readable size.
 func humanSize(a any) string <span class="cov2" title="8">{
         if i, ok := a.(int64); ok </span><span class="cov1" title="1">{
                 return units.HumanSize(float64(i))
@@ -4072,32 +4171,37 @@ func humanSize(a any) string <span class="cov2" title="8">{
                 }</span>
         }
         <span class="cov1" title="1">log.Printf("cannot convert '%v' to float", a)
+
         return "0"</span>
 }
 
-// bytesSize converts human-readable size to size in bytes (base-10, not base-2)
+// bytesSize converts human-readable size to size in bytes (base-10, not base-2).
 func bytesSize(s string) int64 <span class="cov1" title="4">{
         i, err := units.FromHumanSize(s)
         if err != nil </span><span class="cov1" title="1">{
                 log.Printf("cannot convert '%s' to bytes", s)
+
                 return 0
         }</span>
+
         <span class="cov1" title="3">return i</span>
 }
 
-// isDate true when given input is a date, false otherwise
+// isDate true when given input is a date, false otherwise.
 func isDate(v any) bool <span class="cov5" title="1029">{
         if _, ok := v.(time.Time); ok </span><span class="cov2" title="13">{
                 return true
         }</span>
+
         <span class="cov5" title="1016">return false</span>
 }
 
-// isLink true when given input is an HTTP(s) URL (without any additional text), false otherwise
+// isLink true when given input is an HTTP(s) URL (without any additional text), false otherwise.
 func isLink(v any) bool <span class="cov4" title="318">{
         if text, ok := v.(string); ok </span><span class="cov4" title="228">{
                 return linkRegex.MatchString(text)
         }</span>
+
         <span class="cov4" title="90">return false</span>
 }
 </pre>
@@ -4170,20 +4274,22 @@ func newThemeAssetEndpoint(e *Engine, file string) string <span class="cov10" ti
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package types
+		<pre class="file" id="file26" style="display: none">// Package types package contains generic types
+package types
 
 import (
         "encoding/json"
         "time"
 )
 
-func NewDate(t time.Time) Date <span class="cov10" title="18">{
-        return Date{t}
-}</span>
-
+//nolint:recvcheck // see MarshalJSON comment
 type Date struct {
         time time.Time
 }
+
+func NewDate(t time.Time) Date <span class="cov10" title="18">{
+        return Date{t}
+}</span>
 
 // MarshalJSON turn Date into JSON
 // Value instead of pointer receiver because only that way it can be used for both.
@@ -4191,10 +4297,11 @@ func (d Date) MarshalJSON() ([]byte, error) <span class="cov7" title="8">{
         if d.time.IsZero() </span><span class="cov4" title="3">{
                 return json.Marshal(nil)
         }</span>
+
         <span class="cov6" title="5">return json.Marshal(d.time.Format(time.DateOnly))</span>
 }
 
-// UnmarshalJSON turn JSON into Date
+// UnmarshalJSON turn JSON into Date.
 func (d *Date) UnmarshalJSON(text []byte) (err error) <span class="cov8" title="10">{
         var value string
         err = json.Unmarshal(text, &amp;value)
@@ -4205,6 +4312,7 @@ func (d *Date) UnmarshalJSON(text []byte) (err error) <span class="cov8" title="
                 return nil
         }</span>
         <span class="cov6" title="5">d.time, err = time.Parse(time.DateOnly, value)
+
         return err</span>
 }
 
@@ -4212,23 +4320,25 @@ func (d Date) String() string <span class="cov5" title="4">{
         if d.time.IsZero() </span><span class="cov1" title="1">{
                 return ""
         }</span>
+
         <span class="cov4" title="3">return d.time.Format(time.DateOnly)</span>
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package types
+		<pre class="file" id="file27" style="display: none">// Package types package contains generic types
+package types
 
 import (
         "fmt"
         "time"
 )
 
-// IsDate return true when time.Time doesn't contain a time component, false otherwise
+// IsDate return true when time.Time doesn't contain a time component, false otherwise.
 func IsDate(t time.Time) bool <span class="cov10" title="231">{
         return t.Hour() == 0 &amp;&amp; t.Minute() == 0 &amp;&amp; t.Second() == 0
 }</span>
 
-// IsFloat return true when float has decimals, false otherwise
+// IsFloat return true when float has decimals, false otherwise.
 func IsFloat(f float64) bool <span class="cov2" title="2">{
         return f != float64(int64(f))
 }</span>
@@ -4259,7 +4369,7 @@ import (
         "os"
 )
 
-// ReadFile read a plain or gzipped file and return contents as string
+// ReadFile read a plain or gzipped file and return contents as string.
 func ReadFile(filePath string) string <span class="cov10" title="1701">{
         gzipFile := filePath + ".gz"
         var fileContents string
@@ -4274,10 +4384,11 @@ func ReadFile(filePath string) string <span class="cov10" title="1701">{
                         log.Fatalf("unable to read file %s", filePath)
                 }</span>
         }
+
         <span class="cov10" title="1701">return fileContents</span>
 }
 
-// decompress gzip files, return contents as string
+// decompress gzip files, return contents as string.
 func readGzipContents(filePath string) (string, error) <span class="cov1" title="1">{
         gzipFile, err := os.Open(filePath)
         if err != nil </span><span class="cov0" title="0">{
@@ -4304,10 +4415,11 @@ func readGzipContents(filePath string) (string, error) <span class="cov1" title=
         if err != nil </span><span class="cov0" title="0">{
                 return "", err
         }</span>
+
         <span class="cov1" title="1">return buffer.String(), nil</span>
 }
 
-// read file, return contents as string
+// read file, return contents as string.
 func readPlainContents(filePath string) (string, error) <span class="cov9" title="1700">{
         file, err := os.Open(filePath)
         if err != nil </span><span class="cov0" title="0">{
@@ -4324,6 +4436,7 @@ func readPlainContents(filePath string) (string, error) <span class="cov9" title
         if err != nil </span><span class="cov0" title="0">{
                 return "", err
         }</span>
+
         <span class="cov9" title="1700">return buffer.String(), nil</span>
 }
 </pre>
@@ -4344,13 +4457,14 @@ func PrettyPrintJSON(content []byte, name string) []byte <span class="cov10" tit
                 log.Print(string(content))
                 log.Fatalf("invalid json in %s: %v, see json output above", name, err)
         }</span>
+
         <span class="cov10" title="1565">return pretty.Bytes()</span>
 }
 
 // MergeJSON merges the two JSON byte slices. It returns an error if x1 or x2 cannot be JSON-unmarshalled,
 // or the merged JSON is invalid.
 //
-// Optionally, an orderBy function can be provided to alter the key order in the resulting JSON
+// Optionally, an orderBy function can be provided to alter the key order in the resulting JSON.
 func MergeJSON(x1, x2 []byte, orderBy func(output map[string]any) any) ([]byte, error) <span class="cov9" title="1271">{
         var j1 map[string]any
         err := json.Unmarshal(x1, &amp;j1)
@@ -4369,6 +4483,7 @@ func MergeJSON(x1, x2 []byte, orderBy func(output map[string]any) any) ([]byte, 
         <span class="cov9" title="1271">if orderBy != nil </span><span class="cov9" title="1269">{
                 return json.Marshal(orderBy(j1))
         }</span>
+
         <span class="cov1" title="2">return json.Marshal(j1)</span>
 }
 </pre>
@@ -4381,6 +4496,7 @@ func Keys[M ~map[K]V, K comparable, V any](input M) []K <span class="cov9" title
         for k := range input </span><span class="cov10" title="2878">{
                 output = append(output, k)
         }</span>
+
         <span class="cov9" title="1656">return output</span>
 }
 
@@ -4390,6 +4506,7 @@ func Inverse(input map[string]string) map[string]string <span class="cov7" title
         for k, v := range input </span><span class="cov9" title="2187">{
                 output[v] = k
         }</span>
+
         <span class="cov7" title="243">return output</span>
 }
 
@@ -4399,6 +4516,7 @@ func Cast[M ~map[K]V, K comparable, V any](input M) map[K]any <span class="cov5"
         for k, v := range input </span><span class="cov7" title="210">{
                 output[k] = v
         }</span>
+
         <span class="cov5" title="70">return output</span>
 }
 </pre>
@@ -4475,16 +4593,28 @@ func (c *CommonCore) LandingPage() http.HandlerFunc <span class="cov10" title="3
         }</span>
 }
 
+func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov10" title="30">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="7">{
+                key := engine.NewTemplateKey(
+                        templatesDir+"conformance.go."+c.engine.CN.NegotiateFormat(r),
+                        c.engine.WithNegotiatedLanguage(w, r))
+                c.engine.Serve(w, r, engine.ServeTemplate(key))
+        }</span>
+}
+
 func (c *CommonCore) API() http.HandlerFunc <span class="cov9" title="28">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov2" title="2">{
                 format := c.engine.CN.NegotiateFormat(r)
-                if format == engine.FormatHTML </span><span class="cov1" title="1">{
+                switch format </span>{
+                case engine.FormatHTML:<span class="cov1" title="1">
                         c.apiAsHTML(w, r)
-                        return
-                }</span> else<span class="cov1" title="1"> if format == engine.FormatJSON </span><span class="cov1" title="1">{
+
+                        return</span>
+                case engine.FormatJSON:<span class="cov1" title="1">
                         c.apiAsJSON(w, r)
-                        return
-                }</span>
+
+                        return</span>
+                }
                 <span class="cov0" title="0">engine.RenderProblem(engine.ProblemNotFound, w)</span>
         }
 }
@@ -4497,15 +4627,6 @@ func (c *CommonCore) apiAsHTML(w http.ResponseWriter, r *http.Request) <span cla
 func (c *CommonCore) apiAsJSON(w http.ResponseWriter, r *http.Request) <span class="cov1" title="1">{
         c.engine.Serve(w, r, engine.ServeContentType(engine.MediaTypeOpenAPI), engine.ServeOutput(c.engine.OpenAPI.SpecJSON))
 }</span>
-
-func (c *CommonCore) Conformance() http.HandlerFunc <span class="cov10" title="30">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="7">{
-                key := engine.NewTemplateKey(
-                        templatesDir+"conformance.go."+c.engine.CN.NegotiateFormat(r),
-                        c.engine.WithNegotiatedLanguage(w, r))
-                c.engine.Serve(w, r, engine.ServeTemplate(key))
-        }</span>
-}
 </pre>
 		
 		<pre class="file" id="file32" style="display: none">package geospatial
@@ -4538,7 +4659,7 @@ func (ct CollectionType) ItemType() string <span class="cov7" title="66">{
         }
 }
 
-// AvailableFormats returns the output formats available for the current page
+// AvailableFormats returns the output formats available for the current page.
 func (ct CollectionType) AvailableFormats() []engine.OutputFormat <span class="cov6" title="46">{
         switch ct </span>{
         case Attributes:<span class="cov0" title="0">
@@ -4555,7 +4676,7 @@ func (ct CollectionType) AvailableFormats() []engine.OutputFormat <span class="c
 
 // IsSpatialRequestAllowed returns true if the collection supports spatial requests such as bbox or other spatial filters.
 func (ct CollectionType) IsSpatialRequestAllowed(bbox *geom.Bounds) bool <span class="cov7" title="82">{
-        return !(ct == Attributes &amp;&amp; bbox != nil)
+        return ct != Attributes || bbox == nil
 }</span>
 
 // CollectionTypes one or more CollectionType.
@@ -4577,6 +4698,7 @@ func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
                         return true
                 }</span>
         }
+
         <span class="cov4" title="12">return false</span>
 }
 </pre>
@@ -4600,7 +4722,7 @@ type Collections struct {
         engine *engine.Engine
 }
 
-// Wrapper around collection+type to make it easier to access in the "collection" template
+// Wrapper around collection+type to make it easier to access in the "collection" template.
 type collectionWithType struct {
         Collection config.GeoSpatialCollection
         Type       CollectionType
@@ -4652,7 +4774,7 @@ func NewCollections(e *engine.Engine, types CollectionTypes) *Collections <span 
         return instance</span>
 }
 
-// Collections returns list of collections
+// Collections returns list of collections.
 func (c *Collections) Collections() http.HandlerFunc <span class="cov8" title="23">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov4" title="4">{
                 key := engine.NewTemplateKey(templatesDir+"collections.go."+c.engine.CN.NegotiateFormat(r), c.engine.WithNegotiatedLanguage(w, r))
@@ -4667,7 +4789,7 @@ func (c *Collections) Collections() http.HandlerFunc <span class="cov8" title="2
 // - OGC API Features you would have: /collections/{collectionId}/items
 // - OGC API Tiles could have: /collections/{collectionId}/tiles
 // - OGC API Maps could have: /collections/{collectionId}/map
-// - OGC API 3d GeoVolumes would have: /collections/{collectionId}/3dtiles
+// - OGC API 3d GeoVolumes would have: /collections/{collectionId}/3dtiles.
 func (c *Collections) Collection() http.HandlerFunc <span class="cov8" title="24">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="10">{
                 collectionID := chi.URLParam(r, "collectionId")
@@ -4704,7 +4826,7 @@ const (
         selectAll = "*"
 )
 
-// DatasourceCommon shared data and logic between data sources
+// DatasourceCommon shared data and logic between data sources.
 type DatasourceCommon struct {
         TransformOnTheFly bool
         QueryTimeout      time.Duration
@@ -4718,7 +4840,7 @@ type DatasourceCommon struct {
         PropertiesByCollectionID      map[string]*config.FeatureProperties
 }
 
-// Table metadata about a table containing features or attributes in a data source
+// Table metadata about a table containing features or attributes in a data source.
 type Table struct {
         Name               string
         Type               geospatial.CollectionType
@@ -4733,6 +4855,7 @@ func (dc *DatasourceCommon) GetSchema(collection string) (*domain.Schema, error)
         if err != nil </span><span class="cov5" title="54">{
                 return nil, err
         }</span>
+
         <span class="cov7" title="372">return table.Schema, nil</span>
 }
 
@@ -4741,6 +4864,7 @@ func (dc *DatasourceCommon) GetCollectionType(collection string) (geospatial.Col
         if err != nil </span><span class="cov5" title="54">{
                 return "", err
         }</span>
+
         <span class="cov8" title="492">return table.Type, nil</span>
 }
 
@@ -4758,14 +4882,15 @@ func (dc *DatasourceCommon) CollectionToTable(collection string) (*Table, error)
                 return nil, fmt.Errorf("can't query collection '%s' since it doesn't exist in "+
                         "datasource, available in datasource: %v", collection, util.Keys(dc.TableByCollectionID))
         }</span>
+
         <span class="cov9" title="982">return table, nil</span>
 }
 
 // SelectGeom function signature to select geometry from a table
-// while taking axis order into account
+// while taking axis order into account.
 type SelectGeom func(order domain.AxisOrder, table *Table) string
 
-// SelectColumns build select clause
+// SelectColumns build select clause.
 func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrder,
         selectGeom SelectGeom, propConfig *config.FeatureProperties, includePrevNext bool) string <span class="cov6" title="111">{
 
@@ -4798,6 +4923,7 @@ func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrd
                 }
         default:<span class="cov3" title="7">
                 log.Println("Warning: table doesn't have a schema. Can't select columns by name, selecting all")
+
                 return selectAll</span>
         }
 
@@ -4809,6 +4935,7 @@ func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrd
 
         <span class="cov6" title="104">result := ColumnsToSQL(slices.Collect(columns.KeysFromOldest()))
         result += selectGeom(axisOrder, table)
+
         return result</span>
 }
 
@@ -4825,6 +4952,7 @@ func PropertyFiltersToSQL(pf map[string]string, symbol string) (sql string, name
                         namedParams[namedParam] = v
                 }</span>
         }
+
         <span class="cov6" title="88">return sql, namedParams</span>
 }
 
@@ -4837,6 +4965,7 @@ func TemporalCriteriaToSQL(temporalCriteria datasources.TemporalCriteria, symbol
                 sql = fmt.Sprintf(" and \"%[1]s\" &lt;= %[3]sreferenceDate and (\"%[2]s\" &gt;= %[3]sreferenceDate or \"%[2]s\" is null)",
                         startDate, endDate, symbol)
         }</span>
+
         <span class="cov6" title="88">return sql, namedParams</span>
 }
 
@@ -4870,14 +4999,16 @@ import (
         "github.com/twpayne/go-geom"
 )
 
-// MapRelation function signature to map feature relations
+// MapRelation function signature to map feature relations.
 type MapRelation func(columnName string, columnValue any, externalFidColumn string) (newColumnName, newColumnNameWithoutProfile string, newColumnValue any)
 
 // MapGeom function signature to map datasource-specific geometry
-// (in GeoPackage, PostGIS, WKB, etc. format) to general-purpose geometry
+// (in GeoPackage, PostGIS, WKB, etc. format) to general-purpose geometry.
 type MapGeom func(columnValue any) (geom.T, error)
 
-// MapRowsToFeatureIDs datasource agnostic mapper from SQL rows set feature IDs, including prev/next feature ID
+// MapRowsToFeatureIDs datasource agnostic mapper from SQL rows set feature IDs, including prev/next feature ID.
+//
+//nolint:nakedret
 func MapRowsToFeatureIDs(ctx context.Context, rows DatasourceRows) (featureIDs []int64, prevNextID *domain.PrevNextFID, err error) <span class="cov2" title="4">{
         firstRow := true
         for rows.Next() </span><span class="cov4" title="28">{
@@ -4907,6 +5038,7 @@ func MapRowsToFeatureIDs(ctx context.Context, rows DatasourceRows) (featureIDs [
         <span class="cov2" title="4">if ctx.Err() != nil </span><span class="cov0" title="0">{
                 err = ctx.Err()
         }</span>
+
         <span class="cov2" title="4">return</span>
 }
 
@@ -4915,7 +5047,7 @@ type FormatOpts struct {
         ForceUTC    bool
 }
 
-// MapRowsToFeatures datasource agnostic mapper from SQL rows/result set to Features domain model
+// MapRowsToFeatures datasource agnostic mapper from SQL rows/result set to Features domain model.
 func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
         fidColumn string, externalFidColumn string, geomColumn string,
         propConfig *config.FeatureProperties, schema *domain.Schema,
@@ -4946,6 +5078,7 @@ func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
                 }</span>
                 <span class="cov6" title="428">result = append(result, feature)</span>
         }
+
         <span class="cov5" title="109">return result, prevNextID, ctx.Err()</span>
 }
 
@@ -4965,6 +5098,7 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Fea
                 case geomColumn:<span class="cov6" title="408">
                         if columnValue == nil </span><span class="cov2" title="3">{
                                 feature.Properties.Set(columnName, nil)
+
                                 continue</span>
                         }
                         <span class="cov6" title="405">mappedGeom, err := mapGeom(columnValue)
@@ -5002,6 +5136,7 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Fea
                 default:<span class="cov9" title="10346">
                         if columnValue == nil </span><span class="cov7" title="1394">{
                                 feature.Properties.Set(columnName, nil)
+
                                 continue</span>
                         }
                         // map any non-nil, non-id, non-bounding box and non-geometry column as a feature property
@@ -5012,6 +5147,7 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Fea
         }
 
         <span class="cov6" title="435">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
+
         return &amp;prevNextID, ctx.Err()</span>
 }
 
@@ -5053,10 +5189,11 @@ func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnNam
         default:<span class="cov1" title="1">
                 return fmt.Errorf("column %s has unexpected type: %T for value %v", columnName, v, columnValue)</span>
         }
+
         <span class="cov9" title="8951">return nil</span>
 }
 
-// mapExternalFid run a second pass over columns to map external feature ID, including relations to other features
+// mapExternalFid run a second pass over columns to map external feature ID, including relations to other features.
 func mapExternalFid(columns []string, values []any, externalFidColumn string, feature *domain.Feature, mapRel MapRelation) <span class="cov6" title="435">{
         for i, columnName := range columns </span><span class="cov9" title="11979">{
                 columnValue := values[i]
@@ -5098,7 +5235,7 @@ import (
         "github.com/jmoiron/sqlx"
 )
 
-// assertIndexesExist asserts required indexes in the GeoPackage exists
+// assertIndexesExist asserts required indexes in the GeoPackage exists.
 func assertIndexesExist(
         configuredCollections config.GeoSpatialCollections,
         tableByCollectionID map[string]*common.Table,
@@ -5117,10 +5254,12 @@ func assertIndexesExist(
                                 if err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
+
                                 <span class="cov8" title="174">break</span>
                         }
                 }
         }
+
         <span class="cov7" title="146">return nil</span>
 }
 
@@ -5150,6 +5289,7 @@ func assertIndexesExistsForTable(defaultSpatialBtreeColumns string, collection c
                         return fmt.Errorf("%w. To disable this check set 'indexRequired' to 'false'", err)
                 }</span>
         }
+
         <span class="cov8" title="174">return nil</span>
 }
 
@@ -5182,6 +5322,7 @@ group by list.name`, tableName)
                 return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
                         columns, tableName)
         }</span>
+
         <span class="cov8" title="289">return nil</span>
 }
 </pre>
@@ -5268,7 +5409,7 @@ import (
         "github.com/jmoiron/sqlx"
 )
 
-// GeoPackage on local disk
+// GeoPackage on local disk.
 type localGeoPackage struct {
         db *sqlx.DB
 }
@@ -5329,7 +5470,7 @@ import (
 
 type EnvelopeType uint8
 
-// Magic is the magic number encode in the header. It should be 0x4750
+// Magic is the magic number encode in the header. It should be 0x4750.
 var Magic = [2]byte{0x47, 0x50}
 
 // Decipher empty points with NaN as coordinates, in line with Requirement 152 of the spec (http://www.geopackage.org/spec/).
@@ -5381,8 +5522,10 @@ func (et EnvelopeType) String() string <span class="cov6" title="28">{
 }
 
 // HEADER FLAG LAYOUT
-// 7 6 5 4 3 2 1 0
-// R R X Y E E E B
+//
+//        7-6-5-4-3-2-1-0
+//        R-R-X-Y-E-E-E-B
+//
 // R Reserved for future use. (should be set to 0)
 // X GeoPackageBinary type // Normal or extented
 // Y empty geometry
@@ -5400,11 +5543,12 @@ type headerFlags byte
 
 func (hf headerFlags) String() string <span class="cov5" title="14">{ return fmt.Sprintf("0x%02x", uint8(hf)) }</span>
 
-// Endian will return the encoded Endianess
+// Endian will return the encoded Endianess.
 func (hf headerFlags) Endian() binary.ByteOrder <span class="cov9" title="265">{
         if hf&amp;maskByteOrder == 0 </span><span class="cov4" title="10">{
                 return binary.BigEndian
         }</span>
+
         <span class="cov9" title="255">return binary.LittleEndian</span>
 }
 
@@ -5414,6 +5558,7 @@ func (hf headerFlags) Envelope() EnvelopeType <span class="cov10" title="294">{
         if et &gt;= uint8(EnvelopeTypeInvalid) </span><span class="cov5" title="16">{
                 return EnvelopeTypeInvalid
         }</span>
+
         <span class="cov9" title="278">return EnvelopeType(et)</span>
 }
 
@@ -5433,7 +5578,7 @@ type BinaryHeader struct {
         envelope []float64
 }
 
-// decodeBinaryHeader decodes the data into the BinaryHeader
+// decodeBinaryHeader decodes the data into the BinaryHeader.
 func decodeBinaryHeader(data []byte) (*BinaryHeader, error) <span class="cov9" title="252">{
         if len(data) &lt; 8 </span><span class="cov1" title="1">{
                 return nil, errors.New("not enough bytes")
@@ -5462,22 +5607,24 @@ func decodeBinaryHeader(data []byte) (*BinaryHeader, error) <span class="cov9" t
         }</span>
 
         <span class="cov6" title="32">bh.envelope = make([]float64, 0, num)
-        for i := 0; i &lt; num; i++ </span><span class="cov8" title="148">{
+        for i := range num </span><span class="cov8" title="148">{
                 bits := en.Uint64(bytes[i*8 : (i*8)+8])
                 bh.envelope = append(bh.envelope, math.Float64frombits(bits))
         }</span>
         <span class="cov6" title="32">if bh.magic[0] != Magic[0] || bh.magic[1] != Magic[1] </span><span class="cov1" title="1">{
                 return &amp;bh, errors.New("invalid magic number")
         }</span>
+
         <span class="cov6" title="31">return &amp;bh, nil</span>
 
 }
 
-// Magic is the magic number encode in the header. It should be 0x4750
+// Magic is the magic number encode in the header. It should be 0x4750.
 func (h *BinaryHeader) Magic() [2]byte <span class="cov2" title="2">{
         if h == nil </span><span class="cov1" title="1">{
                 return Magic
         }</span>
+
         <span class="cov1" title="1">return h.magic</span>
 }
 
@@ -5486,6 +5633,7 @@ func (h *BinaryHeader) Version() uint8 <span class="cov2" title="2">{
         if h == nil </span><span class="cov1" title="1">{
                 return 0
         }</span>
+
         <span class="cov1" title="1">return h.version</span>
 }
 
@@ -5494,6 +5642,7 @@ func (h *BinaryHeader) EnvelopeType() EnvelopeType <span class="cov2" title="2">
         if h == nil </span><span class="cov1" title="1">{
                 return EnvelopeTypeInvalid
         }</span>
+
         <span class="cov1" title="1">return h.flags.Envelope()</span>
 }
 
@@ -5502,6 +5651,7 @@ func (h *BinaryHeader) SRSID() int32 <span class="cov9" title="249">{
         if h == nil </span><span class="cov1" title="1">{
                 return 0
         }</span>
+
         <span class="cov9" title="248">return h.srsid</span>
 }
 
@@ -5511,6 +5661,7 @@ func (h *BinaryHeader) Envelope() []float64 <span class="cov2" title="2">{
         if h == nil </span><span class="cov1" title="1">{
                 return nil
         }</span>
+
         <span class="cov1" title="1">return h.envelope</span>
 }
 
@@ -5519,6 +5670,7 @@ func (h *BinaryHeader) IsGeometryEmpty() bool <span class="cov2" title="2">{
         if h == nil </span><span class="cov1" title="1">{
                 return true
         }</span>
+
         <span class="cov1" title="1">return h.flags.IsEmpty()</span>
 }
 
@@ -5527,6 +5679,7 @@ func (h *BinaryHeader) IsStandardGeometry() bool <span class="cov2" title="2">{
         if h == nil </span><span class="cov1" title="1">{
                 return true
         }</span>
+
         <span class="cov1" title="1">return h.flags.IsStandard()</span>
 }
 
@@ -5535,11 +5688,12 @@ func (h *BinaryHeader) Size() int <span class="cov9" title="249">{
         if h == nil </span><span class="cov1" title="1">{
                 return 0
         }</span>
+
         <span class="cov9" title="248">return (len(h.envelope) * 8) + 8</span>
 }
 
 // StandardBinary is the binary encoding plus some metadata
-// should be stored as a blob
+// should be stored as a blob.
 type StandardBinary struct {
         Header   *BinaryHeader
         SRSID    int32
@@ -5555,6 +5709,7 @@ func DecodeGeometry(bytes []byte) (*StandardBinary, error) <span class="cov9" ti
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+
         <span class="cov9" title="247">return &amp;StandardBinary{
                 Header:   h,
                 SRSID:    h.SRSID(),
@@ -5647,15 +5802,15 @@ func NewGeoPackage(collections config.GeoSpatialCollections, gpkgConfig config.G
         switch </span>{
         case gpkgConfig.Local != nil:<span class="cov9" title="146">
                 g.backend = newLocalGeoPackage(gpkgConfig.Local)
-                g.DatasourceCommon.FidColumn = gpkgConfig.Local.Fid
-                g.DatasourceCommon.ExternalFidColumn = gpkgConfig.Local.ExternalFid
-                g.DatasourceCommon.QueryTimeout = gpkgConfig.Local.QueryTimeout.Duration
+                g.FidColumn = gpkgConfig.Local.Fid
+                g.ExternalFidColumn = gpkgConfig.Local.ExternalFid
+                g.QueryTimeout = gpkgConfig.Local.QueryTimeout.Duration
                 g.maxBBoxSizeToUseWithRTree = gpkgConfig.Local.MaxBBoxSizeToUseWithRTree</span>
         case gpkgConfig.Cloud != nil:<span class="cov0" title="0">
                 g.backend = newCloudBackedGeoPackage(gpkgConfig.Cloud)
-                g.DatasourceCommon.FidColumn = gpkgConfig.Cloud.Fid
-                g.DatasourceCommon.ExternalFidColumn = gpkgConfig.Cloud.ExternalFid
-                g.DatasourceCommon.QueryTimeout = gpkgConfig.Cloud.QueryTimeout.Duration
+                g.FidColumn = gpkgConfig.Cloud.Fid
+                g.ExternalFidColumn = gpkgConfig.Cloud.ExternalFid
+                g.QueryTimeout = gpkgConfig.Cloud.QueryTimeout.Duration
                 g.maxBBoxSizeToUseWithRTree = gpkgConfig.Cloud.MaxBBoxSizeToUseWithRTree
                 warmUp = gpkgConfig.Cloud.Cache.WarmUp</span>
         default:<span class="cov0" title="0">
@@ -5676,6 +5831,7 @@ func NewGeoPackage(collections config.GeoSpatialCollections, gpkgConfig config.G
                         }</span>
                 }()
         }
+
         <span class="cov9" title="146">return g, nil</span>
 }
 
@@ -5712,6 +5868,7 @@ func (g *GeoPackage) GetFeatureIDs(ctx context.Context, collection string, crite
         <span class="cov3" title="4">if prevNext == nil </span><span class="cov0" title="0">{
                 return nil, d.Cursors{}, nil
         }</span>
+
         <span class="cov3" title="4">return featureIDs, d.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), queryCtx.Err()</span>
 }
 
@@ -5755,6 +5912,7 @@ func (g *GeoPackage) GetFeaturesByID(ctx context.Context, collection string, fea
                 return nil, err
         }</span>
         <span class="cov3" title="4">fc.NumberReturned = len(fc.Features)
+
         return &amp;fc, queryCtx.Err()</span>
 }
 
@@ -5794,6 +5952,7 @@ func (g *GeoPackage) GetFeatures(ctx context.Context, collection string, criteri
                 return nil, d.Cursors{}, nil
         }</span>
         <span class="cov7" title="46">fc.NumberReturned = len(fc.Features)
+
         return &amp;fc, d.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), queryCtx.Err()</span>
 }
 
@@ -5814,6 +5973,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
                 if g.ExternalFidColumn != "" </span><span class="cov1" title="1">{
                         // Features should be retrieved by UUID
                         log.Println("feature requested by int while external fid column is defined")
+
                         return nil, nil
                 }</span>
                 <span class="cov5" title="15">fidColumn = g.FidColumn</span>
@@ -5821,6 +5981,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
                 if g.ExternalFidColumn == "" </span><span class="cov0" title="0">{
                         // Features should be retrieved by int64
                         log.Println("feature requested by UUID while external fid column is not defined")
+
                         return nil, nil
                 }</span>
                 <span class="cov3" title="4">fidColumn = g.ExternalFidColumn</span>
@@ -5846,6 +6007,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
         <span class="cov5" title="18">if len(features) != 1 </span><span class="cov2" title="2">{
                 return nil, nil
         }</span>
+
         <span class="cov5" title="16">return features[0], queryCtx.Err()</span>
 }
 
@@ -5872,6 +6034,7 @@ func (g *GeoPackage) makeFeaturesQuery(ctx context.Context, propConfig *config.F
         }</span>
         // lookup prepared statement for given query, or create new one
         <span class="cov7" title="53">stmt, err = g.preparedStmtCache.Lookup(ctx, g.backend.getDB(), query)
+
         return</span>
 }
 
@@ -5894,6 +6057,7 @@ select %[5]s from nextprevfeat where "%[2]s" &gt;= :fid %[3]s %[4]s limit :limit
         }
         maps.Copy(namedParams, pfNamedParams)
         maps.Copy(namedParams, temporalNamedParams)
+
         return defaultQuery, namedParams
 }</span>
 
@@ -5966,10 +6130,11 @@ select %[5]s from nextprevfeat where "%[2]s" &gt;= :fid %[6]s %[7]s limit :limit
                 "bboxSrid":  criteria.InputSRID}
         maps.Copy(namedParams, pfNamedParams)
         maps.Copy(namedParams, temporalNamedParams)
+
         return bboxQuery, namedParams, nil</span>
 }
 
-// mapGpkgGeometry GeoPackage specific way to read geometries into a geom.T
+// mapGpkgGeometry GeoPackage specific way to read geometries into a geom.T.
 func mapGpkgGeometry(columnValue any) (geom.T, error) <span class="cov10" title="247">{
         rawGeom, ok := columnValue.([]byte)
         if !ok </span><span class="cov0" title="0">{
@@ -5982,6 +6147,7 @@ func mapGpkgGeometry(columnValue any) (geom.T, error) <span class="cov10" title=
         <span class="cov10" title="247">if geomWithMetadata == nil || geomWithMetadata.Geometry.Empty() </span><span class="cov2" title="3">{
                 return nil, nil
         }</span>
+
         <span class="cov9" title="244">return geomWithMetadata.Geometry, nil</span>
 }
 
@@ -5996,6 +6162,7 @@ func selectGpkgGeometry(axisOrder d.AxisOrder, table *common.Table) string <span
                 // the swap and then casting back to a GeoPackage geometry.
                 return fmt.Sprintf(", asgpb(swapcoords(castautomagic(\"%[1]s\"))) as \"%[1]s\"", table.GeometryColumnName)
         }</span>
+
         <span class="cov7" title="60">return fmt.Sprintf(", \"%s\"", table.GeometryColumnName)</span>
 }
 </pre>
@@ -6038,10 +6205,11 @@ func readMetadata(db *sqlx.DB, collections config.GeoSpatialCollections, fidColu
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
+
         <span class="cov6" title="146">return</span>
 }
 
-// Read metadata about gpkg and sqlite driver
+// Read metadata about gpkg and sqlite driver.
 func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov6" title="146">{
         type pragma struct {
                 UserVersion string `db:"user_version"`
@@ -6128,6 +6296,7 @@ where
         }
 
         <span class="cov6" title="146">common.ValidateUniqueness(result)
+
         return result, nil</span>
 }
 
@@ -6142,6 +6311,7 @@ func readGeoPackageTable(rows *sqlx.Rows) (common.Table, error) <span class="cov
         <span class="cov6" title="264">if table.Type == geospatial.Features &amp;&amp; (table.GeometryColumnName == "" || table.GeometryType == "") </span><span class="cov0" title="0">{
                 return table, errors.New("data type of table is 'features' but table has no geometry defined")
         }</span>
+
         <span class="cov6" title="264">return table, nil</span>
 }
 
@@ -6162,6 +6332,7 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                         result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf}
                         if pf.AllowedValues != nil </span><span class="cov2" title="3">{
                                 result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf, AllowedValues: pf.AllowedValues}
+
                                 continue</span>
                         }
                         <span class="cov5" title="81">if *pf.DeriveAllowedValuesFromDatasource </span><span class="cov2" title="6">{
@@ -6184,10 +6355,12 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                                         }</span>
                                 }
                                 <span class="cov2" title="6">result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf, AllowedValues: values}
+
                                 continue</span>
                         }
                 }
         }
+
         <span class="cov6" title="146">return result, nil</span>
 }
 
@@ -6245,6 +6418,7 @@ func readSchema(db *sqlx.DB, table common.Table, fidColumn, externalFidColumn st
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+
         <span class="cov6" title="220">return schema, nil</span>
 }
 
@@ -6254,6 +6428,7 @@ func hasSchemaExtension(db *sqlx.DB) (bool, error) <span class="cov6" title="220
         if err != nil </span><span class="cov0" title="0">{
                 return false, err
         }</span>
+
         <span class="cov6" title="220">return hasExtension, nil</span>
 }
 </pre>
@@ -6262,7 +6437,7 @@ func hasSchemaExtension(db *sqlx.DB) (bool, error) <span class="cov6" title="220
 
 import "github.com/jmoiron/sqlx"
 
-// SqlxRowsAdapter implements common.DatasourceRows
+// SqlxRowsAdapter implements common.DatasourceRows.
 type SqlxRowsAdapter struct {
         rows *sqlx.Rows
 }
@@ -6312,12 +6487,12 @@ const (
         sqlContextKey contextKey = iota
 )
 
-// SQLLog query logging for debugging purposes
+// SQLLog query logging for debugging purposes.
 type SQLLog struct {
         LogSQL bool
 }
 
-// NewSQLLogFromEnv build a SQLLog based on the `LOG_SQL` environment variable
+// NewSQLLogFromEnv build a SQLLog based on the `LOG_SQL` environment variable.
 func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="6">{
         var err error
         logSQL := false
@@ -6327,15 +6502,16 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="6">{
                         log.Fatalf("invalid %s value provided, must be a boolean", common.EnvLogSQL)
                 }</span>
         }
+
         <span class="cov3" title="6">return &amp;SQLLog{LogSQL: logSQL}</span>
 }
 
-// Before callback prior to execution of the given SQL query
+// Before callback prior to execution of the given SQL query.
 func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="1262">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
-// After callback once execution of the given SQL query is done
+// After callback once execution of the given SQL query is done.
 func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="1262">{
         start := ctx.Value(sqlContextKey).(time.Time)
         timeSpent := time.Since(start)
@@ -6343,14 +6519,16 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.
                 query = replaceBindVars(query, args)
                 log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
+
         <span class="cov10" title="1262">return ctx, nil</span>
 }
 
-// replaceBindVars replaces '?' bind vars with actual values to log a complete query (best effort)
+// replaceBindVars replaces '?' bind vars with actual values to log a complete query (best effort).
 func replaceBindVars(query string, args []any) string <span class="cov1" title="1">{
         for _, arg := range args </span><span class="cov1" title="1">{
                 query = strings.Replace(query, "?", fmt.Sprintf("%v", arg), 1)
         }</span>
+
         <span class="cov1" title="1">return query</span>
 }
 </pre>
@@ -6367,7 +6545,7 @@ import (
 
 var preparedStmtCacheSize = 25
 
-// PreparedStatementCache is thread safe
+// PreparedStatementCache is thread safe.
 type PreparedStatementCache struct {
         cache *lru.Cache[string, *sqlx.NamedStmt]
 }
@@ -6384,21 +6562,23 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="155">{
         <span class="cov10" title="155">return &amp;PreparedStatementCache{cache: cache}</span>
 }
 
-// Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache
+// Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="105">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="58">{
+        if !ok </span><span class="cov8" title="59">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="56">c.cache.Add(query, stmt)
+                <span class="cov8" title="57">c.cache.Add(query, stmt)
+
                 return stmt, nil</span>
         }
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
-// Close purges the cache, and closes remaining prepared statements
+// Close purges the cache, and closes remaining prepared statements.
 func (c *PreparedStatementCache) Close() <span class="cov2" title="3">{
         log.Printf("closing %d prepared statements", c.cache.Len())
         c.cache.Purge()
@@ -6434,10 +6614,12 @@ func warmUpFeatureTables(
                                 if err := warmUpFeatureTable(table.Name, db); err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
+
                                 <span class="cov8" title="1">break</span>
                         }
                 }
         }
+
         <span class="cov8" title="1">return nil</span>
 }
 
@@ -6452,6 +6634,7 @@ select minx,maxx,miny,maxy from %[1]s where minx &lt;= 0 and maxx &gt;= 0 and mi
                 return fmt.Errorf("failed to warm-up feature table '%s': %w", tableName, err)
         }</span>
         <span class="cov8" title="1">log.Printf("end warm-up of feature table '%s'", tableName)
+
         return nil</span>
 }
 </pre>
@@ -6501,10 +6684,12 @@ func assertIndexesExist(configuredCollections config.GeoSpatialCollections, tabl
                                                 return fmt.Errorf("%w. To disable this check set 'indexRequired' to 'false'", err)
                                         }</span>
                                 }
+
                                 <span class="cov6" title="76">break</span>
                         }
                 }
         }
+
         <span class="cov6" title="63">return nil</span>
 }
 
@@ -6531,6 +6716,7 @@ where tbl.relname = $1
                 return fmt.Errorf("missing required spatial index (GIST): no index exists on geometry column '%s' in table '%s'",
                         geometryColumn, tableName)
         }</span>
+
         <span class="cov6" title="76">return nil</span>
 }
 
@@ -6565,6 +6751,7 @@ group by idx.indexrelid;`
                 return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
                         columns, tableName)
         }</span>
+
         <span class="cov6" title="73">return nil</span>
 }
 </pre>
@@ -6608,10 +6795,11 @@ func readMetadata(db *pgxpool.Pool, collections config.GeoSpatialCollections, fi
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
+
         <span class="cov5" title="63">return</span>
 }
 
-// Read metadata about PostgreSQL and PostGIS
+// Read metadata about PostgreSQL and PostGIS.
 func readDriverMetadata(db *pgxpool.Pool) (string, error) <span class="cov5" title="63">{
         var pgVersion string
         var postGISVersion string
@@ -6683,6 +6871,7 @@ where
         }
 
         <span class="cov5" title="63">common.ValidateUniqueness(result)
+
         return result, nil</span>
 }
 
@@ -6703,6 +6892,7 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                         result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf}
                         if pf.AllowedValues != nil </span><span class="cov2" title="3">{
                                 result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf, AllowedValues: pf.AllowedValues}
+
                                 continue</span>
                         }
                         <span class="cov5" title="62">if *pf.DeriveAllowedValuesFromDatasource </span><span class="cov3" title="6">{
@@ -6734,10 +6924,12 @@ func readPropertyFiltersWithAllowedValues(featTableByCollection map[string]*comm
                                         }</span>
                                 }
                                 <span class="cov3" title="6">result[collection.ID][pf.Name] = ds.PropertyFilterWithAllowedValues{PropertyFilter: pf, AllowedValues: values}
+
                                 continue</span>
                         }
                 }
         }
+
         <span class="cov5" title="63">return result, nil</span>
 }
 
@@ -6805,6 +6997,7 @@ order by
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+
         <span class="cov6" title="111">return schema, nil</span>
 }
 </pre>
@@ -6903,6 +7096,7 @@ func NewPostgres(collections config.GeoSpatialCollections, pgConfig config.Postg
         if err = assertIndexesExist(collections, pg.TableByCollectionID, db, *pgConfig.SpatialIndexRequired); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
+
         <span class="cov8" title="63">return pg, nil</span>
 }
 
@@ -6956,6 +7150,7 @@ func (pg *Postgres) GetFeatures(ctx context.Context, collection string, criteria
                 return nil, d.Cursors{}, nil
         }</span>
         <span class="cov7" title="32">fc.NumberReturned = len(fc.Features)
+
         return &amp;fc, d.NewCursors(*prevNext, criteria.Cursor.FiltersChecksum), queryCtx.Err()</span>
 }
 
@@ -6977,6 +7172,7 @@ func (pg *Postgres) GetFeature(ctx context.Context, collection string, featureID
                 if pg.ExternalFidColumn != "" </span><span class="cov1" title="1">{
                         // Features should be retrieved by UUID
                         log.Println("feature requested by int while external fid column is defined")
+
                         return nil, nil
                 }</span>
                 <span class="cov3" title="4">fidColumn = pg.FidColumn
@@ -6985,6 +7181,7 @@ func (pg *Postgres) GetFeature(ctx context.Context, collection string, featureID
                 if pg.ExternalFidColumn == "" </span><span class="cov0" title="0">{
                         // Features should be retrieved by int64
                         log.Println("feature requested by UUID while external fid column is not defined")
+
                         return nil, nil
                 }</span>
                 <span class="cov2" title="3">fidColumn = pg.ExternalFidColumn</span>
@@ -7021,6 +7218,7 @@ func (pg *Postgres) GetFeature(ctx context.Context, collection string, featureID
         <span class="cov4" title="7">if len(features) != 1 </span><span class="cov1" title="1">{
                 return nil, nil
         }</span>
+
         <span class="cov4" title="6">return features[0], queryCtx.Err()</span>
 }
 
@@ -7100,6 +7298,7 @@ func bboxToSQL(bbox *geom.Bounds, bboxSRID d.SRID, geomColumn string) (string, m
                         "bboxSrid": bboxSRID,
                 }</span>
         }
+
         <span class="cov5" title="10">return bboxFilter, bboxNamedParams, err</span>
 }
 
@@ -7110,6 +7309,7 @@ func mapPostGISGeometry(columnValue any) (geom.T, error) <span class="cov10" tit
         if !ok </span><span class="cov0" title="0">{
                 return nil, errors.New("failed to convert column value to geometry")
         }</span>
+
         <span class="cov10" title="156">return geometry, nil</span>
 }
 
@@ -7119,6 +7319,7 @@ func selectPostGISGeometry(axisOrder d.AxisOrder, table *common.Table) string <s
         if axisOrder == d.AxisOrderYX </span><span class="cov0" title="0">{
                 return fmt.Sprintf(", st_flipcoordinates(st_transform(\"%[1]s\", @outputSrid::int)) as \"%[1]s\"", table.GeometryColumnName)
         }</span>
+
         <span class="cov7" title="40">return fmt.Sprintf(", st_transform(\"%[1]s\", @outputSrid::int) as \"%[1]s\"", table.GeometryColumnName)</span>
 }
 </pre>
@@ -7127,7 +7328,7 @@ func selectPostGISGeometry(axisOrder d.AxisOrder, table *common.Table) string <s
 
 import "github.com/jackc/pgx/v5"
 
-// PgxRowsAdapter implements common.DatasourceRows
+// PgxRowsAdapter implements common.DatasourceRows.
 type PgxRowsAdapter struct {
         rows pgx.Rows
 }
@@ -7144,6 +7345,7 @@ func (p *PgxRowsAdapter) Columns() ([]string, error) <span class="cov5" title="4
         for i, fd := range fields </span><span class="cov10" title="1035">{
                 cols[i] = fd.Name
         }</span>
+
         <span class="cov5" title="40">return cols, nil</span>
 }
 
@@ -7181,13 +7383,13 @@ type stdoutLogger struct {
         logger *log.Logger
 }
 
-// SQLLog query logging for debugging purposes
+// SQLLog query logging for debugging purposes.
 type SQLLog struct {
         LogSQL bool
         Tracer *tracelog.TraceLog
 }
 
-// NewSQLLogFromEnv build a SQLLog based on the `LOG_SQL` environment variable
+// NewSQLLogFromEnv build a SQLLog based on the `LOG_SQL` environment variable.
 func NewSQLLogFromEnv() *SQLLog <span class="cov10" title="66">{
         var err error
         logSQL := false
@@ -7204,6 +7406,7 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov10" title="66">{
                         LogLevel: tracelog.LogLevelTrace, // Set to Trace to see all query details
                 }</span>
         }
+
         <span class="cov10" title="66">return &amp;SQLLog{LogSQL: logSQL, Tracer: tracer}</span>
 }
 
@@ -7276,10 +7479,10 @@ type Cursors struct {
         HasNext bool
 }
 
-// EncodedCursor is a scrambled string representation of the fields defined in DecodedCursor
+// EncodedCursor is a scrambled string representation of the fields defined in DecodedCursor.
 type EncodedCursor string
 
-// DecodedCursor the cursor values after decoding EncodedCursor
+// DecodedCursor the cursor values after decoding EncodedCursor.
 type DecodedCursor struct {
         FiltersChecksum []byte
         FID             int64
@@ -7313,7 +7516,7 @@ func encodeCursor(fid int64, filtersChecksum []byte) EncodedCursor <span class="
 }</span>
 
 // Decode turns encoded cursor into DecodedCursor and verifies that
-// the checksum of query params that act as filters hasn't changed
+// the checksum of query params that act as filters hasn't changed.
 func (c EncodedCursor) Decode(filtersChecksum []byte) DecodedCursor <span class="cov8" title="90">{
         value, err := neturl.QueryUnescape(string(c))
         if err != nil || value == "" </span><span class="cov8" title="75">{
@@ -7324,12 +7527,14 @@ func (c EncodedCursor) Decode(filtersChecksum []byte) DecodedCursor <span class=
         <span class="cov5" title="15">encoded := strings.Split(value, string(separator))
         if len(encoded) &lt; 2 </span><span class="cov0" title="0">{
                 log.Printf("cursor '%s' doesn't contain expected separator %c", value, separator)
+
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
         <span class="cov5" title="15">decodedFid, fidErr := base64.RawURLEncoding.DecodeString(encoded[0])
         decodedChecksum, checksumErr := base64.RawURLEncoding.DecodeString(encoded[1])
         if fidErr != nil || checksumErr != nil </span><span class="cov0" title="0">{
                 log.Printf("decoding cursor value '%s' failed, defaulting to first page", value)
+
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
 
@@ -7343,6 +7548,7 @@ func (c EncodedCursor) Decode(filtersChecksum []byte) DecodedCursor <span class=
         // checksum
         <span class="cov5" title="15">if !bytes.Equal(decodedChecksum, filtersChecksum) </span><span class="cov1" title="1">{
                 log.Printf("filters in query params have changed during pagination, resetting to first page")
+
                 return DecodedCursor{filtersChecksum, 0}
         }</span>
 
@@ -7361,14 +7567,14 @@ import (
         "github.com/twpayne/go-geom/encoding/geojson"
 )
 
-// featureCollectionType allows the GeoJSON type to be automatically set during json marshalling
+// featureCollectionType allows the GeoJSON type to be automatically set during json marshalling.
 type featureCollectionType struct{}
 
 func (fc *featureCollectionType) MarshalJSON() ([]byte, error) <span class="cov7" title="67">{
         return []byte(`"FeatureCollection"`), nil
 }</span>
 
-// featureType allows the type for Feature to be automatically set during json Marshalling
+// featureType allows the type for Feature to be automatically set during json Marshalling.
 type featureType struct{}
 
 func (ft *featureType) MarshalJSON() ([]byte, error) <span class="cov9" title="356">{
@@ -7376,7 +7582,7 @@ func (ft *featureType) MarshalJSON() ([]byte, error) <span class="cov9" title="3
 }</span>
 
 // FeatureCollection is a GeoJSON FeatureCollection with extras such as links
-// Note: fields in this struct are sorted for optimal memory usage (field alignment)
+// Note: fields in this struct are sorted for optimal memory usage (field alignment).
 type FeatureCollection struct {
         Type           featureCollectionType `json:"type"`
         Timestamp      string                `json:"timeStamp,omitempty"`
@@ -7386,7 +7592,7 @@ type FeatureCollection struct {
 }
 
 // Feature is a GeoJSON Feature with extras such as links
-// Note: fields in this struct are sorted for optimal memory usage (field alignment)
+// Note: fields in this struct are sorted for optimal memory usage (field alignment).
 type Feature struct {
         Type       featureType       `json:"type"`
         Properties FeatureProperties `json:"properties"`
@@ -7408,6 +7614,7 @@ func (f *Feature) Keys() []string <span class="cov6" title="51">{
 func (f *Feature) SetGeom(geometry geom.T, maxDecimals int) (err error) <span class="cov10" title="404">{
         if geometry == nil </span><span class="cov2" title="3">{
                 f.Geometry = nil
+
                 return
         }</span>
         <span class="cov9" title="401">var opts []geojson.EncodeGeometryOption
@@ -7415,11 +7622,12 @@ func (f *Feature) SetGeom(geometry geom.T, maxDecimals int) (err error) <span cl
                 opts = []geojson.EncodeGeometryOption{geojson.EncodeGeometryWithMaxDecimalDigits(maxDecimals)}
         }</span>
         <span class="cov9" title="401">f.Geometry, err = geojson.Encode(geometry, opts...)
+
         return</span>
 }
 
 // Link according to RFC 8288, https://datatracker.ietf.org/doc/html/rfc8288
-// Note: fields in this struct are sorted for optimal memory usage (field alignment)
+// Note: fields in this struct are sorted for optimal memory usage (field alignment).
 type Link struct {
         Rel       string `json:"rel"`
         Title     string `json:"title,omitempty"`
@@ -7453,7 +7661,7 @@ var SupportedProfiles = []ProfileName{
         RelAsKey, RelAsURI, RelAsLink,
 }
 
-// Profile from OAF Part 5, used to express relations between features
+// Profile from OAF Part 5, used to express relations between features.
 type Profile struct {
         profileName ProfileName
         baseURL     string
@@ -7490,6 +7698,7 @@ func (p *Profile) MapRelationUsingProfile(columnName string, columnValue any, ex
                         newColumnValue = fmt.Sprintf(featurePath, p.baseURL, featureRelation.CollectionID, columnValue)
                 }</span>
         }
+
         <span class="cov5" title="16">return</span>
 }
 </pre>
@@ -7523,17 +7732,20 @@ func NewFeaturePropertiesWithData(order bool, data map[string]any) FeatureProper
                 for k, v := range data </span><span class="cov2" title="7">{
                         ordered.Set(k, v)
                 }</span>
+
                 <span class="cov4" title="37">return FeatureProperties{ordered: ordered}</span>
         }
+
         <span class="cov6" title="431">return FeatureProperties{unordered: data}</span>
 }
 
-// MarshalJSON returns the JSON representation of either the ordered or unordered properties
+// MarshalJSON returns the JSON representation of either the ordered or unordered properties.
 func (p *FeatureProperties) MarshalJSON() ([]byte, error) <span class="cov6" title="358">{
         if p.unordered != nil </span><span class="cov6" title="337">{
                 // properties are allowed to contain anything, including for example XML/GML.
                 return perfjson.MarshalWithOption(p.unordered, perfjson.DisableHTMLEscape())
         }</span>
+
         <span class="cov3" title="21">return p.ordered.MarshalJSON()</span>
 }
 
@@ -7541,6 +7753,7 @@ func (p *FeatureProperties) Value(key string) any <span class="cov7" title="1082
         if p.unordered != nil </span><span class="cov7" title="678">{
                 return p.unordered[key]
         }</span>
+
         <span class="cov6" title="404">return p.ordered.Value(key)</span>
 }
 
@@ -7565,6 +7778,25 @@ func (p *FeatureProperties) SetRelation(key string, value any, existingKeyPrefix
         p.moveKeyBeforePrefix(key, existingKeyPrefix)
 }</span>
 
+// Keys of the Feature properties.
+//
+// Note: In the future we might replace this with Go 1.23 iterators (range-over-func) however at the moment this
+// isn't supported in Go templates: https://github.com/golang/go/pull/68329
+func (p *FeatureProperties) Keys() []string <span class="cov4" title="53">{
+        if p.unordered != nil </span><span class="cov4" title="42">{
+                keys := util.Keys(p.unordered)
+                slices.Sort(keys) // preserve alphabetical order
+
+                return keys
+        }</span>
+        <span class="cov3" title="11">result := make([]string, 0, p.ordered.Len())
+        for pair := p.ordered.Oldest(); pair != nil; pair = pair.Next() </span><span class="cov6" title="402">{
+                result = append(result, pair.Key)
+        }</span>
+
+        <span class="cov3" title="11">return result</span>
+}
+
 // moveKeyBeforePrefix best-effort algorithm to place the feature relation BEFORE the first shortest of any similarly named keys.
 // For example, places "building.href" before "building_fk" or "building_fid".
 func (p *FeatureProperties) moveKeyBeforePrefix(key string, keyPrefix string) <span class="cov3" title="10">{
@@ -7583,23 +7815,6 @@ func (p *FeatureProperties) moveKeyBeforePrefix(key string, keyPrefix string) <s
         <span class="cov1" title="1">if existingKey != "" </span><span class="cov1" title="1">{
                 _ = p.ordered.MoveBefore(key, existingKey)
         }</span>
-}
-
-// Keys of the Feature properties.
-//
-// Note: In the future we might replace this with Go 1.23 iterators (range-over-func) however at the moment this
-// isn't supported in Go templates: https://github.com/golang/go/pull/68329
-func (p *FeatureProperties) Keys() []string <span class="cov4" title="53">{
-        if p.unordered != nil </span><span class="cov4" title="42">{
-                keys := util.Keys(p.unordered)
-                slices.Sort(keys) // preserve alphabetical order
-                return keys
-        }</span>
-        <span class="cov3" title="11">result := make([]string, 0, p.ordered.Len())
-        for pair := p.ordered.Oldest(); pair != nil; pair = pair.Next() </span><span class="cov6" title="402">{
-                result = append(result, pair.Key)
-        }</span>
-        <span class="cov3" title="11">return result</span>
 }
 </pre>
 		
@@ -7626,6 +7841,7 @@ func NewFeatureRelation(name, externalFidColumn string, collectionNames []string
                 return nil
         }</span>
         <span class="cov3" title="22">relationName := newFeatureRelationName(name, externalFidColumn)
+
         return &amp;FeatureRelation{
                 Name:         relationName,
                 CollectionID: findReferencedCollection(collectionNames, relationName),
@@ -7639,6 +7855,7 @@ func NewFeatureRelation(name, externalFidColumn string, collectionNames []string
 // This name will appear in the feature data (GeoJSON) and the schema (JSON-Schema) to represent the feature relation.
 func newFeatureRelationName(name string, externalFidColumn string) string <span class="cov4" title="38">{
         regex, _ := regexp.Compile(regexRemoveSeparators + externalFidColumn + regexRemoveSeparators)
+
         return regex.ReplaceAllString(name, "")
 }</span>
 
@@ -7653,6 +7870,7 @@ func IsFeatureRelation(columnName string, externalFidColumn string) bool <span c
         if externalFidColumn == "" || columnName == externalFidColumn </span><span class="cov8" title="3877">{
                 return false
         }</span>
+
         <span class="cov9" title="13916">return strings.Contains(columnName, externalFidColumn)</span>
 }
 
@@ -7676,6 +7894,7 @@ func findReferencedCollection(collectionNames []string, name string) string <spa
                 }
         }
         <span class="cov0" title="0">log.Printf("Warning: could not find collection for feature reference '%s'", name)
+
         return ""</span>
 }
 </pre>
@@ -7772,22 +7991,25 @@ func NewSchema(fields []Field, fidColumn, externalFidColumn string) (*Schema, er
         if externalFidColumn != "" &amp;&amp; !schema.HasExternalFid() </span><span class="cov1" title="1">{
                 return nil, fmt.Errorf("external feature ID column '%s' configured but not found in schema", externalFidColumn)
         }</span>
+
         <span class="cov6" title="361">return schema, nil</span>
 }
 
-// IsDate convenience function to check if the given field is a Date
+// IsDate convenience function to check if the given field is a Date.
 func (s Schema) IsDate(field string) bool <span class="cov5" title="229">{
         f := s.findField(field)
+
         return f.ToTypeFormat().Format == formatDateOnly
 }</span>
 
-// HasExternalFid convenience function to check if this schema defines an external feature ID
+// HasExternalFid convenience function to check if this schema defines an external feature ID.
 func (s Schema) HasExternalFid() bool <span class="cov7" title="1275">{
         for _, field := range s.Fields </span><span class="cov10" title="19659">{
                 if field.IsExternalFid </span><span class="cov6" title="485">{
                         return true
                 }</span>
         }
+
         <span class="cov7" title="790">return false</span>
 }
 
@@ -7797,6 +8019,7 @@ func (s Schema) findField(name string) Field <span class="cov5" title="229">{
                         return f
                 }</span>
         }
+
         <span class="cov1" title="1">return Field{}</span>
 }
 
@@ -7806,6 +8029,7 @@ func (s Schema) findFeatureRelation(name string) *FeatureRelation <span class="c
                         return field.FeatureRelation
                 }</span>
         }
+
         <span class="cov0" title="0">return nil</span>
 }
 
@@ -7832,7 +8056,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16971">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16969">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -7842,7 +8066,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16971">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="202">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14456">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14454">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1052">
                 return TypeFormat{Type: "integer"}</span>
@@ -7879,16 +8103,18 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="16971">{
                         }</span>
                 }
                 <span class="cov2" title="3">log.Printf("Warning: unknown data type '%s' for field '%s', falling back to string", f.Type, f.Name)
+
                 return TypeFormat{Type: "string"}</span>
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="16971">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="16969">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
-        <span class="cov9" title="16969">return s</span>
+
+        <span class="cov9" title="16967">return s</span>
 }
 </pre>
 		
@@ -7911,7 +8137,7 @@ const (
         EPSGPrefix   = "EPSG:"
 )
 
-// AxisOrder the order of axis for a certain CRS
+// AxisOrder the order of axis for a certain CRS.
 type AxisOrder int
 
 const (
@@ -7928,6 +8154,7 @@ func (s SRID) GetOrDefault() int <span class="cov10" title="470">{
         if val &lt;= 0 </span><span class="cov8" title="205">{
                 return WGS84SRID
         }</span>
+
         <span class="cov9" title="265">return val</span>
 }
 
@@ -7940,13 +8167,14 @@ func EpsgToSrid(srs string) (SRID, error) <span class="cov8" title="216">{
         if err != nil </span><span class="cov1" title="1">{
                 return -1, fmt.Errorf("expected EPSG code to have numeric value, got %s", srsCode)
         }</span>
+
         <span class="cov8" title="214">return SRID(srid), nil</span>
 }
 
 // ContentCrs the coordinate reference system (represented as a URI) of the content/output to return.
 type ContentCrs string
 
-// ToLink returns link target conforming to RFC 8288
+// ToLink returns link target conforming to RFC 8288.
 func (c ContentCrs) ToLink() string <span class="cov7" title="108">{
         return fmt.Sprintf("&lt;%s&gt;", c)
 }</span>
@@ -7979,6 +8207,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="199">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov7" title="36">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov3" title="4">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
 
@@ -7986,11 +8215,13 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="199">{
                 collection, ok := f.configuredCollections[collectionID]
                 if !ok </span><span class="cov2" title="2">{
                         handleCollectionNotFound(w, collection.ID)
+
                         return
                 }</span>
                 <span class="cov6" title="30">featureID, err := parseFeatureID(r)
                 if err != nil </span><span class="cov2" title="2">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
                 <span class="cov6" title="28">url := featureURL{*f.engine.Config.BaseURL.URL,
@@ -8000,6 +8231,7 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="199">{
                 outputSRID, contentCrs, profile, err := url.parse()
                 if err != nil </span><span class="cov2" title="2">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
                 <span class="cov6" title="26">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
@@ -8010,10 +8242,12 @@ func (f *Features) Feature() http.HandlerFunc <span class="cov10" title="199">{
                         outputSRID, f.axisOrderBySRID[outputSRID.GetOrDefault()], profile)
                 if err != nil </span><span class="cov1" title="1">{
                         handleFeatureQueryError(w, collection.ID, featureID, err)
+
                         return
                 }</span>
                 <span class="cov6" title="25">if feat == nil </span><span class="cov3" title="4">{
                         handleFeatureNotFound(w, collection.ID, featureID)
+
                         return
                 }</span>
 
@@ -8055,10 +8289,11 @@ func parseFeatureID(r *http.Request) (any, error) <span class="cov6" title="30">
                         return nil, errors.New("feature ID must be a UUID or number")
                 }</span>
         }
+
         <span class="cov6" title="28">return featureID, nil</span>
 }
 
-// log error but send a generic message to the client to prevent possible information leakage from datasource
+// log error but send a generic message to the client to prevent possible information leakage from datasource.
 func handleFeatureQueryError(w http.ResponseWriter, collectionID string, featureID any, err error) <span class="cov1" title="1">{
         msg := fmt.Sprintf("failed to retrieve feature %v in collection %s", featureID, collectionID)
         if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov1" title="1">{
@@ -8108,6 +8343,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="257">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="94">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov4" title="8">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
 
@@ -8115,6 +8351,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="257">{
                 collection, ok := f.configuredCollections[collectionID]
                 if !ok </span><span class="cov2" title="2">{
                         handleCollectionNotFound(w, collectionID)
+
                         return
                 }</span>
                 <span class="cov8" title="84">url := featureCollectionURL{
@@ -8129,6 +8366,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="257">{
                         referenceDate, propertyFilters, profile, err := url.parse()
                 if err != nil </span><span class="cov2" title="2">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
                 <span class="cov8" title="82">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
@@ -8137,6 +8375,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="257">{
                 collectionType := f.collectionTypes.Get(collection.ID)
                 if !collectionType.IsSpatialRequestAllowed(bbox) </span><span class="cov1" title="1">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, errBBoxRequestDisallowed.Error())
+
                         return
                 }</span>
 
@@ -8145,6 +8384,7 @@ func (f *Features) Features() http.HandlerFunc <span class="cov10" title="257">{
                         encodedCursor.Decode(url.checksum()), limit, collection, referenceDate, propertyFilters, profile)
                 if err != nil </span><span class="cov2" title="2">{
                         handleFeaturesQueryError(w, collection.ID, err)
+
                         return
                 }</span>
 
@@ -8221,6 +8461,7 @@ func (f *Features) queryFeatures(ctx context.Context, datasource ds.Datasource, 
         <span class="cov8" title="81">if fc == nil </span><span class="cov3" title="4">{
                 fc = emptyFeatureCollection
         }</span>
+
         <span class="cov8" title="81">return newCursor, fc, err</span>
 }
 
@@ -8244,10 +8485,11 @@ func createTemporalCriteria(collection config.GeoSpatialCollection, referenceDat
                         StartDateProperty: collection.Metadata.TemporalProperties.StartDate,
                         EndDateProperty:   collection.Metadata.TemporalProperties.EndDate}
         }</span>
+
         <span class="cov8" title="81">return temporalCriteria</span>
 }
 
-// log error but send a generic message to the client to prevent possible information leakage from datasource
+// log error but send a generic message to the client to prevent possible information leakage from datasource.
 func handleFeaturesQueryError(w http.ResponseWriter, collectionID string, err error) <span class="cov2" title="2">{
         msg := "failed to retrieve feature collection " + collectionID
         if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) </span><span class="cov2" title="2">{
@@ -8405,6 +8647,7 @@ func (hf *htmlFeatures) toItemsPage(collection config.GeoSpatialCollection, refe
                 propertyFilters,
                 configuredPropertyFilters,
         }
+
         return breadcrumbs, pageContent</span>
 }
 
@@ -8464,6 +8707,7 @@ func (hf *htmlFeatures) toItemPage(collection config.GeoSpatialCollection, feat 
                 wc,
                 true,
         }
+
         return breadcrumbs, pageContent</span>
 }
 
@@ -8471,6 +8715,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
         if metadata != nil &amp;&amp; metadata.Title != nil </span><span class="cov9" title="223">{
                 return *metadata.Title
         }</span>
+
         <span class="cov8" title="127">return collectionID</span>
 }
 </pre>
@@ -8509,13 +8754,14 @@ func newJSONFeatures(e *engine.Engine) *jsonFeatures <span class="cov10" title="
                 log.Println("JSON response validation is enabled (by default). When serving large feature collections " +
                         "set 'validateResponses' to 'false' to improve performance")
         }</span>
+
         <span class="cov10" title="163">return &amp;jsonFeatures{
                 engine:           e,
                 validateResponse: *e.Config.OgcAPI.Features.ValidateResponses,
         }</span>
 }
 
-// GeoJSON
+// GeoJSON.
 func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string, cursor domain.Cursors,
         featuresURL featureCollectionURL, configuredFC *config.CollectionEntryFeatures, fc *domain.FeatureCollection) <span class="cov8" title="53">{
 
@@ -8531,7 +8777,7 @@ func (jf *jsonFeatures) featuresAsGeoJSON(w http.ResponseWriter, r *http.Request
         }</span>
 }
 
-// GeoJSON
+// GeoJSON.
 func (jf *jsonFeatures) featureAsGeoJSON(w http.ResponseWriter, r *http.Request, collectionID string,
         configuredFC *config.CollectionEntryFeatures, feat *domain.Feature, url featureURL) <span class="cov4" title="9">{
 
@@ -8598,7 +8844,7 @@ func (jf *jsonFeatures) featureAsAttributeJSON(w http.ResponseWriter, r *http.Re
         }</span>
 }
 
-// JSON-FG
+// JSON-FG.
 func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string, cursor domain.Cursors,
         featuresURL featureCollectionURL, configuredFC *config.CollectionEntryFeatures, fc *domain.FeatureCollection, crs domain.ContentCrs) <span class="cov5" title="13">{
 
@@ -8631,7 +8877,7 @@ func (jf *jsonFeatures) featuresAsJSONFG(w http.ResponseWriter, r *http.Request,
         }</span>
 }
 
-// JSON-FG
+// JSON-FG.
 func (jf *jsonFeatures) featureAsJSONFG(w http.ResponseWriter, r *http.Request, collectionID string,
         configuredFC *config.CollectionEntryFeatures, f *domain.Feature, url featureURL, crs domain.ContentCrs) <span class="cov3" title="4">{
 
@@ -8744,6 +8990,7 @@ func (jf *jsonFeatures) createFeatureCollectionLinks(currentFormat string, colle
                         })</span>
                 }
         }
+
         <span class="cov8" title="67">return links</span>
 }
 
@@ -8798,6 +9045,7 @@ func (jf *jsonFeatures) createFeatureLinks(currentFormat string, url featureURL,
                 Type:  engine.MediaTypeJSON,
                 Href:  url.toCollectionURL(collectionID, engine.FormatJSON),
         })
+
         return links</span>
 }
 
@@ -8836,6 +9084,7 @@ func (jf *jsonFeatures) serveAndValidateJSON(input any, contentType string, r *h
         json := &amp;bytes.Buffer{}
         if err := getEncoder(json).Encode(input); err != nil </span><span class="cov0" title="0">{
                 handleJSONEncodingFailure(err, w)
+
                 return
         }</span>
         <span class="cov8" title="79">jf.engine.Serve(w, r,
@@ -8845,12 +9094,13 @@ func (jf *jsonFeatures) serveAndValidateJSON(input any, contentType string, r *h
         )</span>
 }
 
-// serveJSON serves JSON *WITHOUT* OpenAPI validation by writing directly to the response output stream
+// serveJSON serves JSON *WITHOUT* OpenAPI validation by writing directly to the response output stream.
 func serveJSON(input any, contentType string, w http.ResponseWriter) <span class="cov2" title="2">{
         w.Header().Set(engine.HeaderContentType, contentType)
 
         if err := getEncoder(w).Encode(input); err != nil </span><span class="cov0" title="0">{
                 handleJSONEncodingFailure(err, w)
+
                 return
         }</span>
 }
@@ -8866,11 +9116,13 @@ func getEncoder(w io.Writer) jsonEncoder <span class="cov8" title="81">{
                 // use Go stdlib JSON encoder
                 encoder := stdjson.NewEncoder(w)
                 encoder.SetEscapeHTML(false)
+
                 return encoder
         }</span>
         // use ~7% overall faster 3rd party JSON encoder (in case of issues switch back to stdlib using env variable)
         <span class="cov8" title="81">encoder := perfjson.NewEncoder(w)
         encoder.SetEscapeHTML(false)
+
         return encoder</span>
 }
 
@@ -8891,6 +9143,7 @@ func getMapSheetProperties(configuredFC *config.CollectionEntryFeatures) *config
         if configuredFC != nil &amp;&amp; configuredFC.MapSheetDownloads != nil </span><span class="cov2" title="2">{
                 return &amp;configuredFC.MapSheetDownloads.Properties
         }</span>
+
         <span class="cov8" title="77">return nil</span>
 }
 </pre>
@@ -8931,11 +9184,7 @@ type Features struct {
         json *jsonFeatures
 }
 
-func (f *Features) GetCollectionTypes() geospatial.CollectionTypes <span class="cov4" title="13">{
-        return f.collectionTypes
-}</span>
-
-// NewFeatures Bootstraps OGC API Features logic
+// NewFeatures Bootstraps OGC API Features logic.
 func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="163">{
         datasources := createDatasources(e)
         axisOrderBySRID := determineAxisOrder(datasources)
@@ -8961,7 +9210,12 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov8" title="163">{
         e.Router.Get(geospatial.CollectionsPath+"/{collectionId}/items", f.Features())
         e.Router.Get(geospatial.CollectionsPath+"/{collectionId}/items/{featureId}", f.Feature())
         e.Router.Get(geospatial.CollectionsPath+"/{collectionId}/schema", f.Schema())
+
         return f
+}</span>
+
+func (f *Features) GetCollectionTypes() geospatial.CollectionTypes <span class="cov4" title="13">{
+        return f.collectionTypes
 }</span>
 
 type datasourceKey struct {
@@ -9011,6 +9265,7 @@ func createDatasources(e *engine.Engine) map[datasourceKey]ds.Datasource <span c
                         result[k] = existing
                 }</span>
         }
+
         <span class="cov8" title="163">return result</span>
 }
 
@@ -9051,6 +9306,7 @@ func determineAxisOrder(datasources map[datasourceKey]ds.Datasource) map[int]dom
         <span class="cov8" title="163">wg.Wait()
 
         log.Println("done determining axis order for all configured CRSs")
+
         return order</span>
 }
 
@@ -9063,6 +9319,7 @@ func determineCollectionTypes(datasources map[datasourceKey]ds.Datasource) geosp
                 }
                 <span class="cov9" title="492">result[key.collectionID] = collectionType</span>
         }
+
         <span class="cov8" title="163">return geospatial.NewCollectionTypes(result)</span>
 }
 
@@ -9071,6 +9328,7 @@ func cacheConfiguredFeatureCollections(e *engine.Engine) map[string]config.GeoSp
         for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov9" title="333">{
                 result[collection.ID] = collection
         }</span>
+
         <span class="cov8" title="163">return result</span>
 }
 
@@ -9094,6 +9352,7 @@ func configurePropertyFiltersWithAllowedValues(datasources map[datasourceKey]ds.
                         }</span>
                 }
         }
+
         <span class="cov8" title="163">return result</span>
 }
 
@@ -9158,7 +9417,7 @@ func configureTopLevelDatasources(e *engine.Engine, result map[datasourceKey]*da
 }
 
 // configureCollectionDatasources configures datasources - in one or multiple CRS's - which are specific
-// to a certain collection (e.g., a separate GPKG per collection)
+// to a certain collection (e.g., a separate GPKG per collection).
 func configureCollectionDatasources(e *engine.Engine, result map[datasourceKey]*datasourceConfig) <span class="cov8" title="163">{
         cfg := e.Config.OgcAPI.Features
         for _, coll := range cfg.Collections </span><span class="cov9" title="333">{
@@ -9221,6 +9480,7 @@ func newDatasource(e *engine.Engine, collections config.GeoSpatialCollections,
                 log.Fatal(err)
         }</span>
         <span class="cov8" title="207">e.RegisterShutdownHook(datasource.Close)
+
         return datasource</span>
 }
 
@@ -9264,7 +9524,7 @@ type OpenAPIPropertyFilter struct {
         AllowedValues []string
 }
 
-// rebuildOpenAPI Rebuild OpenAPI spec for features with additional info from given parameters
+// rebuildOpenAPI Rebuild OpenAPI spec for features with additional info from given parameters.
 func rebuildOpenAPI(e *engine.Engine,
         datasources map[datasourceKey]ds.Datasource,
         filters map[string]ds.PropertyFiltersWithAllowedValues,
@@ -9296,10 +9556,10 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
-                                if fc.Name == field.Name </span><span class="cov7" title="196">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
+                                if fc.Name == field.Name </span><span class="cov7" title="194">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -9308,10 +9568,11 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                                                 AllowedValues: fc.AllowedValues,
                                         })
                                         match = true
+
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -9321,6 +9582,7 @@ func createPropertyFiltersByCollection(datasources map[datasourceKey]ds.Datasour
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
         }
+
         <span class="cov6" title="165">return result, nil</span>
 }
 </pre>
@@ -9355,7 +9617,7 @@ type Info struct {
         } `json:"coordinate_system"` //nolint:tagliatelle
 }
 
-// GetAxisOrder return XY or YX axis order for the given SRID
+// GetAxisOrder return XY or YX axis order for the given SRID.
 func GetAxisOrder(srid domain.SRID) (domain.AxisOrder, error) <span class="cov10" title="221">{
         epsgCode := fmt.Sprintf("%s%d", domain.EPSGPrefix, srid)
         info, err := execProjInfo(epsgCode)
@@ -9366,6 +9628,7 @@ func GetAxisOrder(srid domain.SRID) (domain.AxisOrder, error) <span class="cov10
         <span class="cov9" title="216">if info.CoordinateSystem.Axis[0].Direction == "north" </span><span class="cov8" title="77">{
                 return domain.AxisOrderYX, nil
         }</span>
+
         <span class="cov9" title="139">return domain.AxisOrderXY, nil</span>
 }
 
@@ -9389,6 +9652,7 @@ func execProjInfo(epsgCode string) (*Info, error) <span class="cov10" title="221
         <span class="cov9" title="218">if len(projInfo.CoordinateSystem.Axis) &lt; 1 </span><span class="cov2" title="2">{
                 return nil, fmt.Errorf("invalid %s output: axis not found", projInfoTool)
         }</span>
+
         <span class="cov9" title="216">return &amp;projInfo, nil</span>
 }
 </pre>
@@ -9419,6 +9683,7 @@ func (f *Features) Schema() http.HandlerFunc <span class="cov5" title="183">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov3" title="20">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
+
                         return
                 }</span>
 
@@ -9426,6 +9691,7 @@ func (f *Features) Schema() http.HandlerFunc <span class="cov5" title="183">{
                 collection, ok := f.configuredCollections[collectionID]
                 if !ok </span><span class="cov0" title="0">{
                         handleCollectionNotFound(w, collectionID)
+
                         return
                 }</span>
 
@@ -9443,6 +9709,7 @@ func (f *Features) Schema() http.HandlerFunc <span class="cov5" title="183">{
                                 engine.WithMediaTypeOverwrite(engine.MediaTypeJSONSchema))</span> // JSON format, but specific mediatype.
                 default:<span class="cov0" title="0">
                         handleFormatNotSupported(w, format)
+
                         return</span>
                 }
                 <span class="cov3" title="20">f.engine.Serve(w, r, engine.ServeTemplate(key))</span>
@@ -9480,6 +9747,7 @@ func renderSchemas(e *engine.Engine, datasources map[datasourceKey]ds.Datasource
                 schema, err := datasource.GetSchema(collection.ID)
                 if err != nil </span><span class="cov4" title="54">{
                         log.Printf("Failed to render OGC API Features part 5 Schema for collection %s: %v", collection.ID, err)
+
                         continue</span>
                 }
 
@@ -9523,6 +9791,7 @@ func renderSchemas(e *engine.Engine, datasources map[datasourceKey]ds.Datasource
 
                 schemasByCollection[collection.ID] = *schema</span>
         }
+
         <span class="cov5" title="163">return schemasByCollection</span>
 }
 
@@ -9530,6 +9799,7 @@ func requiresSpecificOrder(collection config.GeoSpatialCollection) bool <span cl
         if collection.Features != nil &amp;&amp; collection.Features.FeatureProperties != nil </span><span class="cov2" title="4">{
                 return collection.Features.PropertiesInSpecificOrder
         }</span>
+
         <span class="cov6" title="275">return false</span>
 }
 
@@ -9538,6 +9808,7 @@ func getCollectionTitleAndDesc(collection config.GeoSpatialCollection) (string, 
         if collection.Metadata != nil </span><span class="cov6" title="265">{
                 description = collection.Metadata.Description
         }</span>
+
         <span class="cov6" title="333">return getCollectionTitle(collection.ID, collection.Metadata), description</span>
 }
 </pre>
@@ -9580,14 +9851,14 @@ const (
 )
 
 var (
-        // don't include these params in checksum
+        // don't include these params in checksum.
         checksumExcludedParams = []string{
                 engine.FormatParam,
                 cursorParam,
         }
 
         // request for /items should only accept these params (+ filters)
-        // defined as a set for fast lookup
+        // defined as a set for fast lookup.
         featuresKnownParams = map[string]struct{}{
                 engine.FormatParam: {},
                 limitParam:         {},
@@ -9602,7 +9873,7 @@ var (
         }
 
         // request for /item/{id} should only accept these params
-        // defined as a set for fast lookup
+        // defined as a set for fast lookup.
         featureKnownParams = map[string]struct{}{
                 engine.FormatParam: {},
                 crsParam:           {},
@@ -9610,7 +9881,7 @@ var (
         }
 )
 
-// URL to a page in a collection of features
+// URL to a page in a collection of features.
 type featureCollectionURL struct {
         baseURL                   url.URL
         params                    url.Values
@@ -9620,7 +9891,7 @@ type featureCollectionURL struct {
         supportsDatetime          bool
 }
 
-// parse the given URL to values required to delivery a set of Features
+// parse the given URL to values required to delivery a set of Features.
 func (fc featureCollectionURL) parse() (encodedCursor d.EncodedCursor, limit int, inputSRID d.SRID, outputSRID d.SRID,
         contentCrs d.ContentCrs, bbox *geom.Bounds, referenceDate time.Time, propertyFilters map[string]string,
         profile d.Profile, err error) <span class="cov7" title="112">{
@@ -9641,13 +9912,14 @@ func (fc featureCollectionURL) parse() (encodedCursor d.EncodedCursor, limit int
         inputSRID, inputSRIDErr := consolidateSRIDs(bboxSRID, filterSRID)
 
         err = errors.Join(limitErr, outputSRIDErr, bboxErr, pfErr, profileErr, referenceDateErr, filterErr, inputSRIDErr)
+
         return</span>
 }
 
 // Calculate checksum over the query parameters that have a "filtering effect" on
 // the result set such as limit, bbox, property filters, CQL filters, etc. These query params
 // aren't allowed to be changed during pagination. The checksum allows for the latter
-// to be verified
+// to be verified.
 func (fc featureCollectionURL) checksum() []byte <span class="cov7" title="81">{
         var valuesToHash bytes.Buffer
         sortedQueryParams := make([]string, 0, len(fc.params))
@@ -9675,8 +9947,10 @@ OUTER:
         if len(bytesToHash) &gt; 0 </span><span class="cov6" title="66">{
                 hasher := fnv.New32a() // fast non-cryptographic hash
                 _, _ = hasher.Write(bytesToHash)
+
                 return hasher.Sum(nil)
         }</span>
+
         <span class="cov4" title="15">return []byte{}</span>
 }
 
@@ -9686,6 +9960,7 @@ func (fc featureCollectionURL) toSelfURL(collectionID string, format string) str
 
         result := fc.baseURL.JoinPath("collections", collectionID, "items")
         result.RawQuery = copyParams.Encode()
+
         return result.String()
 }</span>
 
@@ -9696,6 +9971,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
         result := fc.baseURL.JoinPath("collections", collectionID, "items")
         result.RawQuery = copyParams.Encode()
+
         return result.String()
 }</span>
 
@@ -9708,17 +9984,18 @@ func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7
                         }</span>
                 }
         }
+
         <span class="cov7" title="108">return nil</span>
 }
 
-// URL to a specific Feature
+// URL to a specific Feature.
 type featureURL struct {
         baseURL url.URL
         params  url.Values
         schema  d.Schema
 }
 
-// parse the given URL to values required to delivery a specific Feature
+// parse the given URL to values required to delivery a specific Feature.
 func (f featureURL) parse() (srid d.SRID, contentCrs d.ContentCrs, profile d.Profile, err error) <span class="cov5" title="28">{
         err = f.validateNoUnknownParams()
         if err != nil </span><span class="cov1" title="2">{
@@ -9729,6 +10006,7 @@ func (f featureURL) parse() (srid d.SRID, contentCrs d.ContentCrs, profile d.Pro
         contentCrs = parseCrsToContentCrs(f.params)
         profile, profileErr := parseProfile(f.params, f.baseURL, f.schema)
         err = errors.Join(crsErr, profileErr)
+
         return</span>
 }
 
@@ -9738,6 +10016,7 @@ func (f featureURL) toSelfURL(collectionID string, featureID string, format stri
 
         result := f.baseURL.JoinPath("collections", collectionID, "items", featureID)
         result.RawQuery = newParams.Encode()
+
         return result.String()
 }</span>
 
@@ -9747,16 +10026,18 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
         result := f.baseURL.JoinPath("collections", collectionID)
         result.RawQuery = newParams.Encode()
+
         return result.String()
 }</span>
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="28">{
-        for param := range f.params </span><span class="cov5" title="34">{
+        for param := range f.params </span><span class="cov5" title="35">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
+
         <span class="cov5" title="26">return nil</span>
 }
 
@@ -9765,6 +10046,7 @@ func clone(params url.Values) url.Values <span class="cov8" title="256">{
         for k, v := range params </span><span class="cov10" title="708">{
                 copyParams[k] = v
         }</span>
+
         <span class="cov8" title="256">return copyParams</span>
 }
 
@@ -9776,6 +10058,7 @@ func consolidateSRIDs(bboxSRID d.SRID, filterSRID d.SRID) (inputSRID d.SRID, err
         <span class="cov7" title="107">if bboxSRID != d.UndefinedSRID || filterSRID != d.UndefinedSRID </span><span class="cov5" title="21">{
                 inputSRID = bboxSRID // or filterCrs, both the same
         }</span>
+
         <span class="cov7" title="107">return inputSRID, err</span>
 }
 
@@ -9796,6 +10079,7 @@ func parseLimit(params url.Values, limitCfg config.Limit) (int, error) <span cla
         <span class="cov7" title="108">if limit &lt; 0 </span><span class="cov1" title="1">{
                 err = errors.New("limit can't be negative")
         }</span>
+
         <span class="cov7" title="108">return limit, err</span>
 }
 
@@ -9830,6 +10114,7 @@ func parseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov
         if surfaceArea(bbox) &lt;= 0 </span><span class="cov2" title="3">{
                 return nil, bboxSRID, errors.New("bbox has no surface area")
         }</span>
+
         <span class="cov5" title="30">return bbox, bboxSRID, nil</span>
 }
 
@@ -9844,6 +10129,7 @@ func parseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov7" tit
         if param == "" </span><span class="cov7" title="110">{
                 return d.WGS84CrsURI
         }</span>
+
         <span class="cov5" title="24">return d.ContentCrs(param)</span>
 }
 
@@ -9869,6 +10155,7 @@ func parseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
                 }</span>
                 <span class="cov5" title="37">srid = d.SRID(val)</span>
         }
+
         <span class="cov5" title="37">return srid, nil</span>
 }
 
@@ -9891,6 +10178,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]datasources.Prope
                         <span class="cov5" title="19">propertyFilters[name] = pf</span>
                 }
         }
+
         <span class="cov7" title="106">return propertyFilters, nil</span>
 }
 
@@ -9904,8 +10192,10 @@ func parseDateTime(params url.Values, datetimeSupported bool) (time.Time, error)
                 <span class="cov2" title="4">if strings.Contains(datetime, "/") </span><span class="cov1" title="1">{
                         return time.Time{}, fmt.Errorf("datetime param '%s' represents an interval, intervals are currently not supported", datetime)
                 }</span>
+
                 <span class="cov2" title="3">return time.Parse(time.RFC3339, datetime)</span>
         }
+
         <span class="cov7" title="103">return time.Time{}, nil</span>
 }
 
@@ -9916,6 +10206,7 @@ func parseFilter(params url.Values) (filter string, filterSRID d.SRID, err error
         if filter != "" </span><span class="cov1" title="1">{
                 return filter, filterSRID, errors.New("CQL filter param is currently not supported")
         }</span>
+
         <span class="cov7" title="107">return filter, filterSRID, nil</span>
 }
 
@@ -9927,6 +10218,7 @@ func parseProfile(params url.Values, baseURL url.URL, schema d.Schema) (d.Profil
                         return d.Profile{}, fmt.Errorf("profile %s is not supported, only supporting %s", profile, d.SupportedProfiles)
                 }</span>
         }
+
         <span class="cov7" title="133">return d.NewProfile(profile, baseURL, schema), nil</span>
 }
 </pre>
@@ -9990,6 +10282,7 @@ func (t *ThreeDimensionalGeoVolumes) Tileset(fileName string) http.HandlerFunc <
         if !strings.HasSuffix(fileName, ".json") </span><span class="cov0" title="0">{
                 log.Fatalf("manifest should be a JSON file")
         }</span>
+
         <span class="cov7" title="32">return func(w http.ResponseWriter, r *http.Request) </span><span class="cov2" title="2">{
                 t.tileSet(w, r, fileName)
         }</span>
@@ -10002,6 +10295,7 @@ func (t *ThreeDimensionalGeoVolumes) ExplicitTileset() http.HandlerFunc <span cl
                 tileSetName := chi.URLParam(r, "explicitTileSet")
                 if tileSetName == "" </span><span class="cov1" title="1">{
                         engine.RenderProblem(engine.ProblemNotFound, w)
+
                         return
                 }</span>
                 <span class="cov1" title="1">t.tileSet(w, r, tileSetName+".json")</span>
@@ -10009,13 +10303,14 @@ func (t *ThreeDimensionalGeoVolumes) ExplicitTileset() http.HandlerFunc <span cl
 }
 
 // Tile reverse proxy to tileserver for actual 3D tiles (from OGC 3D Tiles, separate spec
-// from OGC 3D GeoVolumes) or DTM Quantized Mesh tiles
+// from OGC 3D GeoVolumes) or DTM Quantized Mesh tiles.
 func (t *ThreeDimensionalGeoVolumes) Tile() http.HandlerFunc <span class="cov10" title="93">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov3" title="3">{
                 collectionID := chi.URLParam(r, "3dContainerId")
                 collection, err := t.idToCollection(collectionID)
                 if err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblem(engine.ProblemNotFound, w, err.Error())
+
                         return
                 }</span>
 
@@ -10044,6 +10339,7 @@ func (t *ThreeDimensionalGeoVolumes) tileSet(w http.ResponseWriter, r *http.Requ
         collection, err := t.idToCollection(collectionID)
         if err != nil </span><span class="cov0" title="0">{
                 engine.RenderProblem(engine.ProblemNotFound, w, err.Error())
+
                 return
         }</span>
 
@@ -10063,6 +10359,7 @@ func (t *ThreeDimensionalGeoVolumes) reverseProxy(w http.ResponseWriter, r *http
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("invalid target url, can't proxy tiles: %v", err)
                 engine.RenderProblem(engine.ProblemServerError, w)
+
                 return
         }</span>
         <span class="cov4" title="6">t.engine.ReverseProxyAndValidate(w, r, target, prefer204, contentTypeOverwrite, t.validateResponse)</span>
@@ -10074,6 +10371,7 @@ func (t *ThreeDimensionalGeoVolumes) idToCollection(cid string) (*config.GeoSpat
                         return &amp;collection, nil
                 }</span>
         }
+
         <span class="cov0" title="0">return nil, errors.New("no matching collection found")</span>
 }
 </pre>
@@ -10096,13 +10394,14 @@ func NewProcesses(e *engine.Engine) *Processes <span class="cov1" title="1">{
         e.Router.Handle("/jobs*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
         e.Router.Handle("/processes*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
         e.Router.Handle("/api*", processes.forwarder(e.Config.OgcAPI.Processes.ProcessesServer))
+
         return processes
 }</span>
 
 func (p *Processes) forwarder(processServer config.URL) http.HandlerFunc <span class="cov10" title="3">{
         return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
                 targetURL := *processServer.URL
-                targetURL.Path = processServer.URL.Path + r.URL.Path
+                targetURL.Path = processServer.Path + r.URL.Path
                 targetURL.RawQuery = r.URL.RawQuery
                 p.engine.ReverseProxy(w, r, &amp;targetURL, false, "")
         }</span>
@@ -10248,6 +10547,7 @@ func NewStyles(e *engine.Engine) *Styles <span class="cov7" title="16">{
                         styles.localResourcesHandler = http.FileServer(http.Dir(resourcesPath))
                 }</span>
         }
+
         <span class="cov7" title="16">return styles</span>
 }
 
@@ -10307,15 +10607,18 @@ func (s *Styles) Legend() http.HandlerFunc <span class="cov8" title="18">{
                 for _, supportedStyle := range s.engine.Config.OgcAPI.Styles.SupportedStyles </span><span class="cov3" title="3">{
                         if supportedStyle.ID == styleID &amp;&amp; supportedStyle.Legend != nil </span><span class="cov1" title="1">{
                                 legend = *supportedStyle.Legend
+
                                 break</span>
                         }
                 }
                 <span class="cov2" title="2">if s.engine.Config.Resources == nil </span><span class="cov0" title="0">{
                         engine.RenderProblem(engine.ProblemNotFound, w, "no legends configured")
+
                         return
                 }</span>
                 <span class="cov2" title="2">if legend == "" </span><span class="cov1" title="1">{
                         engine.RenderProblem(engine.ProblemNotFound, w, "no legend configured for style "+styleID)
+
                         return
                 }</span>
 
@@ -10345,6 +10648,7 @@ func parseStyleParam(r *http.Request) (style string, styleID string) <span class
         if style == styleID </span><span class="cov2" title="2">{
                 style += projectionDelimiter + defaultProjection
         }</span>
+
         <span class="cov6" title="8">return style, styleID</span>
 }
 
@@ -10599,11 +10903,13 @@ func (t *Tiles) Tile(tilesConfig config.Tiles) http.HandlerFunc <span class="cov
                 tileCol, err := getTileColumn(r, t.engine.CN.NegotiateFormat(r))
                 if err != nil </span><span class="cov1" title="1">{
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+
                         return
                 }</span>
                 <span class="cov3" title="10">tm, tr, tc, err := parseTileParams(tileMatrix, tileRow, tileCol)
                 if err != nil </span><span class="cov1" title="1">{
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, strings.ReplaceAll(err.Error(), "strconv.Atoi: ", ""))
+
                         return
                 }</span>
 
@@ -10611,17 +10917,20 @@ func (t *Tiles) Tile(tilesConfig config.Tiles) http.HandlerFunc <span class="cov
                         // unknown tileMatrixSet
                         err = fmt.Errorf("unknown tileMatrixSet '%s'", tileMatrixSetID)
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+
                         return
                 }</span>
                 <span class="cov3" title="8">err = checkTileMatrixSetLimits(t.tileMatrixSetLimits, tileMatrixSetID, tm, tr, tc)
                 if err != nil </span><span class="cov1" title="2">{
                         engine.RenderProblem(engine.ProblemNotFound, w, err.Error())
+
                         return
                 }</span>
 
                 <span class="cov3" title="6">target, err := createTilesURL(tileMatrixSetID, tileMatrix, tileCol, tileRow, tilesConfig)
                 if err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblemAndLog(engine.ProblemServerError, w, err)
+
                         return
                 }</span>
                 <span class="cov3" title="6">t.engine.ReverseProxy(w, r, target, true, engine.MediaTypeMVT)</span>
@@ -10639,11 +10948,13 @@ func (t *Tiles) TileForCollection(tilesConfigByCollection map[string]config.Tile
                 tileCol, err := getTileColumn(r, t.engine.CN.NegotiateFormat(r))
                 if err != nil </span><span class="cov1" title="1">{
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+
                         return
                 }</span>
                 <span class="cov3" title="6">tm, tr, tc, err := parseTileParams(tileMatrix, tileRow, tileCol)
                 if err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, strings.ReplaceAll(err.Error(), "strconv.Atoi: ", ""))
+
                         return
                 }</span>
 
@@ -10651,11 +10962,13 @@ func (t *Tiles) TileForCollection(tilesConfigByCollection map[string]config.Tile
                         // unknown tileMatrixSet
                         err = fmt.Errorf("unknown tileMatrixSet '%s'", tileMatrixSetID)
                         engine.RenderProblemAndLog(engine.ProblemBadRequest, w, err, err.Error())
+
                         return
                 }</span>
                 <span class="cov3" title="6">err = checkTileMatrixSetLimits(t.tileMatrixSetLimits, tileMatrixSetID, tm, tr, tc)
                 if err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblem(engine.ProblemNotFound, w, err.Error())
+
                         return
                 }</span>
 
@@ -10663,11 +10976,13 @@ func (t *Tiles) TileForCollection(tilesConfigByCollection map[string]config.Tile
                 if !ok </span><span class="cov1" title="1">{
                         err = fmt.Errorf("no tiles available for collection: %s", collectionID)
                         engine.RenderProblemAndLog(engine.ProblemNotFound, w, err, err.Error())
+
                         return
                 }</span>
                 <span class="cov2" title="5">target, err := createTilesURL(tileMatrixSetID, tileMatrix, tileCol, tileRow, tilesConfig)
                 if err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblemAndLog(engine.ProblemServerError, w, err)
+
                         return
                 }</span>
                 <span class="cov2" title="5">t.engine.ReverseProxy(w, r, target, true, engine.MediaTypeMVT)</span>
@@ -10687,6 +11002,7 @@ func getTileColumn(r *http.Request, format string) (string, error) <span class="
         } else<span class="cov2" title="5"> {
                 tileCol = tileCol[:len(tileCol)-4] // remove .pbf extension
         }</span>
+
         <span class="cov4" title="16">return tileCol, nil</span>
 }
 
@@ -10705,6 +11021,7 @@ func createTilesURL(tileMatrixSetID string, tileMatrix string, tileCol string,
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("invalid target url, can't proxy tiles: %w", err)
         }</span>
+
         <span class="cov3" title="11">return target, nil</span>
 }
 
@@ -10796,6 +11113,7 @@ func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollecti
         if metadata != nil &amp;&amp; metadata.Title != nil </span><span class="cov4" title="21">{
                 return *metadata.Title
         }</span>
+
         <span class="cov0" title="0">return collectionID</span>
 }
 
@@ -10820,6 +11138,7 @@ func readTileMatrixSetLimits(supportedProjections []config.SupportedSrs) map[str
                 }
                 <span class="cov6" title="90">tileMatrixSetLimits[tileMatrixSetID] = tmsLimits</span>
         }
+
         <span class="cov5" title="45">return tileMatrixSetLimits</span>
 }
 
@@ -10827,6 +11146,7 @@ func parseTileParams(tileMatrix, tileRow, tileCol string) (int, int, int, error)
         tm, tmErr := strconv.Atoi(tileMatrix)
         tr, trErr := strconv.Atoi(tileRow)
         tc, tcErr := strconv.Atoi(tileCol)
+
         return tm, tr, tc, errors.Join(tmErr, trErr, tcErr)
 }</span>
 
@@ -10840,6 +11160,7 @@ func checkTileMatrixSetLimits(tileMatrixSetLimits map[string]map[int]TileMatrixS
                 // tileRow and/or tileCol out of supported range
                 return fmt.Errorf("tileRow/tileCol %d/%d is out of range", tileRow, tileCol)
         }</span>
+
         <span class="cov3" title="12">return nil</span>
 }
 </pre>
