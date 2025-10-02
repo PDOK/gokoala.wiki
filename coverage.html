@@ -732,7 +732,7 @@ func NewConfig(configFile string) (*Config, error) <span class="cov8" title="252
 }
 
 // UnmarshalYAML hooks into unmarshalling to set defaults and validate config.
-func (c *Config) UnmarshalYAML(unmarshal func(interface{}) error) error <span class="cov8" title="252">{
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error <span class="cov8" title="252">{
         type cfg Config
         if err := unmarshal((*cfg)(c)); err != nil </span><span class="cov0" title="0">{
                 return err
@@ -982,7 +982,7 @@ func (d *Duration) UnmarshalJSON(b []byte) error <span class="cov10" title="157"
 
 // MarshalYAML turn duration tag into YAML
 // Value instead of pointer receiver because only that way it can be used for both.
-func (d Duration) MarshalYAML() (interface{}, error) <span class="cov1" title="1">{
+func (d Duration) MarshalYAML() (any, error) <span class="cov1" title="1">{
         return d.Duration, nil
 }</span>
 
@@ -1125,7 +1125,7 @@ func (m *MediaType) UnmarshalJSON(b []byte) error <span class="cov4" title="2">{
 
 // MarshalYAML turns MediaType into YAML.
 // Value instead of pointer receiver because only that way it can be used for both.
-func (m MediaType) MarshalYAML() (interface{}, error) <span class="cov7" title="4">{
+func (m MediaType) MarshalYAML() (any, error) <span class="cov7" title="4">{
         return m.String(), nil
 }</span>
 
@@ -1921,7 +1921,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -1947,7 +1947,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="762">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -2284,7 +2284,7 @@ func (u *URL) UnmarshalJSON(b []byte) error <span class="cov1" title="2">{
 
 // MarshalYAML turns URL into YAML.
 // Value instead of pointer receiver because only that way it can be used for both.
-func (u URL) MarshalYAML() (interface{}, error) <span class="cov2" title="4">{
+func (u URL) MarshalYAML() (any, error) <span class="cov2" title="4">{
         if u.URL == nil </span><span class="cov1" title="2">{
                 return "", nil
         }</span>
@@ -6565,17 +6565,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="155">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="105">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="57">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="55">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10032,7 +10032,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="28">{
-        for param := range f.params </span><span class="cov5" title="35">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
