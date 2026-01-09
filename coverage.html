@@ -221,7 +221,7 @@
 				
 				<option value="file82">github.com/PDOK/gokoala/internal/ogc/features_search/json.go (100.0%)</option>
 				
-				<option value="file83">github.com/PDOK/gokoala/internal/ogc/features_search/main.go (72.8%)</option>
+				<option value="file83">github.com/PDOK/gokoala/internal/ogc/features_search/main.go (73.3%)</option>
 				
 				<option value="file84">github.com/PDOK/gokoala/internal/ogc/features_search/query_expansion/query_expansion.go (92.2%)</option>
 				
@@ -2229,12 +2229,12 @@ type SearchSettings struct {
 
         // ADVANCED SETTING. Multiply the exact match rank to boost it above the wildcard matches.
         // +kubebuilder:validation:Pattern=`^-?\d+(\.\d+)?$`
-        // +kubebuilder:default=3.0
+        // +kubebuilder:default="3.0"
         ExactMatchMultiplier string `yaml:"exactMatchMultiplier,omitempty" json:"exactMatchMultiplier,omitempty" default:"3.0" validate:"numeric,gt=0"`
 
         // ADVANCED SETTING. The primary suggest is equal to the display name. With this multiplier you can boost it above other suggests.
         // +kubebuilder:validation:Pattern=`^-?\d+(\.\d+)?$`
-        // +kubebuilder:default=1.01
+        // +kubebuilder:default="1.01"
         PrimarySuggestMultiplier string `yaml:"primarySuggestMultiplier,omitempty" json:"primarySuggestMultiplier,omitempty" default:"1.01" validate:"numeric,gt=0"`
 
         // ADVANCED SETTING. The threshold above which results are pre-ranked instead ranked exactly.
@@ -2303,11 +2303,6 @@ type RelatedOGCAPIFeaturesCollection struct {
         // Collection ID in the OGC Features API. This can be a collection on this
         // server (listed under ogcApi&gt;Features&gt;Collections) or a remote collection on another server.
         CollectionID string `yaml:"collection" json:"collection" validate:"required,lowercase_id"`
-
-        // `datetime` query parameter for the OGC Features API. In case it's temporal.
-        // E.g.: "{now()-1h}"
-        // +optional
-        Datetime *string `yaml:"datetime,omitempty" json:"datetime,omitempty"`
 }
 
 func (ogcColl *RelatedOGCAPIFeaturesCollection) CollectionURL(baseURL URL) string <span class="cov10" title="147">{
@@ -2436,7 +2431,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1045">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2462,7 +2457,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -7336,17 +7331,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="58">{
+        if !ok </span><span class="cov8" title="59">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="56">c.cache.Add(query, stmt)
+                <span class="cov8" title="57">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10601,7 +10596,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -12677,9 +12672,6 @@ func (s *Search) makeHref(ogcColl config.RelatedOGCAPIFeaturesCollection,
         if contentCrs != "" &amp;&amp; !contentCrs.IsWGS84() </span><span class="cov8" title="75">{
                 result += fmt.Sprintf("&amp;crs=%s", contentCrs)
         }</span>
-        <span class="cov9" title="147">if ogcColl.Datetime != nil &amp;&amp; *ogcColl.Datetime != "" </span><span class="cov0" title="0">{
-                result += "&amp;datetime=" + *ogcColl.Datetime
-        }</span>
         <span class="cov9" title="147">return result, nil</span>
 }
 
@@ -12808,11 +12800,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1111">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1083">{
                                 if positions[i].length != positions[j].length </span><span class="cov7" title="585">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="526">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="498">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
