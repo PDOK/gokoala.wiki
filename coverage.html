@@ -129,7 +129,7 @@
 				
 				<option value="file36">github.com/PDOK/gokoala/internal/engine/util/maps.go (100.0%)</option>
 				
-				<option value="file37">github.com/PDOK/gokoala/internal/ogc/common/core/main.go (83.8%)</option>
+				<option value="file37">github.com/PDOK/gokoala/internal/ogc/common/core/main.go (93.3%)</option>
 				
 				<option value="file38">github.com/PDOK/gokoala/internal/ogc/common/geospatial/collectiontype.go (80.0%)</option>
 				
@@ -1027,10 +1027,6 @@ type Config struct {
         // Location where resources (e.g. thumbnails) specific to the given dataset are hosted
         // +optional
         Resources *Resources `yaml:"resources,omitempty" json:"resources,omitempty"`
-
-        // Location API enabled
-        // +optional
-        SearchEnabled bool `yaml:"searchEnabled" json:"searchEnabled"`
 }
 
 // NewConfig read YAML config file, required to start GoKoala.
@@ -1079,7 +1075,7 @@ func (c *Config) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
         return yaml.Unmarshal(b, c)
 }</span>
 
-func (c *Config) CookieMaxAge() int <span class="cov10" title="1097">{
+func (c *Config) CookieMaxAge() int <span class="cov10" title="1066">{
         return CookieMaxAge
 }</span>
 
@@ -1591,23 +1587,23 @@ type OgcAPIFeatures struct {
         ForceUTC bool `yaml:"forceUtc,omitempty" json:"forceUtc,omitempty"`
 }
 
-func (oaf *OgcAPIFeatures) CollectionsSRS() []string <span class="cov8" title="703">{
+func (oaf *OgcAPIFeatures) CollectionsSRS() []string <span class="cov8" title="679">{
         return oaf.CollectionSRS("")
 }</span>
 
-func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span class="cov9" title="844">{
+func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span class="cov9" title="820">{
         uniqueSRSs := make(map[string]struct{})
-        if oaf.Datasources != nil </span><span class="cov9" title="842">{
+        if oaf.Datasources != nil </span><span class="cov9" title="818">{
                 for _, d := range oaf.Datasources.OnTheFly </span><span class="cov7" title="261">{
                         for _, srs := range d.SupportedSrs </span><span class="cov8" title="393">{
                                 uniqueSRSs[srs.Srs] = struct{}{}
                         }</span>
                 }
-                <span class="cov9" title="842">for _, d := range oaf.Datasources.Additional </span><span class="cov7" title="198">{
+                <span class="cov9" title="818">for _, d := range oaf.Datasources.Additional </span><span class="cov7" title="191">{
                         uniqueSRSs[d.Srs] = struct{}{}
                 }</span>
         }
-        <span class="cov9" title="844">for _, coll := range oaf.Collections </span><span class="cov10" title="1684">{
+        <span class="cov9" title="820">for _, coll := range oaf.Collections </span><span class="cov10" title="1643">{
                 if (coll.ID == collectionID || collectionID == "") &amp;&amp; coll.Features != nil &amp;&amp; coll.Features.Datasources != nil </span><span class="cov3" title="11">{
                         for _, d := range coll.Features.Datasources.OnTheFly </span><span class="cov2" title="4">{
                                 for _, srs := range d.SupportedSrs </span><span class="cov3" title="8">{
@@ -1621,7 +1617,7 @@ func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span cla
                         <span class="cov3" title="11">break</span>
                 }
         }
-        <span class="cov9" title="844">result := util.Keys(uniqueSRSs)
+        <span class="cov9" title="820">result := util.Keys(uniqueSRSs)
         slices.Sort(result)
 
         return result</span>
@@ -2431,7 +2427,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -3005,12 +3001,12 @@ func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http
         <span class="cov6" title="100">return requestedLanguage</span>
 }
 
-func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span class="cov10" title="2381">{
+func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span class="cov10" title="2350">{
         if key.MediaTypeOverwrite != "" </span><span class="cov7" title="305">{
                 return key.MediaTypeOverwrite
         }</span>
 
-        <span class="cov9" title="2076">return cn.mediaTypesByFormat[key.Format]</span>
+        <span class="cov9" title="2045">return cn.mediaTypesByFormat[key.Format]</span>
 }
 
 func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="233">{
@@ -3410,7 +3406,7 @@ func (e *Engine) ParseTemplate(key TemplateKey) <span class="cov7" title="330">{
 // RenderTemplates renders both HTML and non-HTML templates depending on the format given in the TemplateKey.
 // This method also performs OpenAPI validation of the rendered template, therefore we also need the URL path.
 // The rendered templates are stored in the engine for future serving using ServePage.
-func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov7" title="260">{
+func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov7" title="234">{
         e.renderTemplates(urlPath, nil, breadcrumbs, true, keys...)
 }</span>
 
@@ -3513,7 +3509,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
         }
 
         // validate
-        <span class="cov6" title="182">if s.validateResponse </span><span class="cov6" title="179">{
+        <span class="cov7" title="182">if s.validateResponse </span><span class="cov6" title="179">{
                 if err := e.OpenAPI.ValidateResponse(s.contentType, s.output, r); err != nil </span><span class="cov0" title="0">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemServerError, w, err.Error())
@@ -3521,7 +3517,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                         return
                 }</span>
         }
-        <span class="cov6" title="182">writeResponse(w, s.contentType, s.output)</span>
+        <span class="cov7" title="182">writeResponse(w, s.contentType, s.output)</span>
 }
 
 // serve options
@@ -3684,15 +3680,15 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         return server.Shutdown(timeoutCtx)</span>
 }
 
-func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="1710">{
-        for _, key := range keys </span><span class="cov10" title="2478">{
+func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="1684">{
+        for _, key := range keys </span><span class="cov10" title="2452">{
                 e.Templates.renderAndSaveTemplate(key, breadcrumbs, params)
 
-                if validate </span><span class="cov9" title="1988">{
+                if validate </span><span class="cov9" title="1962">{
                         // we already perform OpenAPI validation here during startup to catch
                         // issues early on, in addition to runtime OpenAPI response validation
                         // all templates are created in all available languages, hence all are checked
-                        for lang := range e.Templates.localizers </span><span class="cov9" title="2289">{
+                        for lang := range e.Templates.localizers </span><span class="cov9" title="2258">{
                                 key.Language = lang
                                 if err := e.validateStaticResponse(key, urlPath); err != nil </span><span class="cov0" title="0">{
                                         log.Fatal(err)
@@ -3716,7 +3712,7 @@ func removeBody(r *http.Response) <span class="cov1" title="1">{
         r.Header[HeaderContentType] = []string{}
 }</span>
 
-func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <span class="cov9" title="2289">{
+func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <span class="cov9" title="2258">{
         template, _ := e.Templates.getRenderedTemplate(key)
         serverURL := normalizeBaseURL(e.Config.BaseURL.String())
         req, err := http.NewRequest(http.MethodGet, serverURL+urlPath, nil)
@@ -3724,12 +3720,12 @@ func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <
                 return fmt.Errorf("failed to construct request to validate %s "+
                         "template against OpenAPI spec %v", key.Name, err)
         }</span>
-        <span class="cov9" title="2289">err = e.OpenAPI.ValidateResponse(e.CN.formatToMediaType(key), template, req)
+        <span class="cov9" title="2258">err = e.OpenAPI.ValidateResponse(e.CN.formatToMediaType(key), template, req)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("validation of template %s failed: %w", key.Name, err)
         }</span>
 
-        <span class="cov9" title="2289">return nil</span>
+        <span class="cov9" title="2258">return nil</span>
 }
 
 // return response output to client.
@@ -4071,7 +4067,7 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov5" titl
         <span class="cov5" title="257">return nil</span>
 }
 
-func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov7" title="2485">{
+func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov7" title="2454">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
         if requestValidationInput != nil </span><span class="cov7" title="2384">{
                 if contentType == "" </span><span class="cov0" title="0">{
@@ -4092,12 +4088,12 @@ func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Requ
                 }</span>
         }
 
-        <span class="cov7" title="2485">return nil</span>
+        <span class="cov7" title="2454">return nil</span>
 }
 
-func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov7" title="2758">{
+func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov7" title="2727">{
         route, pathParams, err := o.router.FindRoute(r)
-        if err != nil </span><span class="cov5" title="126">{
+        if err != nil </span><span class="cov4" title="95">{
                 log.Printf("route not found in OpenAPI spec for url %s (host: %s), "+
                         "skipping OpenAPI validation", r.URL, r.Host)
 
@@ -4128,7 +4124,7 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
 //   - replacing HTTPS scheme with HTTP. Since GoKoala doesn't support HTTPS we always perform
 //     OpenAPI validation against HTTP requests. Note: it's possible to offer GoKoala over HTTPS, but you'll
 //     need to take care of that in your proxy server (or loadbalancer/service mesh/etc) fronting GoKoala.
-func normalizeBaseURL(baseURL string) string <span class="cov7" title="2709">{
+func normalizeBaseURL(baseURL string) string <span class="cov7" title="2678">{
         serverURL, _ := url.Parse(baseURL)
         result := strings.Replace(baseURL, serverURL.Scheme, "http", 1)
         result = strings.Replace(result, serverURL.Path, "", 1)
@@ -4402,7 +4398,7 @@ type TemplateData struct {
 }
 
 // QueryString returns ?=foo=a&amp;bar=b style query string of the current page.
-func (td *TemplateData) QueryString(format string) string <span class="cov7" title="1114">{
+func (td *TemplateData) QueryString(format string) string <span class="cov7" title="1083">{
         if td.url != nil </span><span class="cov4" title="34">{
                 q := td.url.Query()
                 if format != "" </span><span class="cov4" title="34">{
@@ -4412,7 +4408,7 @@ func (td *TemplateData) QueryString(format string) string <span class="cov7" tit
                 <span class="cov4" title="34">return "?" + q.Encode()</span>
         }
 
-        <span class="cov7" title="1080">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
+        <span class="cov7" title="1049">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
 }
 
 type Breadcrumb struct {
@@ -4447,7 +4443,7 @@ func WithMediaTypeOverwrite(mediaType string) TemplateKeyOption <span class="cov
 }
 
 // NewTemplateKey builds a TemplateKey with the given path and options.
-func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span class="cov7" title="2523">{
+func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span class="cov7" title="2497">{
         cleanPath := filepath.Clean(path)
         tk := TemplateKey{
                 Name:      filepath.Base(cleanPath),
@@ -4460,7 +4456,7 @@ func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span cl
                 opt(&amp;tk)
         }</span>
 
-        <span class="cov7" title="2523">return tk</span>
+        <span class="cov7" title="2497">return tk</span>
 }
 
 func ExpandTemplateKey(key TemplateKey, language language.Tag) TemplateKey <span class="cov6" title="357">{
@@ -4503,8 +4499,8 @@ func (t *Templates) getParsedTemplate(key TemplateKey) (any, error) <span class=
         <span class="cov0" title="0">return nil, fmt.Errorf("no parsed template with name %s", key.Name)</span>
 }
 
-func (t *Templates) getRenderedTemplate(key TemplateKey) ([]byte, error) <span class="cov7" title="2366">{
-        if RenderedTemplate, ok := t.RenderedTemplates[key]; ok </span><span class="cov7" title="2364">{
+func (t *Templates) getRenderedTemplate(key TemplateKey) ([]byte, error) <span class="cov7" title="2335">{
+        if RenderedTemplate, ok := t.RenderedTemplates[key]; ok </span><span class="cov7" title="2333">{
                 return RenderedTemplate, nil
         }</span>
 
@@ -4524,10 +4520,10 @@ func (t *Templates) parseAndSaveTemplate(key TemplateKey) <span class="cov6" tit
         }
 }
 
-func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params any) <span class="cov7" title="2478">{
-        for lang := range t.localizers </span><span class="cov7" title="2791">{
+func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params any) <span class="cov7" title="2452">{
+        for lang := range t.localizers </span><span class="cov7" title="2760">{
                 var result []byte
-                if key.Format == FormatHTML </span><span class="cov7" title="1080">{
+                if key.Format == FormatHTML </span><span class="cov7" title="1049">{
                         file, parsed := t.parseHTMLTemplate(key, lang)
                         result = t.renderHTMLTemplate(parsed, nil, params, breadcrumbs, file, OutputFormatDefault)
                 }</span> else<span class="cov7" title="1711"> {
@@ -4536,12 +4532,12 @@ func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcr
                 }</span>
 
                 // Store rendered template per language
-                <span class="cov7" title="2791">key.Language = lang
+                <span class="cov7" title="2760">key.Language = lang
                 t.RenderedTemplates[key] = result</span>
         }
 }
 
-func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (string, *htmltemplate.Template) <span class="cov7" title="1420">{
+func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (string, *htmltemplate.Template) <span class="cov7" title="1389">{
         file := filepath.Clean(filepath.Join(key.Directory, key.Name))
         templateFuncs := t.createTemplateFuncs(lang)
         parsed := htmltemplate.Must(htmltemplate.New(layoutFile).
@@ -4550,7 +4546,7 @@ func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (strin
         return file, parsed
 }</span>
 func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.URL,
-        params any, breadcrumbs []Breadcrumb, file string, availableFormats []OutputFormat) []byte <span class="cov7" title="1097">{
+        params any, breadcrumbs []Breadcrumb, file string, availableFormats []OutputFormat) []byte <span class="cov7" title="1066">{
 
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
@@ -4564,7 +4560,7 @@ func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.U
                 log.Fatalf("failed to execute HTML template %s, error: %v", file, err)
         }</span>
 
-        <span class="cov7" title="1097">return rendered.Bytes()</span>
+        <span class="cov7" title="1066">return rendered.Bytes()</span>
 }
 
 func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (string, *texttemplate.Template) <span class="cov7" title="1711">{
@@ -4594,10 +4590,10 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
         <span class="cov7" title="1711">return result</span>
 }
 
-func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="3131">{
+func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="3100">{
         return combineFuncMaps(GlobalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
-                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="28154">{
+                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="27556">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
 
@@ -4651,15 +4647,15 @@ func init() <span class="cov2" title="13">{
 }</span>
 
 // combine given FuncMaps.
-func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="3144">{
+func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="3113">{
         result := make(map[string]any)
-        for _, funcMap := range funcMaps </span><span class="cov6" title="6288">{
-                for k, v := range funcMap </span><span class="cov10" title="553331">{
+        for _, funcMap := range funcMaps </span><span class="cov6" title="6226">{
+                for k, v := range funcMap </span><span class="cov10" title="547875">{
                         result[k] = v
                 }</span>
         }
 
-        <span class="cov6" title="3144">return result</span>
+        <span class="cov6" title="3113">return result</span>
 }
 
 // markdown turn Markdown into HTML.
@@ -4685,11 +4681,11 @@ func markdown(s *string) htmltemplate.HTML <span class="cov4" title="267">{
 }
 
 // unmarkdown remove Markdown, so we can use the given string in non-HTML (JSON) output.
-func unmarkdown(s *string) string <span class="cov6" title="1983">{
+func unmarkdown(s *string) string <span class="cov6" title="1952">{
         if s == nil </span><span class="cov3" title="56">{
                 return ""
         }</span>
-        <span class="cov6" title="1927">withoutMarkdown := stripmd.Strip(*s)
+        <span class="cov6" title="1896">withoutMarkdown := stripmd.Strip(*s)
         withoutLinebreaks := strings.ReplaceAll(withoutMarkdown, "\n", " ")
 
         return withoutLinebreaks</span>
@@ -5131,13 +5127,13 @@ func GetJSONEncoder(w io.Writer) JSONEncoder <span class="cov10" title="114">{
 		<pre class="file" id="file36" style="display: none">package util
 
 // Keys returns the keys of the map m. The keys will be an indeterminate order.
-func Keys[M ~map[K]V, K comparable, V any](input M) []K <span class="cov9" title="1692">{
+func Keys[M ~map[K]V, K comparable, V any](input M) []K <span class="cov9" title="1668">{
         output := make([]K, 0, len(input))
-        for k := range input </span><span class="cov10" title="2897">{
+        for k := range input </span><span class="cov10" title="2890">{
                 output = append(output, k)
         }</span>
 
-        <span class="cov9" title="1692">return output</span>
+        <span class="cov9" title="1668">return output</span>
 }
 
 // Inverse switches the values to keys and the keys to values.
@@ -5175,7 +5171,6 @@ const (
         apiPath            = "/api"
         alternativeAPIPath = "/openapi.json"
         conformancePath    = "/conformance"
-        searchPath         = "/search"
 )
 
 type ExtraConformanceClasses struct {
@@ -5199,12 +5194,6 @@ func NewCommonCore(e *engine.Engine, extraConformanceClasses ExtraConformanceCla
                         Path: "api",
                 },
         }
-        searchBreadCrumbs := []engine.Breadcrumb{
-                {
-                        Name: "Search",
-                        Path: "search",
-                },
-        }
 
         e.RenderTemplates(rootPath,
                 nil,
@@ -5218,7 +5207,7 @@ func NewCommonCore(e *engine.Engine, extraConformanceClasses ExtraConformanceCla
                 conformanceBreadcrumbs,
                 engine.NewTemplateKey(templatesDir+"conformance.go.json"),
                 engine.NewTemplateKey(templatesDir+"conformance.go.html"))
-        e.RenderTemplates(searchPath, searchBreadCrumbs, engine.NewTemplateKey(templatesDir+"search.go.html"))
+
         core := &amp;CommonCore{
                 engine: e,
         }
@@ -5227,10 +5216,7 @@ func NewCommonCore(e *engine.Engine, extraConformanceClasses ExtraConformanceCla
         // implements https://gitdocumentatie.logius.nl/publicatie/api/adr/#api-17
         e.Router.Get(alternativeAPIPath, func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{ core.apiAsJSON(w, r) }</span>)
         <span class="cov9" title="26">e.Router.Get(conformancePath, core.Conformance())
-        if e.Config.SearchEnabled </span><span class="cov0" title="0">{
-                e.Router.Get(searchPath, core.Search())
-        }</span>
-        <span class="cov9" title="26">e.Router.Handle("/*", http.FileServer(http.Dir("assets")))
+        e.Router.Handle("/*", http.FileServer(http.Dir("assets")))
 
         return core</span>
 }
@@ -5264,13 +5250,6 @@ func (c *CommonCore) API() http.HandlerFunc <span class="cov9" title="28">{
                 }
                 <span class="cov0" title="0">engine.RenderProblem(engine.ProblemNotFound, w)</span>
         }
-}
-
-func (c *CommonCore) Search() http.HandlerFunc <span class="cov0" title="0">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
-                key := engine.NewTemplateKey(templatesDir+"search.go.html", c.engine.WithNegotiatedLanguage(w, r))
-                c.engine.Serve(w, r, engine.ServeTemplate(key))
-        }</span>
 }
 
 func (c *CommonCore) apiAsHTML(w http.ResponseWriter, r *http.Request) <span class="cov1" title="1">{
@@ -5347,7 +5326,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="22">{
+        for _, ct := range cts.types </span><span class="cov5" title="23">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -7331,17 +7310,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="58">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="56">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10596,7 +10575,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -12800,11 +12779,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1083">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="585">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1040">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="564">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="498">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="476">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
@@ -13052,11 +13031,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="26">{
-        for param := range query </span><span class="cov10" title="96">{
+        for param := range query </span><span class="cov10" title="97">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="43">{
                         continue</span>
                 }
-                <span class="cov8" title="53">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="54">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
