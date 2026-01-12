@@ -2263,7 +2263,8 @@ type CollectionEntryFeaturesSearch struct {
         DisplayNameTemplate string `yaml:"displayNameTemplate,omitempty" json:"displayNameTemplate,omitempty"`
 
         // Version of the collection exposed through the API.
-        // +kubebuilder:default=1
+        // TODO: remove optional marker once collections are refactored
+        // +optional
         Version int `yaml:"version,omitempty" json:"version,omitempty" default:"1"`
 
         // Links to the individual OGC API (feature) collections that are searchable in this collection.
@@ -2457,7 +2458,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -7314,17 +7315,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="61">{
+        if !ok </span><span class="cov8" title="59">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="59">c.cache.Add(query, stmt)
+                <span class="cov8" title="57">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="45">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -12783,11 +12784,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1083">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="595">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1005">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="489">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="488">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="516">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
