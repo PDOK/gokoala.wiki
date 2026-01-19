@@ -107,7 +107,7 @@
 				
 				<option value="file25">github.com/PDOK/gokoala/internal/engine/template.go (92.6%)</option>
 				
-				<option value="file26">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.1%)</option>
+				<option value="file26">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.2%)</option>
 				
 				<option value="file27">github.com/PDOK/gokoala/internal/engine/themes.go (75.0%)</option>
 				
@@ -2381,7 +2381,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1053">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -4589,6 +4589,7 @@ func init() <span class="cov2" title="13">{
                 "markdown":      markdown,
                 "unmarkdown":    unmarkdown,
                 "truncate":      truncateText,
+                "truncateslice": truncateSlice,
                 "humansize":     humanSize,
                 "bytessize":     bytesSize,
                 "isdate":        isDate,
@@ -4604,7 +4605,7 @@ func init() <span class="cov2" title="13">{
 func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="3113">{
         result := make(map[string]any)
         for _, funcMap := range funcMaps </span><span class="cov6" title="6226">{
-                for k, v := range funcMap </span><span class="cov10" title="547875">{
+                for k, v := range funcMap </span><span class="cov10" title="550988">{
                         result[k] = v
                 }</span>
         }
@@ -4646,11 +4647,11 @@ func unmarkdown(s *string) string <span class="cov6" title="1952">{
 }
 
 // truncateText truncate text to avoid overly long text on overview pages.
-func truncateText(s *string, limit int) *string <span class="cov3" title="44">{
+func truncateText(s *string, limit int) *string <span class="cov3" title="49">{
         if s == nil </span><span class="cov0" title="0">{
                 return s
         }</span>
-        <span class="cov3" title="44">if len(*s) &gt; limit </span><span class="cov1" title="2">{
+        <span class="cov3" title="49">if len(*s) &gt; limit </span><span class="cov1" title="3">{
                 // truncate at last space or newline before given character limit
                 cutoff := strings.LastIndexAny((*s)[:limit], " \n")
                 t := (*s)[:cutoff] + "..."
@@ -4658,7 +4659,16 @@ func truncateText(s *string, limit int) *string <span class="cov3" title="44">{
                 return &amp;t
         }</span>
 
-        <span class="cov3" title="42">return s</span>
+        <span class="cov3" title="46">return s</span>
+}
+
+// truncateSlice truncate text separated by commas to avoid overly long text on overview pages.
+func truncateSlice(s string, limit int) string <span class="cov2" title="6">{
+        if s == "" </span><span class="cov1" title="1">{
+                return s
+        }</span>
+        <span class="cov2" title="5">result := truncateText(&amp;s, limit)
+        return *result</span>
 }
 
 // humanSize converts size in bytes to a human-readable size.
@@ -5280,7 +5290,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="21">{
+        for _, ct := range cts.types </span><span class="cov5" title="22">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -7264,17 +7274,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="58">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="56">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -9109,7 +9119,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17152">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17151">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -9119,7 +9129,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17152">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="202">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14600">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14599">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1068">
                 return TypeFormat{Type: "integer"}</span>
@@ -9163,13 +9173,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17152">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17152">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17151">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17150">return s</span>
+        <span class="cov9" title="17149">return s</span>
 }
 </pre>
 		
@@ -10508,10 +10518,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
-                                if fc.Name == field.Name </span><span class="cov7" title="196">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
+                                if fc.Name == field.Name </span><span class="cov7" title="195">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -10524,12 +10534,12 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -10929,7 +10939,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="114">{
-        for param := range fc.params </span><span class="cov8" title="275">{
+        for param := range fc.params </span><span class="cov8" title="274">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -11108,7 +11118,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -12726,11 +12736,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1125">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="579">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1046">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="586">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="546">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="460">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
@@ -12978,11 +12988,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="26">{
-        for param := range query </span><span class="cov10" title="96">{
+        for param := range query </span><span class="cov10" title="97">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="43">{
                         continue</span>
                 }
-                <span class="cov8" title="53">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="54">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
