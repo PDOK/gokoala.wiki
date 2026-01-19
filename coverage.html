@@ -2381,7 +2381,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2407,7 +2407,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5280,7 +5280,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="23">{
+        for _, ct := range cts.types </span><span class="cov5" title="21">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -7264,17 +7264,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="58">{
+        if !ok </span><span class="cov8" title="59">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="56">c.cache.Add(query, stmt)
+                <span class="cov8" title="57">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10529,7 +10529,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="113">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11108,7 +11108,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -12726,11 +12726,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1080">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="531">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1125">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="579">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="549">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="546">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
@@ -12978,11 +12978,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="26">{
-        for param := range query </span><span class="cov10" title="97">{
+        for param := range query </span><span class="cov10" title="96">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="43">{
                         continue</span>
                 }
-                <span class="cov8" title="54">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="53">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
