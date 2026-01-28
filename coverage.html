@@ -79,7 +79,7 @@
 				
 				<option value="file11">github.com/PDOK/gokoala/config/ogcapi_features_relations.go (50.0%)</option>
 				
-				<option value="file12">github.com/PDOK/gokoala/config/ogcapi_features_search.go (80.9%)</option>
+				<option value="file12">github.com/PDOK/gokoala/config/ogcapi_features_search.go (84.0%)</option>
 				
 				<option value="file13">github.com/PDOK/gokoala/config/ogcapi_tiles.go (91.8%)</option>
 				
@@ -1283,14 +1283,14 @@ const (
 // LowercaseID is the validation function for validating if the current field
 // is not empty and contains only lowercase chars, numbers, hyphens or underscores.
 // It's similar to RFC 1035 DNS label but not the same.
-func LowercaseID(fl validator.FieldLevel) bool <span class="cov10" title="423">{
+func LowercaseID(fl validator.FieldLevel) bool <span class="cov10" title="417">{
         valAsString := fl.Field().String()
         valid := lowercaseIDRegexp.MatchString(valAsString)
         if !valid </span><span class="cov2" title="2">{
                 log.Printf("Invalid ID %s", valAsString)
         }</span>
 
-        <span class="cov10" title="423">return valid</span>
+        <span class="cov10" title="417">return valid</span>
 }
 </pre>
 		
@@ -1500,23 +1500,23 @@ type OgcAPIFeatures struct {
         ForceUTC bool `yaml:"forceUtc,omitempty" json:"forceUtc,omitempty"`
 }
 
-func (oaf *OgcAPIFeatures) CollectionsSRS() []string <span class="cov6" title="683">{
+func (oaf *OgcAPIFeatures) CollectionsSRS() []string <span class="cov6" title="675">{
         return oaf.CollectionSRS("")
 }</span>
 
-func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span class="cov7" title="824">{
+func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span class="cov6" title="816">{
         uniqueSRSs := make(map[string]struct{})
-        if oaf.Datasources != nil </span><span class="cov7" title="822">{
-                for _, d := range oaf.Datasources.OnTheFly </span><span class="cov5" title="265">{
-                        for _, srs := range d.SupportedSrs </span><span class="cov6" title="405">{
+        if oaf.Datasources != nil </span><span class="cov6" title="814">{
+                for _, d := range oaf.Datasources.OnTheFly </span><span class="cov5" title="257">{
+                        for _, srs := range d.SupportedSrs </span><span class="cov6" title="381">{
                                 uniqueSRSs[srs.Srs] = struct{}{}
                         }</span>
                 }
-                <span class="cov7" title="822">for _, d := range oaf.Datasources.Additional </span><span class="cov5" title="191">{
+                <span class="cov6" title="814">for _, d := range oaf.Datasources.Additional </span><span class="cov5" title="191">{
                         uniqueSRSs[d.Srs] = struct{}{}
                 }</span>
         }
-        <span class="cov7" title="824">for _, coll := range oaf.Collections </span><span class="cov7" title="1651">{
+        <span class="cov6" title="816">for _, coll := range oaf.Collections </span><span class="cov7" title="1635">{
                 if (coll.ID == collectionID || collectionID == "") &amp;&amp; coll.Datasources != nil </span><span class="cov3" title="11">{
                         for _, d := range coll.Datasources.OnTheFly </span><span class="cov2" title="4">{
                                 for _, srs := range d.SupportedSrs </span><span class="cov2" title="8">{
@@ -1530,7 +1530,7 @@ func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span cla
                         <span class="cov3" title="11">break</span>
                 }
         }
-        <span class="cov7" title="824">result := util.Keys(uniqueSRSs)
+        <span class="cov6" title="816">result := util.Keys(uniqueSRSs)
         slices.Sort(result)
 
         return result</span>
@@ -2172,39 +2172,71 @@ func (csf FeaturesCollections) FeatureRelationsByID() map[string][]Relation <spa
 
 import (
         "net/url"
+        "slices"
 
         "github.com/PDOK/gokoala/internal/engine/types"
-        "gopkg.in/yaml.v3"
+        "github.com/PDOK/gokoala/internal/engine/util"
 )
 
 // +kubebuilder:object:generate=true
 type OgcAPIFeaturesSearch struct {
-        // Builds on top of the OGC API Features configuration.
-        OgcAPIFeatures `yaml:",inline" json:",inline"`
+        // Basemap to use in embedded viewer on the HTML pages.
+        // +kubebuilder:default="OSM"
+        // +kubebuilder:validation:Enum=OSM;BRT
+        // +optional
+        Basemap string `yaml:"basemap,omitempty" json:"basemap,omitempty" default:"OSM" validate:"oneof=OSM BRT"`
 
         // Collections available for search through this API
         Collections FeaturesSearchCollections `yaml:"collections" json:"collections" validate:"required,dive"`
+
+        // One or more datasources to get the features from (geopackages, postgres, etc).
+        // Optional since you can also define datasources at the collection level
+        // +optional
+        Datasources *Datasources `yaml:"datasources,omitempty" json:"datasources,omitempty"`
+
+        // Whether GeoJSON/JSON-FG responses will be validated against the OpenAPI spec
+        // since it has a significant performance impact when dealing with large JSON payloads.
+        //
+        // +kubebuilder:default=true
+        // +optional
+        ValidateResponses *bool `yaml:"validateResponses,omitempty" json:"validateResponses,omitempty" default:"true"` // ptr due to https://github.com/creasty/defaults/issues/49
+
+        // Maximum number of decimals allowed in geometry coordinates. When not specified (default value of 0) no limit is enforced.
+        // +optional
+        // +kubebuilder:validation:Minimum=0
+        MaxDecimals int `yaml:"maxDecimals,omitempty" json:"maxDecimals,omitempty" default:"0"`
+
+        // Force timestamps in features to the UTC timezone.
+        //
+        // +kubebuilder:default=false
+        // +optional
+        ForceUTC bool `yaml:"forceUtc,omitempty" json:"forceUtc,omitempty"`
 
         // Settings related to the search API/index.
         // +optional
         SearchSettings SearchSettings `yaml:"searchSettings" json:"searchSettings"`
 }
 
-// UnmarshalYAML Handles YAML unmarshalling conflict with the "collections" field
-// present in both OgcAPIFeaturesSearch and embedded OgcAPIFeatures.
-func (c *OgcAPIFeaturesSearch) UnmarshalYAML(value *yaml.Node) error <span class="cov2" title="3">{
-        type base OgcAPIFeatures // empty struct/copy to avoid a possible infinite loop
-        if err := value.Decode((*base)(&amp;c.OgcAPIFeatures)); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        // Favor the 'collections' field from OgcAPIFeaturesSearch
-        <span class="cov2" title="3">pairSize := 2
-        for i := 0; i &lt; len(value.Content); i += pairSize </span><span class="cov3" title="6">{
-                if value.Content[i].Value == "collections" </span><span class="cov2" title="3">{
-                        return value.Content[i+1].Decode(&amp;c.Collections)
+func (fs *OgcAPIFeaturesSearch) CollectionsSRS() []string <span class="cov3" title="8">{
+        return fs.CollectionSRS("")
+}</span>
+
+func (fs *OgcAPIFeaturesSearch) CollectionSRS(_ string) []string <span class="cov3" title="8">{
+        uniqueSRSs := make(map[string]struct{})
+        if fs.Datasources != nil </span><span class="cov3" title="8">{
+                for _, d := range fs.Datasources.OnTheFly </span><span class="cov3" title="8">{
+                        for _, srs := range d.SupportedSrs </span><span class="cov5" title="24">{
+                                uniqueSRSs[srs.Srs] = struct{}{}
+                        }</span>
+                }
+                <span class="cov3" title="8">for _, d := range fs.Datasources.Additional </span><span class="cov0" title="0">{
+                        uniqueSRSs[d.Srs] = struct{}{}
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov3" title="8">result := util.Keys(uniqueSRSs)
+        slices.Sort(result)
+
+        return result</span>
 }
 
 type FeaturesSearchCollections []FeaturesSearchCollection
@@ -2558,7 +2590,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1046">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2581,7 +2613,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="761">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5485,7 +5517,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="21">{
+        for _, ct := range cts.types </span><span class="cov5" title="23">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -7466,17 +7498,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="58">{
+        if !ok </span><span class="cov8" title="63">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="56">c.cache.Add(query, stmt)
+                <span class="cov8" title="61">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="43">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10723,7 +10755,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11123,7 +11155,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="114">{
-        for param := range fc.params </span><span class="cov8" title="274">{
+        for param := range fc.params </span><span class="cov8" title="275">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -12920,11 +12952,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1090">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="568">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1075">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="571">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="522">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="504">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="215">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
