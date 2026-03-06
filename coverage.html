@@ -2612,7 +2612,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1054">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2635,7 +2635,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="772">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="762">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -7959,17 +7959,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="60">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="58">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -11268,7 +11268,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11852,7 +11852,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="96">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -13097,7 +13097,7 @@ func (jsr *jsonSearchResults) asGeoJSON(w http.ResponseWriter, r *http.Request, 
         fc *domain.FeatureCollection) <span class="cov7" title="22">{
 
         fc.Timestamp = now().Format(time.RFC3339)
-        fc.Links = createLinks(baseURL)
+        fc.Links = createLinks(baseURL, *r.URL)
 
         jsr.serve(&amp;fc, engine.MediaTypeGeoJSON, r, w)
 }</span>
@@ -13108,7 +13108,7 @@ func (jsr *jsonSearchResults) asJSONFG(w http.ResponseWriter, r *http.Request, b
 
         fgFC := domain.FeatureCollectionToJSONFG(*fc, crs)
         fgFC.Timestamp = now().Format(time.RFC3339)
-        fgFC.Links = createLinks(baseURL)
+        fgFC.Links = createLinks(baseURL, *r.URL)
 
         jsr.serve(&amp;fgFC, engine.MediaTypeJSONFG, r, w)
 }</span>
@@ -13120,33 +13120,33 @@ func (jsr *jsonSearchResults) serve(input any, contentType string, r *http.Reque
                 engine.ServeContentType(contentType))
 }</span>
 
-func createLinks(baseURL url.URL) []domain.Link <span class="cov7" title="23">{
+func createLinks(baseURL url.URL, requestURL url.URL) []domain.Link <span class="cov7" title="23">{
         links := make([]domain.Link, 0)
 
         links = append(links, domain.Link{
                 Rel:   "self",
                 Title: "This document as GeoJSON",
                 Type:  engine.MediaTypeGeoJSON,
-                Href:  toSelfURL(baseURL, engine.FormatJSON),
+                Href:  toSelfURL(baseURL, requestURL, engine.FormatJSON),
         })
         links = append(links, domain.Link{
                 Rel:   "alternate",
                 Title: "This document as JSON-FG",
                 Type:  engine.MediaTypeJSONFG,
-                Href:  toSelfURL(baseURL, engine.FormatJSONFG),
+                Href:  toSelfURL(baseURL, requestURL, engine.FormatJSONFG),
         })
         links = append(links, domain.Link{
                 Rel:   "alternate",
                 Title: "This document as HTML",
                 Type:  engine.MediaTypeHTML,
-                Href:  toSelfURL(baseURL, engine.FormatHTML),
+                Href:  toSelfURL(baseURL, requestURL, engine.FormatHTML),
         })
         return links
 }</span>
 
-func toSelfURL(baseURL url.URL, format string) string <span class="cov10" title="69">{
+func toSelfURL(baseURL url.URL, requestURL url.URL, format string) string <span class="cov10" title="69">{
         href := baseURL.JoinPath("search")
-        query := href.Query()
+        query := requestURL.Query()
         query.Set(engine.FormatParam, format)
         href.RawQuery = query.Encode()
         return href.String()
@@ -13479,11 +13479,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1050">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="534">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1061">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="578">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="516">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="483">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="218">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
