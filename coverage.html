@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/PDOK/gokoala/internal/engine/util/area.go (100.0%)</option>
 				
-				<option value="file34">github.com/PDOK/gokoala/internal/engine/util/bbox.go (85.7%)</option>
+				<option value="file34">github.com/PDOK/gokoala/internal/engine/util/bbox.go (91.7%)</option>
 				
 				<option value="file35">github.com/PDOK/gokoala/internal/engine/util/filereader.go (75.6%)</option>
 				
@@ -231,7 +231,7 @@
 				
 				<option value="file87">github.com/PDOK/gokoala/internal/ogc/features_search/etl/load/postgres.go (73.2%)</option>
 				
-				<option value="file88">github.com/PDOK/gokoala/internal/ogc/features_search/etl/transform/transform.go (84.1%)</option>
+				<option value="file88">github.com/PDOK/gokoala/internal/ogc/features_search/etl/transform/transform.go (83.1%)</option>
 				
 				<option value="file89">github.com/PDOK/gokoala/internal/ogc/features_search/json.go (100.0%)</option>
 				
@@ -2612,7 +2612,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2635,7 +2635,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="762">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5255,6 +5255,21 @@ func EncodeBBox(bbox geom.T) (*[]float64, error) <span class="cov10" title="9">{
                 return nil, fmt.Errorf("unsupported type: %d", rune(l))</span>
         }
 }
+
+// For linestrings specifically, it is possible for the min and max values of a dimension
+// to be exactly equal, resulting in a bbox with 0 area. This function pads the max value
+// of the relevant dimension by 1 unit to avoid this.
+// Returns the original bbox if neither dimension has equal min and max values.
+func PadBbox(bbox *geom.Bounds) *geom.Bounds <span class="cov5" title="3">{
+        if bbox.Max(0) == bbox.Min(0) </span><span class="cov1" title="1">{
+                // pad bbox.Max(0)
+                return geom.NewBounds(geom.XY).Set(bbox.Min(0), bbox.Min(1), bbox.Max(0)+1, bbox.Max(1))
+        }</span> else<span class="cov3" title="2"> if bbox.Max(1) == bbox.Min(1) </span><span class="cov1" title="1">{
+                // pad bbox.Max(1)
+                return geom.NewBounds(geom.XY).Set(bbox.Min(0), bbox.Min(1), bbox.Max(0), bbox.Max(1)+1)
+        }</span>
+        <span class="cov1" title="1">return bbox</span>
+}
 </pre>
 		
 		<pre class="file" id="file35" style="display: none">package util
@@ -5653,7 +5668,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="23">{
+        for _, ct := range cts.types </span><span class="cov5" title="22">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -7959,17 +7974,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="60">{
+        if !ok </span><span class="cov8" title="58">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="58">c.cache.Add(query, stmt)
+                <span class="cov8" title="56">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -11268,7 +11283,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11852,7 +11867,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="96">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -13026,6 +13041,9 @@ func (r RawRecord) transformBbox() (*geom.Polygon, error) <span class="cov9" tit
         if strings.EqualFold(r.GeometryType, "POINT") </span><span class="cov9" title="232102">{
                 return nil, nil // No bbox for point geometries
         }</span>
+        <span class="cov1" title="2">if strings.EqualFold(r.GeometryType, "LINESTRING") </span><span class="cov0" title="0">{
+                r.Bbox = util.PadBbox(r.Bbox) // Slightly pad bbox for exact north-south or east-west linestrings to avoid 0 area
+        }</span>
         <span class="cov1" title="2">if util.SurfaceArea(r.Bbox) &lt;= 0 </span><span class="cov0" title="0">{
                 return nil, errors.New("bbox area must be greater than zero")
         }</span>
@@ -13479,11 +13497,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1061">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="578">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="969">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="426">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="483">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="543">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="218">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="396">{
