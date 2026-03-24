@@ -149,7 +149,7 @@
 				
 				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_postgres.go (100.0%)</option>
 				
-				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (96.4%)</option>
+				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (95.3%)</option>
 				
 				<option value="file48">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (85.6%)</option>
 				
@@ -157,7 +157,7 @@
 				
 				<option value="file50">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_cloud.go (0.0%)</option>
 				
-				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (38.9%)</option>
+				<option value="file51">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/backend_local.go (33.3%)</option>
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/encoding/geopackage.go (97.5%)</option>
 				
@@ -1666,13 +1666,13 @@ type FeatureProperties struct {
         // unlisted properties are also included in API responses.
         // +optional
         // +kubebuilder:default=false
-        PropertiesExcludeUnknown bool `yaml:"propertiesExcludeUnknown,omitempty" json:"propertiesExcludeUnknown,omitempty" default:"false"`
+        PropertiesExcludeUnknown *bool `yaml:"propertiesExcludeUnknown,omitempty" json:"propertiesExcludeUnknown,omitempty" default:"false"`
 
         // When true properties are returned according to the ordering specified under 'properties'. When false
         // properties are returned in alphabetical order.
         // +optional
         // +kubebuilder:default=false
-        PropertiesInSpecificOrder bool `yaml:"propertiesInSpecificOrder,omitempty" json:"propertiesInSpecificOrder,omitempty" default:"false"`
+        PropertiesInSpecificOrder *bool `yaml:"propertiesInSpecificOrder,omitempty" json:"propertiesInSpecificOrder,omitempty" default:"false"`
 }
 
 // +kubebuilder:object:generate=true
@@ -2017,7 +2017,7 @@ type GeoPackageDownload struct {
         // ADVANCED SETTING. When true TLS certs are NOT validated, false otherwise. Only use true for your own self-signed certificates!
         // +kubebuilder:default=false
         // +optional
-        TLSSkipVerify bool `yaml:"tlsSkipVerify,omitempty" json:"tlsSkipVerify,omitempty" default:"false"`
+        TLSSkipVerify *bool `yaml:"tlsSkipVerify,omitempty" json:"tlsSkipVerify,omitempty" default:"false"`
 
         // ADVANCED SETTING. HTTP request timeout when downloading (part of) GeoPackage.
         // +kubebuilder:default="2m"
@@ -2612,7 +2612,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2635,7 +2635,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5668,7 +5668,7 @@ func (cts CollectionTypes) Get(collection string) CollectionType <span class="co
 }</span>
 
 func (cts CollectionTypes) HasAttributes() bool <span class="cov4" title="16">{
-        for _, ct := range cts.types </span><span class="cov5" title="22">{
+        for _, ct := range cts.types </span><span class="cov5" title="23">{
                 if ct == Attributes </span><span class="cov2" title="4">{
                         return true
                 }</span>
@@ -6200,7 +6200,7 @@ func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrd
                                 columns.Set(prop, struct{}{})
                         }</span>
                 }
-                <span class="cov2" title="4">if !propConfig.PropertiesExcludeUnknown </span><span class="cov1" title="2">{
+                <span class="cov2" title="4">if !ptrDeref(propConfig.PropertiesExcludeUnknown, false) </span><span class="cov1" title="2">{
                         // select missing columns according to the table schema
                         for _, field := range table.Schema.Fields </span><span class="cov6" title="86">{
                                 if field.Name != table.GeometryColumnName </span><span class="cov6" title="84">{
@@ -6330,6 +6330,14 @@ func ValidateUniqueness(result map[string]*Table) <span class="cov7" title="213"
                         "usually each collection is backed by its own unique table\n", len(uniqueTables), len(result))
         }</span>
 }
+
+func ptrDeref[T any](ptr *T, def T) T <span class="cov2" title="4">{
+        if ptr == nil </span><span class="cov0" title="0">{
+                return def
+        }</span>
+
+        <span class="cov2" title="4">return *ptr</span>
+}
 </pre>
 		
 		<pre class="file" id="file48" style="display: none">package common
@@ -6406,7 +6414,7 @@ func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
                 return result, nil, err
         }</span>
 
-        <span class="cov5" title="135">propertiesOrder := propConfig != nil &amp;&amp; propConfig.PropertiesInSpecificOrder
+        <span class="cov5" title="135">propertiesOrder := propConfig != nil &amp;&amp; propConfig.PropertiesInSpecificOrder != nil &amp;&amp; *propConfig.PropertiesInSpecificOrder
         firstRow := true
         var prevNextID *domain.PrevNextFID
         for rows.Next() </span><span class="cov7" title="580">{
@@ -6793,7 +6801,13 @@ func newLocalGeoPackage(gpkg *config.GeoPackageLocal) geoPackageBackend <span cl
 func downloadGeoPackage(gpkg *config.GeoPackageLocal) <span class="cov0" title="0">{
         url := *gpkg.Download.From.URL
         log.Printf("start download of GeoPackage: %s", url.String())
-        downloadTime, err := engine.Download(url, gpkg.File, gpkg.Download.Parallelism, gpkg.Download.TLSSkipVerify,
+
+        tlsSkipVerify := false
+        if gpkg.Download.TLSSkipVerify != nil </span><span class="cov0" title="0">{
+                tlsSkipVerify = *gpkg.Download.TLSSkipVerify
+        }</span>
+
+        <span class="cov0" title="0">downloadTime, err := engine.Download(url, gpkg.File, gpkg.Download.Parallelism, tlsSkipVerify,
                 gpkg.Download.Timeout.Duration, gpkg.Download.RetryDelay.Duration, gpkg.Download.RetryMaxDelay.Duration, gpkg.Download.MaxRetries)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("failed to download GeoPackage: %v", err)
@@ -7974,17 +7988,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="59">{
+        if !ok </span><span class="cov8" title="58">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="57">c.cache.Add(query, stmt)
+                <span class="cov8" title="56">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -9825,7 +9839,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17151">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -9835,7 +9849,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="202">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14598">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14599">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1068">
                 return TypeFormat{Type: "integer"}</span>
@@ -9879,13 +9893,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17150">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17151">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17148">return s</span>
+        <span class="cov9" title="17149">return s</span>
 }
 </pre>
 		
@@ -11265,10 +11279,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
-                                if fc.Name == field.Name </span><span class="cov7" title="194">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
+                                if fc.Name == field.Name </span><span class="cov7" title="195">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -11281,12 +11295,12 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="114">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11505,8 +11519,8 @@ func renderSchemas(e *engine.Engine, datasources map[DatasourceKey]ds.Datasource
 }
 
 func requiresSpecificOrder(collection config.FeaturesCollection) bool <span class="cov6" title="283">{
-        if collection.FeatureProperties != nil </span><span class="cov2" title="4">{
-                return collection.PropertiesInSpecificOrder
+        if collection.FeatureProperties != nil &amp;&amp; collection.PropertiesInSpecificOrder != nil </span><span class="cov2" title="4">{
+                return *collection.PropertiesInSpecificOrder
         }</span>
 
         <span class="cov6" title="279">return false</span>
@@ -11691,7 +11705,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="114">{
-        for param := range fc.params </span><span class="cov8" title="274">{
+        for param := range fc.params </span><span class="cov8" title="275">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -13530,11 +13544,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1068">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="596">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1030">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="537">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="472">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="493">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="243">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="402">{
@@ -13784,11 +13798,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="105">{
+        for param := range query </span><span class="cov10" title="104">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
