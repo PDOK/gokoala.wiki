@@ -177,7 +177,7 @@
 				
 				<option value="file60">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/metadata.go (84.2%)</option>
 				
-				<option value="file61">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/postgres.go (83.4%)</option>
+				<option value="file61">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/postgres.go (83.5%)</option>
 				
 				<option value="file62">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/rows.go (80.0%)</option>
 				
@@ -2614,7 +2614,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1043">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2637,7 +2637,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="760">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="761">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -7990,17 +7990,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="156">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="106">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="60">{
+        if !ok </span><span class="cov8" title="59">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="58">c.cache.Add(query, stmt)
+                <span class="cov8" title="57">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -8667,24 +8667,26 @@ func (pg *Postgres) SearchFeaturesAcrossCollections(ctx context.Context, criteri
         <span class="cov5" title="24">sql := makeSearchQuery(criteria.Settings.IndexName, bboxFilter, axisOrder)
         wildcardQuery := criteria.SearchQuery.ToWildcardQuery()
         exactMatchQuery := criteria.SearchQuery.ToExactMatchQuery(criteria.Settings.SynonymsExactMatch)
+        untokenizedQuery := criteria.SearchQuery.ToUntokenizedQuery()
         names, versions, relevance := collections.NamesAndVersionsAndRelevance()
         log.Printf("\nSEARCH QUERY (wildcard): %s\n", wildcardQuery)
 
         // Create query params
         namedParams := map[string]any{
-                "lm":              criteria.Limit,
-                "wildcardquery":   wildcardQuery,
-                "exactmatchquery": exactMatchQuery,
-                "names":           names,
-                "versions":        versions,
-                "relevance":       relevance,
-                "rn":              criteria.Settings.RankNormalization,
-                "emm":             criteria.Settings.ExactMatchMultiplier,
-                "psm":             criteria.Settings.PrimarySuggestMultiplier,
-                "rt":              criteria.Settings.RankThreshold,
-                "prlm":            criteria.Settings.PreRankLimitMultiplier,
-                "prwcc":           criteria.Settings.PreRankWordCountCutoff,
-                "outputSrid":      criteria.OutputSRID.GetOrDefault(),
+                "lm":               criteria.Limit,
+                "wildcardquery":    wildcardQuery,
+                "exactmatchquery":  exactMatchQuery,
+                "untokenizedquery": untokenizedQuery,
+                "names":            names,
+                "versions":         versions,
+                "relevance":        relevance,
+                "rn":               criteria.Settings.RankNormalization,
+                "emm":              criteria.Settings.ExactMatchMultiplier,
+                "psm":              criteria.Settings.PrimarySuggestMultiplier,
+                "rt":               criteria.Settings.RankThreshold,
+                "prlm":             criteria.Settings.PreRankLimitMultiplier,
+                "prwcc":            criteria.Settings.PreRankWordCountCutoff,
+                "outputSrid":       criteria.OutputSRID.GetOrDefault(),
         }
         maps.Copy(namedParams, bboxQueryArgs)
 
@@ -8779,6 +8781,9 @@ func makeSearchQuery(index string, bboxFilter string, axisOrder d.AxisOrder) str
         query_exact AS (
                 SELECT to_tsquery('custom_dict', @exactmatchquery) query
         ),
+        query_untokenized AS (
+                SELECT @untokenizedquery query
+        ),
         results AS NOT MATERIALIZED ( -- the results query is called multiple times, materializing it results in a non-optimal query plan for one of the calls
                 SELECT
                         r.display_name,
@@ -8841,7 +8846,15 @@ func makeSearchQuery(index string, bboxFilter string, axisOrder d.AxisOrder) str
                         SELECT
                                 u.*,
                                 CASE WHEN u.display_name = u.suggest THEN (
-                                        ts_rank_cd(u.ts, (SELECT query FROM query_exact), @rn) * @emm * @psm + ts_rank_cd(u.ts, (SELECT query FROM query_wildcard), @rn)
+                                        -- if display_name starts with exact search query string, rank it higher to emphasize word order.
+                                        -- rank shorter display_name higher ('Road 1' should be ranked before 'Road 1A')
+                                        CASE WHEN lower(unaccent(u.display_name)) like (SELECT query||'%%' from query_untokenized) THEN (
+                                                1 + (1.0 / length(u.display_name))
+                                        )
+                                        ELSE (
+                                                ts_rank_cd(u.ts, (SELECT query FROM query_exact), @rn) * @emm * @psm + ts_rank_cd(u.ts, (SELECT query FROM query_wildcard), @rn)
+                                        )
+                                        END        
                                 ) * rel.relevance
                                 ELSE (
                                         ts_rank_cd(u.ts, (SELECT query FROM query_exact), @rn) * @emm + ts_rank_cd(u.ts, (SELECT query FROM query_wildcard), @rn)
@@ -11302,7 +11315,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11707,7 +11720,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="114">{
-        for param := range fc.params </span><span class="cov8" title="274">{
+        for param := range fc.params </span><span class="cov8" title="275">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -11886,7 +11899,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -12032,6 +12045,11 @@ func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="co
         return q.toString(false, useSynonyms)
 }</span>
 
+// returns the full search term with SQL wildcard at the end
+func (q *SearchQuery) ToUntokenizedQuery() string <span class="cov6" title="24">{
+        return strings.Join(q.words, " ")
+}</span>
+
 func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="94">{
         wildcard := ""
         if useWildcard </span><span class="cov6" title="30">{
@@ -12063,7 +12081,9 @@ func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span 
                         <span class="cov7" title="53">sb.WriteByte(')')</span>
                 }
         }
-        <span class="cov8" title="94">return sb.String()</span>
+        // remove ' from search input since it causes issues in Postgres to_tsquery.
+        // remove at the end because otherwise the word no longer matches one contained in q.
+        <span class="cov8" title="94">return strings.ReplaceAll(sb.String(), "'", "")</span>
 }
 </pre>
 		
@@ -13748,11 +13768,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1066">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="575">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="978">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="527">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="491">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="451">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="243">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="402">{
@@ -13927,8 +13947,8 @@ var (
         // matches `|` (OR), `!` (NOT), and `&lt;-&gt;` (FOLLOWED BY).
         // Note: we do allow `&amp;` (AND) since it can actually be part of a streetname, but ignore it later on.
         searchOperatorsRegex = regexp.MustCompile(`\||!|&lt;-&gt;`)
-        // matches `'` (apostrophe), `(` (left parenthesis), and `)` (right parenthesis).
-        searchDiscardCharactersRegex = regexp.MustCompile(`'|\(|\)`)
+        // matches `(` (left parenthesis), and `)` (right parenthesis).
+        searchDiscardCharactersRegex = regexp.MustCompile(`\(|\)`)
 
         searchKnownParams = map[string]struct{}{
                 queryParam:            {},
