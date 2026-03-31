@@ -239,7 +239,7 @@
 				
 				<option value="file91">github.com/PDOK/gokoala/internal/ogc/features_search/main.go (73.0%)</option>
 				
-				<option value="file92">github.com/PDOK/gokoala/internal/ogc/features_search/query_expansion/query_expansion.go (91.2%)</option>
+				<option value="file92">github.com/PDOK/gokoala/internal/ogc/features_search/query_expansion/query_expansion.go (91.5%)</option>
 				
 				<option value="file93">github.com/PDOK/gokoala/internal/ogc/features_search/url.go (94.9%)</option>
 				
@@ -247,7 +247,7 @@
 				
 				<option value="file95">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file96">github.com/PDOK/gokoala/internal/ogc/setup.go (77.3%)</option>
+				<option value="file96">github.com/PDOK/gokoala/internal/ogc/setup.go (73.9%)</option>
 				
 				<option value="file97">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
 				
@@ -2369,6 +2369,10 @@ type SearchSettings struct {
         // ADVANCED SETTING. When true synonyms are taken into account during exact match calculation.
         // +kubebuilder:default=false
         SynonymsExactMatch bool `yaml:"synonymsExactMatch,omitempty" json:"synonymsExactMatch,omitempty" default:"false"`
+
+        // ADVANCED SETTING. The maximum number of synonyms that will be generated for a search term.
+        // +kubebuilder:default=10
+        MaxSynonyms int `yaml:"maxSynonyms,omitempty" json:"maxSynonyms,omitempty" default:"10" validate:"gt=0"`
 }
 
 // +kubebuilder:object:generate=true
@@ -2614,7 +2618,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2637,7 +2641,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -9847,7 +9851,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17151">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -9857,7 +9861,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="202">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14598">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14599">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1068">
                 return TypeFormat{Type: "integer"}</span>
@@ -9901,13 +9905,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17150">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17150">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17151">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17148">return s</span>
+        <span class="cov9" title="17149">return s</span>
 }
 </pre>
 		
@@ -11287,10 +11291,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
-                                if fc.Name == field.Name </span><span class="cov7" title="194">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
+                                if fc.Name == field.Name </span><span class="cov7" title="195">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -11303,12 +11307,12 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -11768,7 +11772,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="28">{
-        for param := range f.params </span><span class="cov5" title="35">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -11892,7 +11896,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="110">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -12023,7 +12027,7 @@ type SearchQuery struct {
         withSynonyms    map[string][]string
 }
 
-func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov8" title="70">{
+func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov8" title="71">{
         return &amp;SearchQuery{
                 words,
                 withoutSynonyms,
@@ -12034,7 +12038,7 @@ func (q *SearchQuery) ToWildcardQuery() string <span class="cov6" title="30">{
         return q.toString(true, true)
 }</span>
 
-func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov8" title="64">{
+func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov8" title="65">{
         return q.toString(false, useSynonyms)
 }</span>
 
@@ -12043,40 +12047,40 @@ func (q *SearchQuery) ToUntokenizedQuery() string <span class="cov6" title="24">
         return strings.Join(q.words, " ")
 }</span>
 
-func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="94">{
+func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="95">{
         wildcard := ""
         if useWildcard </span><span class="cov6" title="30">{
                 wildcard = ":*"
         }</span>
 
-        <span class="cov8" title="94">sb := &amp;strings.Builder{}
-        for i, word := range q.words </span><span class="cov10" title="209">{
+        <span class="cov8" title="95">sb := &amp;strings.Builder{}
+        for i, word := range q.words </span><span class="cov10" title="210">{
                 // remove &amp; from search input since it's an AND operator (in some datastores, like Postgres FTS).
                 word = strings.ReplaceAll(word, "&amp;", "")
                 if len(word) &gt; 0 &amp;&amp; i &gt; 0 </span><span class="cov8" title="113">{
                         sb.WriteString(" &amp; ")
                 }</span>
-                <span class="cov10" title="209">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov9" title="151">{
+                <span class="cov10" title="210">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov9" title="151">{
                         sb.WriteString(word)
                         sb.WriteString(wildcard)
-                }</span> else<span class="cov7" title="58"> if synonyms, ok := q.withSynonyms[word]; ok </span><span class="cov7" title="53">{
+                }</span> else<span class="cov7" title="59"> if synonyms, ok := q.withSynonyms[word]; ok </span><span class="cov7" title="54">{
                         slices.Sort(synonyms)
                         sb.WriteByte('(')
                         sb.WriteString(word)
                         sb.WriteString(wildcard)
-                        if useSynonyms </span><span class="cov7" title="45">{
-                                for _, synonym := range synonyms </span><span class="cov8" title="108">{
+                        if useSynonyms </span><span class="cov7" title="46">{
+                                for _, synonym := range synonyms </span><span class="cov8" title="111">{
                                         sb.WriteString(" | ")
                                         sb.WriteString(synonym)
                                         sb.WriteString(wildcard)
                                 }</span>
                         }
-                        <span class="cov7" title="53">sb.WriteByte(')')</span>
+                        <span class="cov7" title="54">sb.WriteByte(')')</span>
                 }
         }
         // remove ' from search input since it causes issues in Postgres to_tsquery.
         // remove at the end because otherwise the word no longer matches one contained in q.
-        <span class="cov8" title="94">return strings.ReplaceAll(sb.String(), "'", "")</span>
+        <span class="cov8" title="95">return strings.ReplaceAll(sb.String(), "'", "")</span>
 }
 </pre>
 		
@@ -13441,7 +13445,7 @@ type Search struct {
 }
 
 func NewSearch(e *engine.Engine, datasources map[features.DatasourceKey]ds.Datasource,
-        axisOrderBySRID map[int]fd.AxisOrder, rewritesFile, synonymsFile string) (*Search, error) <span class="cov1" title="1">{
+        axisOrderBySRID map[int]fd.AxisOrder, rewritesFile, synonymsFile string, maxSynonyms int) (*Search, error) <span class="cov1" title="1">{
 
         if synonymsFile == "" </span><span class="cov0" title="0">{
                 return nil, errors.New("synonyms.csv file not configured, this is required for features search")
@@ -13449,7 +13453,7 @@ func NewSearch(e *engine.Engine, datasources map[features.DatasourceKey]ds.Datas
         <span class="cov1" title="1">if rewritesFile == "" </span><span class="cov0" title="0">{
                 return nil, errors.New("rewrites.csv file not configured, this is required for features search")
         }</span>
-        <span class="cov1" title="1">queryExpansion, err := query_expansion.NewQueryExpansion(rewritesFile, synonymsFile)
+        <span class="cov1" title="1">queryExpansion, err := query_expansion.NewQueryExpansion(rewritesFile, synonymsFile, maxSynonyms)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -13636,6 +13640,7 @@ import (
         "encoding/csv"
         "errors"
         "fmt"
+        "log"
         "os"
         "regexp"
         "slices"
@@ -13651,75 +13656,110 @@ const regexPrefix = "regex:"
 // QueryExpansion query expansion involves evaluating a user's input (what words were typed into the search query area)
 // and expanding the search query to match additional results, see https://en.wikipedia.org/wiki/Query_expansion
 type QueryExpansion struct {
-        rewrites map[string][]string
-        synonyms map[string][]string
+        rewrites    []rewrite
+        synonyms    map[string][]string
+        maxSynonyms int
 }
 
-func NewQueryExpansion(rewritesFile, synonymsFile string) (*QueryExpansion, error) <span class="cov4" title="27">{
-        rewrites, rewErr := readCsvFile(rewritesFile, false)
-        synonyms, synErr := readCsvFile(synonymsFile, true)
+func NewQueryExpansion(rewritesFile, synonymsFile string, maxSynonyms int) (*QueryExpansion, error) <span class="cov4" title="28">{
+        rewrites, rewErr := readRewrites(rewritesFile)
+        synonyms, synErr := readSynonyms(synonymsFile)
 
-        // avoid too short synonyms to prevent to many invalid synonym/combinations
-        for k, v := range synonyms </span><span class="cov7" title="648">{
-                if err := assertSynonymLength(k); err != nil </span><span class="cov0" title="0">{
-                        return nil, err
-                }</span>
-                <span class="cov7" title="648">for _, variant := range v </span><span class="cov8" title="1188">{
-                        if err := assertSynonymLength(variant); err != nil </span><span class="cov0" title="0">{
-                                return nil, err
-                        }</span>
-                }
-        }
-
-        <span class="cov4" title="27">return &amp;QueryExpansion{
-                rewrites: rewrites,
-                synonyms: synonyms,
-        }, errors.Join(rewErr, synErr)</span>
-}
+        return &amp;QueryExpansion{
+                rewrites:    rewrites,
+                synonyms:    synonyms,
+                maxSynonyms: maxSynonyms,
+        }, errors.Join(rewErr, synErr)
+}</span>
 
 // Expand Perform query expansion, see https://en.wikipedia.org/wiki/Query_expansion
-func (s QueryExpansion) Expand(ctx context.Context, searchTerms string) (*domain.SearchQuery, error) <span class="cov5" title="60">{
+func (s QueryExpansion) Expand(ctx context.Context, searchTerms string) (*domain.SearchQuery, error) <span class="cov5" title="61">{
         expandCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
         defer cancel()
 
-        rewritten, err := rewrite(expandCtx, strings.ToLower(searchTerms), s.rewrites)
+        rewritten, err := performRewrites(expandCtx, strings.ToLower(searchTerms), s.rewrites)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="60">words, wordsWithoutSynonyms, wordsWithSynonyms, err := expandSynonyms(expandCtx, rewritten, s.synonyms)
+        <span class="cov5" title="61">words, wordsWithoutSynonyms, wordsWithSynonyms, err := expandSynonyms(expandCtx, rewritten, s.synonyms, s.maxSynonyms)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="60">return domain.NewSearchQuery(words, wordsWithoutSynonyms, wordsWithSynonyms), expandCtx.Err()</span>
+        <span class="cov5" title="61">return domain.NewSearchQuery(words, wordsWithoutSynonyms, wordsWithSynonyms), expandCtx.Err()</span>
 }
 
-func rewrite(ctx context.Context, input string, mapping map[string][]string) (string, error) <span class="cov5" title="60">{
-        for original, alternatives := range mapping </span><span class="cov6" title="180">{
-                for _, alternative := range alternatives </span><span class="cov7" title="420">{
-                        if strings.HasPrefix(alternative, regexPrefix) </span><span class="cov5" title="60">{
-                                // the rewrites file can contain regex patterns, which need to be rewritten
-                                regex, err := rewriteRegex(alternative)
-                                if err != nil </span><span class="cov0" title="0">{
-                                        return "", err
+func performRewrites(ctx context.Context, input string, rewrites []rewrite) (string, error) <span class="cov5" title="61">{
+        for _, r := range rewrites </span><span class="cov7" title="427">{
+                if r.regex != nil </span><span class="cov5" title="61">{
+                        input = r.regex.ReplaceAllString(input, r.original)
+                }</span> else<span class="cov7" title="366"> {
+                        input = strings.ReplaceAll(input, r.alternative, r.original)
+                }</span>
+        }
+        <span class="cov5" title="61">return input, ctx.Err()</span>
+}
+
+func expandSynonyms(ctx context.Context, input string, mapping map[string][]string,
+        maxSynonyms int) ([]string, map[string]struct{}, map[string][]string, error) <span class="cov5" title="61">{
+
+        words := uniqueSlice(strings.Fields(input))
+
+        wordsWithSynonyms := make(map[string][]string)
+        for _, word := range words </span><span class="cov6" title="144">{
+                variants := []string{word}
+                maxSynonymsReached := false
+
+                for i := 0; i &lt; len(variants) &amp;&amp; !maxSynonymsReached; i++ </span><span class="cov6" title="244">{
+                        existingVariant := variants[i]
+                        positions := mapPositions(existingVariant, mapping)
+
+                        // sort by longest length, when equal by smallest start position
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1053">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="534">{
+                                        return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov5" title="60">input = regex.ReplaceAllString(input, original)</span>
-                        } else<span class="cov7" title="360"> {
-                                // rewrite all other alternatives
-                                input = strings.ReplaceAll(input, alternative, original)
-                        }</span>
+                                <span class="cov7" title="519">return positions[i].start &lt; positions[j].start</span>
+                        })
+
+                        <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
+                                if err := ctx.Err(); err != nil </span><span class="cov0" title="0">{
+                                        return nil, nil, nil, err // timeout encountered
+                                }</span>
+                                <span class="cov7" title="406">if !slices.Contains(variants, newVariant) </span><span class="cov5" title="104">{
+                                        if len(variants) &gt; maxSynonyms </span><span class="cov1" title="1">{
+                                                log.Printf("max synonyms (%d) exceeded, skipping "+
+                                                        "further expansion for word: %s", maxSynonyms, word)
+                                                maxSynonymsReached = true
+                                                break</span>
+                                        }
+                                        <span class="cov5" title="103">variants = append(variants, newVariant) // continue for-loop by appending to slice
+                                        wordsWithSynonyms[word] = append(wordsWithSynonyms[word], newVariant)</span>
+                                }
+                        }
                 }
         }
-        <span class="cov5" title="60">return input, ctx.Err()</span>
+
+        <span class="cov5" title="61">wordsWithoutSynonyms := make(map[string]struct{})
+        for _, word := range words </span><span class="cov6" title="144">{
+                if _, ok := wordsWithSynonyms[word]; ok </span><span class="cov4" title="42">{
+                        continue</span>
+                }
+                <span class="cov5" title="102">wordsWithoutSynonyms[word] = struct{}{}</span>
+        }
+        <span class="cov5" title="61">return words, wordsWithoutSynonyms, wordsWithSynonyms, ctx.Err()</span>
 }
 
-func rewriteRegex(alternative string) (*regexp.Regexp, error) <span class="cov5" title="60">{
-        regexPattern := alternative[len(regexPrefix):]
-        regexPattern = regexPattern[1 : len(regexPattern)-1]
-        regex, err := regexp.Compile(regexPattern)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("failed to compile regex %s from rewrites file: %w", regexPattern, err)
-        }</span>
-        <span class="cov5" title="60">return regex, nil</span>
+// replaces all duplicates in a slice (note: slices.compact() only replaces consecutive duplicates).
+func uniqueSlice(s []string) []string <span class="cov5" title="61">{
+        var results []string
+        seen := make(map[string]bool)
+        for _, entry := range s </span><span class="cov6" title="148">{
+                if !seen[entry] </span><span class="cov6" title="144">{
+                        seen[entry] = true
+                        results = append(results, entry)
+                }</span>
+        }
+        <span class="cov5" title="61">return results</span>
 }
 
 // position is a substring match in the given search term
@@ -13729,100 +13769,45 @@ type position struct {
         alternative string
 }
 
-func (p position) end() int <span class="cov8" title="1454">{
+func (p position) end() int <span class="cov8" title="1514">{
         return p.start + p.length
 }</span>
 
-func (p position) replace(input string) string <span class="cov7" title="402">{
+func (p position) replace(input string) string <span class="cov7" title="408">{
         return input[:p.start] + p.alternative + input[p.end():]
 }</span>
 
-func expandSynonyms(ctx context.Context, input string, mapping map[string][]string) ([]string, map[string]struct{},
-        map[string][]string, error) <span class="cov5" title="60">{
-
-        words := uniqueSlice(strings.Fields(input))
-
-        wordsWithSynonyms := make(map[string][]string)
-        for _, word := range words </span><span class="cov6" title="143">{
-                variants := []string{word}
-                for i := 0; i &lt; len(variants); i++ </span><span class="cov6" title="243">{
-                        existingVariant := variants[i]
-                        positions := mapPositions(existingVariant, mapping)
-
-                        // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="971">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="509">{
-                                        return positions[i].length &gt; positions[j].length
-                                }</span>
-                                <span class="cov7" title="462">return positions[i].start &lt; positions[j].start</span>
-                        })
-
-                        <span class="cov6" title="243">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="402">{
-                                if err := ctx.Err(); err != nil </span><span class="cov0" title="0">{
-                                        return nil, nil, nil, err // timeout encountered
-                                }</span>
-                                <span class="cov7" title="402">if !slices.Contains(variants, newVariant) </span><span class="cov5" title="100">{
-                                        variants = append(variants, newVariant) // continue for-loop by appending to slice
-                                        wordsWithSynonyms[word] = append(wordsWithSynonyms[word], newVariant)
-                                }</span>
-                        }
-                }
-        }
-
-        <span class="cov5" title="60">wordsWithoutSynonyms := make(map[string]struct{})
-        for _, word := range words </span><span class="cov6" title="143">{
-                if _, ok := wordsWithSynonyms[word]; ok </span><span class="cov4" title="41">{
-                        continue</span>
-                }
-                <span class="cov5" title="102">wordsWithoutSynonyms[word] = struct{}{}</span>
-        }
-        <span class="cov5" title="60">return words, wordsWithoutSynonyms, wordsWithSynonyms, ctx.Err()</span>
-}
-
-// replaces all duplicates in a slice (note: slices.compact() only replaces consecutive duplicates).
-func uniqueSlice(s []string) []string <span class="cov5" title="60">{
-        var results []string
-        seen := make(map[string]bool)
-        for _, entry := range s </span><span class="cov6" title="147">{
-                if !seen[entry] </span><span class="cov6" title="143">{
-                        seen[entry] = true
-                        results = append(results, entry)
-                }</span>
-        }
-        <span class="cov5" title="60">return results</span>
-}
-
-func mapPositions(input string, mapping map[string][]string) []position <span class="cov6" title="243">{
+func mapPositions(input string, mapping map[string][]string) []position <span class="cov6" title="244">{
         var results []position
 
-        for original, alternatives := range mapping </span><span class="cov9" title="5832">{
-                for i := 0; i &lt; len(input); </span><span class="cov10" title="6129">{
+        for original, alternatives := range mapping </span><span class="cov9" title="5856">{
+                for i := 0; i &lt; len(input); </span><span class="cov10" title="6158">{
                         originalPos := strings.Index(input[i:], original)
-                        if originalPos == -1 </span><span class="cov9" title="5832">{
+                        if originalPos == -1 </span><span class="cov9" title="5856">{
                                 break</span>
                         }
 
-                        <span class="cov6" title="297">for _, alternative := range alternatives </span><span class="cov7" title="604">{
+                        <span class="cov6" title="302">for _, alternative := range alternatives </span><span class="cov7" title="615">{
                                 results = append(results, position{
                                         start:       i + originalPos,
                                         length:      len(original),
                                         alternative: alternative,
                                 })
                         }</span>
-                        <span class="cov6" title="297">i += originalPos + 1</span>
+                        <span class="cov6" title="302">i += originalPos + 1</span>
                 }
         }
-        <span class="cov6" title="243">return results</span>
+        <span class="cov6" title="244">return results</span>
 }
 
-func generateNewVariants(input string, positions []position) []string <span class="cov6" title="243">{
+func generateNewVariants(input string, positions []position) []string <span class="cov6" title="244">{
         var results []string
-        for _, pos := range positions </span><span class="cov7" title="604">{
-                if !hasOverlap(pos, positions) </span><span class="cov7" title="402">{
+        for _, pos := range positions </span><span class="cov7" title="615">{
+                if !hasOverlap(pos, positions) </span><span class="cov7" title="408">{
                         results = append(results, pos.replace(input))
                 }</span>
         }
-        <span class="cov6" title="243">return results</span>
+        <span class="cov6" title="244">return results</span>
 }
 
 // We need to check for overlapping synonyms for situations like:
@@ -13832,24 +13817,107 @@ func generateNewVariants(input string, positions []position) []string <span clas
 // synonyms key (original) =&gt; gouv
 // synonyms value (alternative) = goeverneur
 // resulting string = 1e goeverneurERNEURstraat &lt;-- not what we want
-func hasOverlap(current position, all []position) bool <span class="cov7" title="604">{
-        for _, other := range all </span><span class="cov9" title="2758">{
-                if other.length &lt;= current.length </span><span class="cov8" title="2178">{
+func hasOverlap(current position, all []position) bool <span class="cov7" title="615">{
+        for _, other := range all </span><span class="cov9" title="2835">{
+                if other.length &lt;= current.length </span><span class="cov8" title="2228">{
                         continue</span>
                 }
-                <span class="cov7" title="580">if current.start &lt; other.end() &amp;&amp; other.start &lt; current.end() </span><span class="cov6" title="202">{
+                <span class="cov7" title="607">if current.start &lt; other.end() &amp;&amp; other.start &lt; current.end() </span><span class="cov6" title="207">{
                         return true
                 }</span>
         }
-        <span class="cov7" title="402">return false</span>
+        <span class="cov7" title="408">return false</span>
 }
 
-func readCsvFile(filepath string, bidi bool) (map[string][]string, error) <span class="cov5" title="54">{
+type rewrite struct {
+        original    string
+        alternative string
+        regex       *regexp.Regexp
+}
+
+func readRewrites(filepath string) ([]rewrite, error) <span class="cov4" title="28">{
+        records, err := readCsvFile(filepath)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov4" title="28">var rewrites []rewrite
+        for _, row := range records </span><span class="cov5" title="84">{
+                original := strings.ToLower(row[0])
+                for i := 1; i &lt; len(row); i++ </span><span class="cov6" title="196">{
+                        alternative := strings.ToLower(row[i])
+                        r := rewrite{
+                                original:    original,
+                                alternative: alternative,
+                        }
+                        if strings.HasPrefix(alternative, regexPrefix) </span><span class="cov4" title="28">{
+                                regexPattern := alternative[len(regexPrefix):]
+                                regexPattern = regexPattern[1 : len(regexPattern)-1]
+                                r.regex, err = regexp.Compile(regexPattern)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return nil, fmt.Errorf("failed to compile regex %s from rewrites file: %w", regexPattern, err)
+                                }</span>
+                        }
+                        <span class="cov6" title="196">rewrites = append(rewrites, r)</span>
+                }
+        }
+        <span class="cov4" title="28">return rewrites, nil</span>
+}
+
+func readSynonyms(filepath string) (map[string][]string, error) <span class="cov4" title="28">{
+        records, err := readCsvFile(filepath)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov4" title="28">result := make(map[string][]string)
+        for _, row := range records </span><span class="cov6" title="252">{
+                key := strings.ToLower(row[0])
+
+                // add all alternatives
+                result[key] = make([]string, 0)
+                for i := 1; i &lt; len(row); i++ </span><span class="cov7" title="420">{
+                        result[key] = append(result[key], strings.ToLower(row[i]))
+                }</span>
+
+                // make result map bidirectional, so:
+                // 1e =&gt; one,first | 2e =&gt; second
+                // becomes:
+                // 1e =&gt; one,first | 2e =&gt; second | one =&gt; 1e,first | first =&gt; 1e,one | second =&gt; 2e
+                <span class="cov6" title="252">for _, alt := range result[key] </span><span class="cov7" title="420">{
+                        if _, ok := result[alt]; !ok </span><span class="cov7" title="420">{
+                                result[alt] = make([]string, 0)
+                        }</span>
+                        <span class="cov7" title="420">result[alt] = append(result[alt], key)
+                        for _, other := range result[key] </span><span class="cov7" title="812">{
+                                if other != alt </span><span class="cov7" title="392">{ // skip self
+                                        result[alt] = append(result[alt], other)
+                                }</span>
+                        }
+                }
+        }
+
+        // avoid too short synonyms to prevent to many invalid synonym/combinations
+        <span class="cov4" title="28">for k, v := range result </span><span class="cov7" title="672">{
+                if err = assertSynonymLength(k); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov7" title="672">for _, variant := range v </span><span class="cov8" title="1232">{
+                        if err = assertSynonymLength(variant); err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                }
+        }
+
+        <span class="cov4" title="28">return result, nil</span>
+}
+
+func readCsvFile(filepath string) ([][]string, error) <span class="cov5" title="56">{
         file, err := os.Open(filepath)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to open CSV file: %w", err)
         }</span>
-        <span class="cov5" title="54">defer file.Close()
+        <span class="cov5" title="56">defer file.Close()
 
         reader := csv.NewReader(file)
         reader.FieldsPerRecord = -1 // allow variable number of columns per row, also allow blank lines
@@ -13859,43 +13927,14 @@ func readCsvFile(filepath string, bidi bool) (map[string][]string, error) <span 
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to parse CSV file: %w", err)
         }</span>
-
-        <span class="cov5" title="54">result := make(map[string][]string)
-        for _, row := range records </span><span class="cov6" title="324">{
-                key := strings.ToLower(row[0])
-
-                // add all alternatives
-                result[key] = make([]string, 0)
-                for i := 1; i &lt; len(row); i++ </span><span class="cov7" title="594">{
-                        result[key] = append(result[key], strings.ToLower(row[i]))
-                }</span>
-
-                <span class="cov6" title="324">if bidi </span><span class="cov6" title="243">{
-                        // make result map bidirectional, so:
-                        // 1e =&gt; one,first | 2e =&gt; second
-                        // becomes:
-                        // 1e =&gt; one,first | 2e =&gt; second | one =&gt; 1e,first | first =&gt; 1e,one | second =&gt; 2e
-                        for _, alt := range result[key] </span><span class="cov7" title="405">{
-                                if _, ok := result[alt]; !ok </span><span class="cov7" title="405">{
-                                        result[alt] = make([]string, 0)
-                                }</span>
-                                <span class="cov7" title="405">result[alt] = append(result[alt], key)
-                                for _, other := range result[key] </span><span class="cov7" title="783">{
-                                        if other != alt </span><span class="cov7" title="378">{ // skip self
-                                                result[alt] = append(result[alt], other)
-                                        }</span>
-                                }
-                        }
-                }
-        }
-        <span class="cov5" title="54">return result, nil</span>
+        <span class="cov5" title="56">return records, nil</span>
 }
 
-func assertSynonymLength(syn string) error <span class="cov8" title="1836">{
+func assertSynonymLength(syn string) error <span class="cov8" title="1904">{
         if len(syn) &lt; 2 </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to parse CSV file: synonym '%s' is too short, should be at least 2 chars long", syn)
         }</span>
-        <span class="cov8" title="1836">return nil</span>
+        <span class="cov8" title="1904">return nil</span>
 }
 </pre>
 		
@@ -14232,10 +14271,11 @@ func SetupBuildingBlocks(engine *engine.Engine, rewritesFile, synonymsFile strin
         }</span>
         // Features Search API, build on top of the OGC Features API
         <span class="cov10" title="16">if engine.Config.OgcAPI.FeaturesSearch != nil </span><span class="cov0" title="0">{
-                ds := features.CreateDatasources(
-                        config.NewSearchConfig(engine.Config.OgcAPI.FeaturesSearch), engine.RegisterShutdownHook)
+                fs := engine.Config.OgcAPI.FeaturesSearch
+                ds := features.CreateDatasources(config.NewSearchConfig(fs), engine.RegisterShutdownHook)
                 ao := features.DetermineAxisOrder(ds)
-                _, err := features_search.NewSearch(engine, ds, ao, rewritesFile, synonymsFile)
+
+                _, err := features_search.NewSearch(engine, ds, ao, rewritesFile, synonymsFile, fs.SearchSettings.MaxSynonyms)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
