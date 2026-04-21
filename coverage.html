@@ -141,11 +141,11 @@
 				
 				<option value="file42">github.com/PDOK/gokoala/internal/ogc/common/geospatial/main.go (100.0%)</option>
 				
-				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/cql/cql.go (95.8%)</option>
+				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/cql/cql.go (95.7%)</option>
 				
-				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_common.go (87.5%)</option>
+				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_common.go (90.6%)</option>
 				
-				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_geopackage.go (88.8%)</option>
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_geopackage.go (93.9%)</option>
 				
 				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_postgres.go (100.0%)</option>
 				
@@ -161,7 +161,7 @@
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/encoding/geopackage.go (97.5%)</option>
 				
-				<option value="file53">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (80.3%)</option>
+				<option value="file53">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (80.6%)</option>
 				
 				<option value="file54">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (79.2%)</option>
 				
@@ -203,7 +203,7 @@
 				
 				<option value="file73">github.com/PDOK/gokoala/internal/ogc/features/feature.go (94.5%)</option>
 				
-				<option value="file74">github.com/PDOK/gokoala/internal/ogc/features/features.go (91.2%)</option>
+				<option value="file74">github.com/PDOK/gokoala/internal/ogc/features/features.go (90.1%)</option>
 				
 				<option value="file75">github.com/PDOK/gokoala/internal/ogc/features/html.go (80.6%)</option>
 				
@@ -2627,7 +2627,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2650,7 +2650,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="775">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5126,20 +5126,20 @@ type Stack struct {
         stack []string
 }
 
-func NewStack() *Stack <span class="cov7" title="107">{
+func NewStack() *Stack <span class="cov7" title="112">{
         return &amp;Stack{make([]string, 0)}
 }</span>
 
-func (s *Stack) Push(value string) <span class="cov10" title="795">{
+func (s *Stack) Push(value string) <span class="cov10" title="804">{
         s.stack = append(s.stack, value)
 }</span>
 
-func (s *Stack) Pop() string <span class="cov9" title="707">{
+func (s *Stack) Pop() string <span class="cov9" title="717">{
         length := len(s.stack)
-        if length == 0 </span><span class="cov3" title="7">{
+        if length == 0 </span><span class="cov3" title="9">{
                 return ""
         }</span>
-        <span class="cov9" title="700">value := s.stack[length-1]
+        <span class="cov9" title="708">value := s.stack[length-1]
         s.stack = s.stack[:length-1]
         return value</span>
 }
@@ -5160,12 +5160,12 @@ func (s *Stack) PopMany(count int) []string <span class="cov7" title="133">{
         <span class="cov7" title="132">return items</span>
 }
 
-func (s *Stack) Peek() string <span class="cov7" title="106">{
+func (s *Stack) Peek() string <span class="cov7" title="111">{
         length := len(s.stack)
-        if length == 0 </span><span class="cov2" title="4">{
+        if length == 0 </span><span class="cov3" title="8">{
                 return ""
         }</span>
-        <span class="cov7" title="102">return s.stack[length-1]</span>
+        <span class="cov7" title="103">return s.stack[length-1]</span>
 }
 </pre>
 		
@@ -5177,18 +5177,18 @@ import (
 )
 
 // IsValidString returns true if the given string is valid UTF-8
-func IsValidString(s string) bool <span class="cov5" title="112">{
+func IsValidString(s string) bool <span class="cov5" title="117">{
         if !utf8.ValidString(s) </span><span class="cov1" title="2">{
                 return false
         }</span>
 
-        <span class="cov5" title="110">for _, r := range s </span><span class="cov10" title="5590">{
+        <span class="cov5" title="115">for _, r := range s </span><span class="cov10" title="5832">{
                 // check for non-printable control characters
                 if unicode.IsControl(r) </span><span class="cov2" title="4">{
                         return false
                 }</span>
         }
-        <span class="cov5" title="106">return true</span>
+        <span class="cov5" title="111">return true</span>
 }
 </pre>
 		
@@ -5505,11 +5505,11 @@ type MockRandomizer struct {
         counter int
 }
 
-func (m *MockRandomizer) IntN(n int) int <span class="cov10" title="427">{
+func (m *MockRandomizer) IntN(n int) int <span class="cov10" title="491">{
         if n &lt;= 0 </span><span class="cov0" title="0">{
                 return 0
         }</span>
-        <span class="cov10" title="427">m.counter++ // not so random, instead it's predictable for testing
+        <span class="cov10" title="491">m.counter++ // not so random, instead it's predictable for testing
         return m.counter % n</span>
 }
 </pre>
@@ -5801,15 +5801,15 @@ var errInvalidCharsInCQL = errors.New("invalid characters in CQL filter")
 
 // ParseToSQL parses OGC CQL2 Text to SQL, as described in OGC API Features - Part 3.
 // Spec: https://docs.ogc.org/is/21-065r2/21-065r2.html
-func ParseToSQL(cql string, listener Listener) (string, map[string]any, error) <span class="cov10" title="105">{
+func ParseToSQL(cql string, listener Listener) (*SQLResult, error) <span class="cov10" title="110">{
         if cql == "" </span><span class="cov0" title="0">{
-                return "", nil, nil
+                return nil, nil
         }</span>
-        <span class="cov10" title="105">if !types.IsValidString(cql) </span><span class="cov2" title="2">{
-                return "", nil, errInvalidCharsInCQL
+        <span class="cov10" title="110">if !types.IsValidString(cql) </span><span class="cov2" title="2">{
+                return nil, errInvalidCharsInCQL
         }</span>
 
-        <span class="cov9" title="103">errorListener := newErrorListener()
+        <span class="cov9" title="108">errorListener := newErrorListener()
 
         // lexer
         cqlLexer := parser.NewCqlLexer(antlr.NewInputStream(cql))
@@ -5828,8 +5828,7 @@ func ParseToSQL(cql string, listener Listener) (string, map[string]any, error) <
         antlr.ParseTreeWalkerDefault.Walk(listener, tree)
 
         // result
-        sql, namedParams := listener.GetResult()
-        return sql, namedParams, errorListener.Summary()</span>
+        return listener.GetResult(), errorListener.Summary()</span>
 }
 
 // Listener converts OGC CQL2 Text parse tree to SQL.
@@ -5839,7 +5838,7 @@ type Listener interface {
         AddErrorListener(errorListener *ErrorListener)
 
         // GetResult returns the SQL and parameters generated by the listener.
-        GetResult() (sql string, namedParams map[string]any)
+        GetResult() *SQLResult
 }
 
 // ErrorListener custom ANTLR error listener. Used to collect parse errors and return them as a single error.
@@ -5850,27 +5849,38 @@ type ErrorListener struct {
         parseErrors []error
 }
 
-func newErrorListener() *ErrorListener <span class="cov9" title="103">{
+func newErrorListener() *ErrorListener <span class="cov9" title="108">{
         return &amp;ErrorListener{antlr.NewDefaultErrorListener(), make([]error, 0)}
 }</span>
 
 // SyntaxError is called by ANTLR when a syntax error occurs.
-func (c *ErrorListener) SyntaxError(_ antlr.Recognizer, _ any, _, column int, msg string, _ antlr.RecognitionException) <span class="cov5" title="12">{
+func (c *ErrorListener) SyntaxError(_ antlr.Recognizer, _ any, _, column int, msg string, _ antlr.RecognitionException) <span class="cov6" title="17">{
         c.parseErrors = append(c.parseErrors, fmt.Errorf("syntax error at column %d: %s", column, msg))
 }</span>
 
 // Error is called by our own CQL-to-SQL listeners when an error occurs.
-func (c *ErrorListener) Error(msg string) <span class="cov3" title="3">{
+func (c *ErrorListener) Error(msg string) <span class="cov5" title="10">{
         c.parseErrors = append(c.parseErrors, fmt.Errorf("error: %s", msg))
 }</span>
 
 // Summary returns a single error containing all encountered errors.
-func (c *ErrorListener) Summary() error <span class="cov9" title="103">{
+func (c *ErrorListener) Summary() error <span class="cov9" title="108">{
         err := errors.Join(c.parseErrors...)
-        if err != nil </span><span class="cov5" title="9">{
+        if err != nil </span><span class="cov5" title="13">{
                 return fmt.Errorf("failed to parse CQL filter:\n%w", err)
         }</span>
-        <span class="cov9" title="94">return nil</span>
+        <span class="cov9" title="95">return nil</span>
+}
+
+type SQLResult struct {
+        // SQL is the SQL string generated by the listener.
+        SQL string
+
+        // Params are the named parameters generated by the listener.
+        Params map[string]any
+
+        // RtreeSQL is a SQL string to include the R-Tree index. This only applies to GeoPackage datasources.
+        RtreeSQL string
 }
 </pre>
 		
@@ -5914,7 +5924,7 @@ type CommonListener struct {
 }
 
 // AddErrorListener adds an ErrorListener to this listener.
-func (cl *CommonListener) AddErrorListener(errorListener *ErrorListener) <span class="cov7" title="103">{
+func (cl *CommonListener) AddErrorListener(errorListener *ErrorListener) <span class="cov7" title="108">{
         cl.errorListener = errorListener
 }</span>
 
@@ -5922,31 +5932,31 @@ func (cl *CommonListener) AddErrorListener(errorListener *ErrorListener) <span c
 // for parameter binding in SQL prepared statements.
 //
 //nolint:unparam // can be removed once we've implemented the Postgres cql listener
-func (cl *CommonListener) generateNamedParam(symbol string) (withoutSymbol, withSymbol string) <span class="cov8" title="158">{
+func (cl *CommonListener) generateNamedParam(symbol string) (withoutSymbol, withSymbol string) <span class="cov8" title="174">{
 </span>RETRY:
-        <span class="cov8" title="158">chars := make([]byte, 4)
-        for i := range chars </span><span class="cov10" title="632">{
+        <span class="cov8" title="174">chars := make([]byte, 4)
+        for i := range chars </span><span class="cov10" title="696">{
                 chars[i] = alphabet[cl.randomizer.IntN(len(alphabet))]
         }</span>
 
-        <span class="cov8" title="158">withoutSymbol = "cql_" + string(chars) // for example "cql_xmzq" or "cql_abri"
+        <span class="cov8" title="174">withoutSymbol = "cql_" + string(chars) // for example "cql_xmzq" or "cql_abri"
         withSymbol = symbol + withoutSymbol    // for example "@cql_xmzq" or ":cql_abri"
         _, exists := cl.namedParams[withoutSymbol]
         if exists </span><span class="cov0" title="0">{
                 log.Printf("WARNING: generated duplicate named parameter: '%s', retrying...", withoutSymbol)
                 goto RETRY</span>
         }
-        <span class="cov8" title="158">return</span>
+        <span class="cov8" title="174">return</span>
 }
 
-func (cl *CommonListener) allowAllQueryables() bool <span class="cov7" title="126">{
+func (cl *CommonListener) allowAllQueryables() bool <span class="cov7" title="131">{
         log.Println("WARNING: using '*' as queryable, this is not recommended")
         return len(cl.queryables) == 1 &amp;&amp; cl.queryables[0].Name == "*"
 }</span>
 
-func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov7" title="126">{
-        for _, q := range l.queryables </span><span class="cov8" title="188">{
-                if q.Name == name || q.IsPrimaryGeometry </span><span class="cov7" title="124">{
+func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov7" title="131">{
+        for _, q := range l.queryables </span><span class="cov8" title="193">{
+                if q.Name == name || q.IsPrimaryGeometry </span><span class="cov7" title="129">{
                         return true
                 }</span>
         }
@@ -5968,16 +5978,16 @@ func (cl *CommonListener) hasWildcard(pattern string, symbol string) bool <span 
                 strings.Contains(patternValueStr, "_")</span>
 }
 
-func parseNumber(s string) (any, error) <span class="cov6" title="73">{
+func parseNumber(s string) (any, error) <span class="cov7" title="89">{
         s = strings.TrimSpace(s)
 
         if i, err := strconv.ParseInt(s, 0, 64); err == nil </span><span class="cov6" title="65">{
                 return i, nil
         }</span>
-        <span class="cov3" title="8">if f, err := strconv.ParseFloat(s, 64); err == nil </span><span class="cov3" title="8">{
+        <span class="cov5" title="24">if f, err := strconv.ParseFloat(s, 64); err == nil </span><span class="cov5" title="23">{
                 return f, nil
         }</span>
-        <span class="cov0" title="0">return nil, fmt.Errorf("%s is not a valid numeric type", s)</span>
+        <span class="cov1" title="1">return nil, fmt.Errorf("%s is not a valid numeric type", s)</span>
 }
 </pre>
 		
@@ -5991,7 +6001,7 @@ import (
         "github.com/PDOK/gokoala/internal/engine/util"
         "github.com/PDOK/gokoala/internal/ogc/features/cql/parser"
         "github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage"
-        "github.com/PDOK/gokoala/internal/ogc/features/domain"
+        d "github.com/PDOK/gokoala/internal/ogc/features/domain"
 )
 
 // CQL-to-SpatiaLite function mapping.
@@ -6009,10 +6019,14 @@ var spatialFunctions = map[string]string{
 // GeoPackageListener converts OGC CQL2 Text to GeoPackage-compatible SQL (= SQLite/Spatialite compatible).
 type GeoPackageListener struct {
         *CommonListener
+
+        // rtreeSQL is a SQL expression to include/check the RTree index for optimal performance.
+        // Only applies when spatial filtering is used in the parsed CQL.
+        rtreeSQL string
 }
 
-func NewGeoPackageListener(randomizer util.Randomizer, queryables []domain.Field, srid domain.SRID) *GeoPackageListener <span class="cov8" title="104">{
-        return &amp;GeoPackageListener{&amp;CommonListener{
+func NewGeoPackageListener(randomizer util.Randomizer, queryables []d.Field, srid d.SRID) *GeoPackageListener <span class="cov8" title="109">{
+        return &amp;GeoPackageListener{CommonListener: &amp;CommonListener{
                 stack:       types.NewStack(),
                 namedParams: make(map[string]any),
                 srid:        srid,
@@ -6022,12 +6036,12 @@ func NewGeoPackageListener(randomizer util.Randomizer, queryables []domain.Field
 }</span>
 
 // GetResult returns the final SQL string generated by the listener.
-func (l *GeoPackageListener) GetResult() (string, map[string]any) <span class="cov8" title="102">{
-        return l.stack.Peek(), l.namedParams
+func (l *GeoPackageListener) GetResult() *SQLResult <span class="cov8" title="107">{
+        return &amp;SQLResult{SQL: l.stack.Peek(), Params: l.namedParams, RtreeSQL: l.rtreeSQL}
 }</span>
 
 // ExitBooleanExpression Boolean expression
-func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpressionContext) <span class="cov8" title="109">{
+func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpressionContext) <span class="cov8" title="114">{
         count := len(ctx.AllBooleanTerm())
         if count &gt; 1 </span><span class="cov4" title="7">{
                 items := l.stack.PopMany(count)
@@ -6036,7 +6050,7 @@ func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpression
 }
 
 // ExitBooleanTerm Boolean expression
-func (l *GeoPackageListener) ExitBooleanTerm(ctx *parser.BooleanTermContext) <span class="cov8" title="116">{
+func (l *GeoPackageListener) ExitBooleanTerm(ctx *parser.BooleanTermContext) <span class="cov9" title="121">{
         count := len(ctx.AllBooleanFactor())
         if count &gt; 1 </span><span class="cov6" title="21">{
                 items := l.stack.PopMany(count)
@@ -6045,7 +6059,7 @@ func (l *GeoPackageListener) ExitBooleanTerm(ctx *parser.BooleanTermContext) <sp
 }
 
 // ExitBooleanFactor Boolean expression
-func (l *GeoPackageListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext) <span class="cov9" title="139">{
+func (l *GeoPackageListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext) <span class="cov9" title="144">{
         if ctx.NOT() != nil </span><span class="cov1" title="1">{
                 expr := l.stack.Pop()
                 l.stack.Push("NOT (" + expr + ")")
@@ -6119,40 +6133,51 @@ func (l *GeoPackageListener) ExitIsNullPredicate(ctx *parser.IsNullPredicateCont
 }
 
 // ExitSpatialPredicate Spatial expression (S_INTERSECTS, S_CONTAINS, etc.)
-func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateContext) <span class="cov7" title="60">{
-        right := l.stack.Pop()
-        left := l.stack.Pop()
-        if left != fmt.Sprintf("\"%s\"", domain.GeomFieldName) </span><span class="cov0" title="0">{
-                l.errorListener.Error(fmt.Sprintf("spatial filtering is only supported on field '%s'", domain.GeomFieldName))
+func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateContext) <span class="cov8" title="65">{
+        geomLiteral := l.stack.Pop()
+        geomProperty := l.stack.Pop()
+        if geomProperty != fmt.Sprintf("\"%s\"", d.GeomPropertyName) </span><span class="cov2" title="3">{
+                l.errorListener.Error(fmt.Sprintf(
+                        "spatial filtering is only supported on property '%s'", d.GeomPropertyName))
                 return
         }</span>
 
-        <span class="cov7" title="60">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="70">{
-                if q.IsPrimaryGeometry </span><span class="cov7" title="60">{
+        <span class="cov7" title="62">var geomColumn string
+        for _, q := range l.queryables </span><span class="cov8" title="72">{
+                if q.IsPrimaryGeometry </span><span class="cov7" title="61">{
                         geomColumn = q.Name
                         break</span>
                 }
         }
-        <span class="cov7" title="60">if geomColumn == "" </span><span class="cov0" title="0">{
+        <span class="cov7" title="62">if geomColumn == "" </span><span class="cov1" title="1">{
                 l.errorListener.Error("spatial filtering is not supported for this " +
-                        "collection since there is no geometry field available")
+                        "collection since there is no geometry field defined")
                 return
         }</span>
 
-        <span class="cov7" title="60">cqlFunction := strings.ToUpper(ctx.SpatialFunction().GetText())
+        <span class="cov7" title="61">if l.rtreeSQL == "" </span><span class="cov7" title="61">{
+                // when querying a geometry, we need to include the RTree index for optimal performance
+                l.rtreeSQL = fmt.Sprintf(`AND 
+                        EXISTS (SELECT 1 FROM rtree_%%[1]s_%%[2]s r WHERE
+                                    r.minx &lt;= MbrMaxX(%[1]s) AND 
+                                    r.maxx &gt;= MbrMinX(%[1]s) AND 
+                    r.miny &lt;= MbrMaxY(%[1]s) AND 
+                    r.maxy &gt;= MbrMinY(%[1]s))`, geomLiteral)
+        }</span>
+
+        <span class="cov7" title="61">cqlFunction := strings.ToUpper(ctx.SpatialFunction().GetText())
         sqlFunction, ok := spatialFunctions[cqlFunction]
         if !ok </span><span class="cov0" title="0">{
                 l.errorListener.Error(fmt.Sprintf("spatial function '%s' is not supported", cqlFunction))
                 return
         }</span>
 
-        <span class="cov7" title="60">l.stack.Push(fmt.Sprintf("%s(CastAutomagic(\"%s\"), %s)", sqlFunction, geomColumn, right))</span>
+        <span class="cov7" title="61">l.stack.Push(fmt.Sprintf("%s(CastAutomagic(\"%s\"), %s)", sqlFunction, geomColumn, geomLiteral))</span>
 }
 
 // ExitSpatialInstance Spatial instances other than bounding boxes
-func (l *GeoPackageListener) ExitSpatialInstance(ctx *parser.SpatialInstanceContext) <span class="cov7" title="60">{
-        if ctx.Bbox() != nil </span><span class="cov2" title="2">{
+func (l *GeoPackageListener) ExitSpatialInstance(ctx *parser.SpatialInstanceContext) <span class="cov8" title="65">{
+        if ctx.Bbox() != nil </span><span class="cov4" title="7">{
                 return // handled by ExitBbox()
         }</span>
 
@@ -6166,38 +6191,41 @@ func (l *GeoPackageListener) ExitSpatialInstance(ctx *parser.SpatialInstanceCont
 }
 
 // ExitBbox Bounding box (BBOX) spatial instance
-func (l *GeoPackageListener) ExitBbox(ctx *parser.BboxContext) <span class="cov2" title="2">{
-        toNamedParam := func(coord string) string </span><span class="cov4" title="8">{
+func (l *GeoPackageListener) ExitBbox(ctx *parser.BboxContext) <span class="cov4" title="7">{
+        toNamedParam := func(coord string) string </span><span class="cov6" title="24">{
                 withoutSymbol, withSymbol := l.generateNamedParam(geopackage.NamedParamSymbolSqlx)
                 parsedCoord, err := parseNumber(coord)
-                if err != nil </span><span class="cov0" title="0">{
+                if err != nil </span><span class="cov1" title="1">{
                         l.errorListener.Error(err.Error())
                         return ""
                 }</span>
-                <span class="cov4" title="8">l.namedParams[withoutSymbol] = parsedCoord
+                <span class="cov6" title="23">l.namedParams[withoutSymbol] = parsedCoord
                 return withSymbol</span>
         }
 
-        <span class="cov2" title="2">if ctx.WestBoundLon() == nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="7">if ctx.WestBoundLon() == nil </span><span class="cov0" title="0">{
                 l.errorListener.Error("missing west bound coordinate (minx) in bounding box")
                 return
         }</span>
-        <span class="cov2" title="2">west := toNamedParam(ctx.WestBoundLon().GetText())
+        <span class="cov4" title="7">west := toNamedParam(ctx.WestBoundLon().GetText())
+
         if ctx.SouthBoundLat() == nil </span><span class="cov0" title="0">{
                 l.errorListener.Error("missing south bound coordinate (miny) in bounding box")
                 return
         }</span>
-        <span class="cov2" title="2">south := toNamedParam(ctx.SouthBoundLat().GetText())
-        if ctx.EastBoundLon() == nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="7">south := toNamedParam(ctx.SouthBoundLat().GetText())
+
+        if ctx.EastBoundLon() == nil </span><span class="cov2" title="2">{
                 l.errorListener.Error("missing east bound coordinate (maxx) in bounding box")
                 return
         }</span>
-        <span class="cov2" title="2">east := toNamedParam(ctx.EastBoundLon().GetText())
+        <span class="cov3" title="5">east := toNamedParam(ctx.EastBoundLon().GetText())
+
         if ctx.NorthBoundLat() == nil </span><span class="cov0" title="0">{
                 l.errorListener.Error("missing north bound coordinate (maxy) in bounding box")
                 return
         }</span>
-        <span class="cov2" title="2">north := toNamedParam(ctx.NorthBoundLat().GetText())
+        <span class="cov3" title="5">north := toNamedParam(ctx.NorthBoundLat().GetText())
 
         l.stack.Push(fmt.Sprintf("BuildMbr(%s, %s, %s, %s, %d)", west, south, east, north, l.srid.GetOrDefault()))</span>
 }
@@ -6291,7 +6319,7 @@ func (l *GeoPackageListener) ExitGeometryCollection(ctx *parser.GeometryCollecti
 }</span>
 
 // ExitPropertyName Handle column names
-func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <span class="cov9" title="126">{
+func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <span class="cov9" title="131">{
         name := ctx.GetText()
         if !l.allowAllQueryables() &amp;&amp; !l.isQueryable(name) </span><span class="cov2" title="2">{
                 err := fmt.Sprintf("property '%s' cannot be used in CQL filter, is not a queryable property", name)
@@ -6300,13 +6328,13 @@ func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <
         }</span>
 
         // escape named param symbol, since it can also appear in property names
-        <span class="cov9" title="124">name = strings.ReplaceAll(name, geopackage.NamedParamSymbolSqlx, geopackage.NamedParamSymbolSqlxEscaped)
+        <span class="cov9" title="129">name = strings.ReplaceAll(name, geopackage.NamedParamSymbolSqlx, geopackage.NamedParamSymbolSqlxEscaped)
 
         // add quotes around column names if not already present
-        if !strings.HasPrefix(name, "\"") </span><span class="cov9" title="124">{
+        if !strings.HasPrefix(name, "\"") </span><span class="cov9" title="129">{
                 name = "\"" + name + "\""
         }</span>
-        <span class="cov9" title="124">l.stack.Push(name)</span>
+        <span class="cov9" title="129">l.stack.Push(name)</span>
 }
 
 // ExitCharacterLiteral Handle literals
@@ -6374,8 +6402,8 @@ func NewPostgresListener(randomizer util.Randomizer, queryables []domain.Field, 
 }</span>
 
 // GetResult returns the final SQL string generated by the listener.
-func (l *PostgresListener) GetResult() (string, map[string]any) <span class="cov1" title="1">{
-        return l.stack.Peek(), l.namedParams
+func (l *PostgresListener) GetResult() *SQLResult <span class="cov1" title="1">{
+        return &amp;SQLResult{SQL: l.stack.Peek(), Params: l.namedParams}
 }</span>
 
 func (l *PostgresListener) ExitEveryRule(_ antlr.ParserRuleContext) <span class="cov10" title="21">{
@@ -7718,15 +7746,20 @@ func (g *GeoPackage) makeDefaultQuery(table *common.Table, selectClause string, 
         pfClause, pfNamedParams := common.PropertyFiltersToSQL(criteria.PropertyFilters, NamedParamSymbolSqlx)
         temporalClause, temporalNamedParams := common.TemporalCriteriaToSQL(criteria.TemporalCriteria, NamedParamSymbolSqlx)
 
-        defaultQuery := fmt.Sprintf(`
+        if criteria.Filter.RtreeSQL != "" </span><span class="cov2" title="3">{
+                // when CQL filter is spatial (in other words hits the geometry column), we need to include the RTree index
+                criteria.Filter.RtreeSQL = fmt.Sprintf(criteria.Filter.RtreeSQL, table.Name, table.GeometryColumnName)
+        }</span>
+
+        <span class="cov7" title="47">defaultQuery := fmt.Sprintf(`
 with
-    next as (select * from "%[1]s" where "%[2]s" &gt;= :fid %[3]s %[4]s %[8]s order by %[2]s asc limit :limit + 1),
-    prev as (select * from "%[1]s" where "%[2]s" &lt; :fid %[3]s %[4]s %[8]s order by %[2]s desc limit :limit),
+    next as (select * from "%[1]s" where "%[2]s" &gt;= :fid %[3]s %[4]s %[8]s %[9]s order by %[2]s asc limit :limit + 1),
+    prev as (select * from "%[1]s" where "%[2]s" &lt; :fid %[3]s %[4]s %[8]s %[9]s order by %[2]s desc limit :limit),
     nextprev as (select * from next union all select * from prev),
     nextprevfeat as (select *, lag("%[2]s", :limit) over (order by %[2]s) as %[6]s, lead("%[2]s", :limit) over (order by "%[2]s") as %[7]s from nextprev)
-select %[5]s from nextprevfeat where "%[2]s" &gt;= :fid %[3]s %[4]s %[8]s limit :limit
+select %[5]s from nextprevfeat where "%[2]s" &gt;= :fid %[3]s %[4]s %[8]s %[9]s limit :limit
 `, table.Name, g.FidColumn, temporalClause, pfClause, selectClause, d.PrevFid, d.NextFid,
-                criteria.Filter.SQL) // don't add user input here, use named params for user input!
+                criteria.Filter.RtreeSQL, criteria.Filter.SQL) // don't add user input here, use named params for user input!
 
         namedParams := map[string]any{
                 "fid":   criteria.Cursor.FID,
@@ -7736,8 +7769,8 @@ select %[5]s from nextprevfeat where "%[2]s" &gt;= :fid %[3]s %[4]s %[8]s limit 
         maps.Copy(namedParams, temporalNamedParams)
         maps.Copy(namedParams, criteria.Filter.Params)
 
-        return defaultQuery, namedParams
-}</span>
+        return defaultQuery, namedParams</span>
+}
 
 func (g *GeoPackage) makeBboxQuery(table *common.Table, selectClause string, criteria ds.FeaturesCriteria) (string, map[string]any, error) <span class="cov5" title="12">{
         btreeIndexHint := fmt.Sprintf("indexed by \"%s_spatial_idx\"", table.Name)
@@ -8274,17 +8307,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="162">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="111">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="64">{
+        if !ok </span><span class="cov8" title="63">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="62">c.cache.Add(query, stmt)
+                <span class="cov8" title="61">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10022,9 +10055,9 @@ var geometryTypes = []string{
 
 const ArrayType = "array"
 
-// GeomFieldName for end-users the primary geometry is always called 'geometry', as per GeoJSON.
-// This field is also advertised in the schema as the primary geometry.
-const GeomFieldName = "geometry"
+// GeomPropertyName for end-users the property containing spatial data is always called 'geometry', as per GeoJSON.
+// This property is also advertised in the schema (see html/json templates) as the primary geometry.
+const GeomPropertyName = "geometry"
 
 // Schema derived from the data source schema.
 // Describes the schema of a single collection (table in the data source).
@@ -10230,13 +10263,13 @@ const (
 // For example '28992' in https://www.opengis.net/def/crs/EPSG/0/28992
 type SRID int
 
-func (s SRID) GetOrDefault() int <span class="cov10" title="596">{
+func (s SRID) GetOrDefault() int <span class="cov10" title="599">{
         val := int(s)
         if val &lt;= 0 </span><span class="cov8" title="241">{
                 return WGS84SRID
         }</span>
 
-        <span class="cov9" title="355">return val</span>
+        <span class="cov9" title="358">return val</span>
 }
 
 func EpsgToSrid(srs string) (SRID, error) <span class="cov8" title="222">{
@@ -10609,12 +10642,19 @@ func (f *Features) parseCQL(cqlFilter string, datasource ds.Datasource, schema d
                 return ds.Part3Filter{}, errors.New("unsupported datasource for CQL parsing")</span>
         }
 
-        <span class="cov3" title="6">sql, params, err := cql.ParseToSQL(cqlFilter, listener)
-        if sql != "" </span><span class="cov3" title="6">{
-                // make SQL filter appendable to the existing WHERE clause
-                sql = "and " + sql
+        <span class="cov3" title="6">result, err := cql.ParseToSQL(cqlFilter, listener)
+        if err != nil || result == nil </span><span class="cov0" title="0">{
+                return ds.Part3Filter{Params: map[string]any{}}, err
         }</span>
-        <span class="cov3" title="6">return ds.Part3Filter{SQL: strings.ToLower(sql), Params: params}, err</span>
+
+        // make SQL filter appendable to the existing WHERE clause
+        <span class="cov3" title="6">result.SQL = "and " + result.SQL
+
+        return ds.Part3Filter{
+                SQL:      strings.ToLower(result.SQL),
+                Params:   result.Params,
+                RtreeSQL: strings.ToLower(result.RtreeSQL),
+        }, err</span>
 }
 </pre>
 		
@@ -11597,7 +11637,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -13999,11 +14039,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1050">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="561">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1169">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="631">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="489">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="538">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -14328,11 +14368,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="104">{
+        for param := range query </span><span class="cov10" title="105">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
