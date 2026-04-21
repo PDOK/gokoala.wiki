@@ -351,9 +351,108 @@ var (
                         EnvVars:  []string{strcase.ToScreamingSnake(dbPasswordFlag)},
                 },
         }
+
+        createIndexFlags = []cli.Flag{
+                commonDBFlags[dbHostFlag],
+                commonDBFlags[dbPortFlag],
+                commonDBFlags[dbNameFlag],
+                commonDBFlags[dbUsernameFlag],
+                commonDBFlags[dbPasswordFlag],
+                commonDBFlags[dbSslModeFlag],
+                &amp;cli.PathFlag{
+                        Name:     searchIndexFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
+                        Usage:    "Name of search index to create",
+                        Required: false,
+                        Value:    "search_index",
+                },
+                &amp;cli.StringFlag{
+                        Name:     languageFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(languageFlag)},
+                        Usage:    "What language will predominantly be used in the search index. Specify as a BCP 47 tag, like 'en', 'nl', 'de'",
+                        Required: false,
+                        Value:    "nl",
+                },
+                &amp;cli.IntFlag{
+                        Name:     sridFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(sridFlag)},
+                        Usage:    "SRID search-index bbox column, e.g. 28992 (RD) or 4326 (WSG84). The source geopackage its bbox should be in the same SRID.",
+                        Required: false,
+                        Value:    28992,
+                },
+        }
+
+        getRevisionFlags = []cli.Flag{
+                commonDBFlags[dbHostFlag],
+                commonDBFlags[dbPortFlag],
+                commonDBFlags[dbNameFlag],
+                commonDBFlags[dbUsernameFlag],
+                commonDBFlags[dbPasswordFlag],
+                commonDBFlags[dbSslModeFlag],
+                &amp;cli.PathFlag{
+                        Name:     searchIndexFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
+                        Usage:    "Name of search index",
+                        Required: false,
+                        Value:    "search_index",
+                },
+                &amp;cli.StringFlag{
+                        Name:     collectionIDFlag,
+                        Usage:    "ID/name of the collection in the search index to get the revision of",
+                        Required: true,
+                        EnvVars:  []string{strcase.ToScreamingSnake(collectionIDFlag)},
+                },
+        }
+
+        importFileFlags = []cli.Flag{
+                commonDBFlags[dbHostFlag],
+                commonDBFlags[dbPortFlag],
+                commonDBFlags[dbNameFlag],
+                commonDBFlags[dbUsernameFlag],
+                commonDBFlags[dbPasswordFlag],
+                commonDBFlags[dbSslModeFlag],
+                &amp;cli.StringFlag{
+                        Name:     configFileFlag,
+                        Usage:    "Reference to YAML configuration file",
+                        Required: true,
+                        EnvVars:  []string{strcase.ToScreamingSnake(configFileFlag)},
+                },
+                &amp;cli.StringFlag{
+                        Name:     revisionFlag,
+                        Usage:    "Revision number of the data in the collection, should be a UUID",
+                        Required: true,
+                        EnvVars:  []string{strcase.ToScreamingSnake(revisionFlag)},
+                },
+                &amp;cli.PathFlag{
+                        Name:     searchIndexFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
+                        Usage:    "Name of search index in which to import the given file",
+                        Required: false,
+                        Value:    "search_index",
+                },
+                &amp;cli.PathFlag{
+                        Name:     fileFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(fileFlag)},
+                        Usage:    "Path to (e.g GeoPackage) file to import",
+                        Required: true,
+                },
+                &amp;cli.IntFlag{
+                        Name:     pageSizeFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(pageSizeFlag)},
+                        Usage:    "Page/batch size to use when extracting records from file",
+                        Required: false,
+                        Value:    10000,
+                },
+                &amp;cli.BoolFlag{
+                        Name:     skipOptimizeFlag,
+                        EnvVars:  []string{strcase.ToScreamingSnake(skipOptimizeFlag)},
+                        Usage:    "Skip running VACUUM ANALYZE on the search index after import",
+                        Required: false,
+                        Value:    false,
+                },
+        }
 )
 
-//nolint:funlen
 func main() <span class="cov0" title="0">{
         app := cli.NewApp()
         app.Name = appName
@@ -363,35 +462,7 @@ func main() <span class="cov0" title="0">{
                 {
                         Name:  "create-search-index",
                         Usage: "Create an empty search index in the database",
-                        Flags: []cli.Flag{
-                                commonDBFlags[dbHostFlag],
-                                commonDBFlags[dbPortFlag],
-                                commonDBFlags[dbNameFlag],
-                                commonDBFlags[dbUsernameFlag],
-                                commonDBFlags[dbPasswordFlag],
-                                commonDBFlags[dbSslModeFlag],
-                                &amp;cli.PathFlag{
-                                        Name:     searchIndexFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
-                                        Usage:    "Name of search index to create",
-                                        Required: false,
-                                        Value:    "search_index",
-                                },
-                                &amp;cli.StringFlag{
-                                        Name:     languageFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(languageFlag)},
-                                        Usage:    "What language will predominantly be used in the search index. Specify as a BCP 47 tag, like 'en', 'nl', 'de'",
-                                        Required: false,
-                                        Value:    "nl",
-                                },
-                                &amp;cli.IntFlag{
-                                        Name:     sridFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(sridFlag)},
-                                        Usage:    "SRID search-index bbox column, e.g. 28992 (RD) or 4326 (WSG84). The source geopackage its bbox should be in the same SRID.",
-                                        Required: false,
-                                        Value:    28992,
-                                },
-                        },
+                        Flags: createIndexFlags,
                         Action: func(c *cli.Context) error </span><span class="cov0" title="0">{
                                 dbConn := flagsToDBConnStr(c)
                                 lang, err := language.Parse(c.String(languageFlag))
@@ -404,27 +475,7 @@ func main() <span class="cov0" title="0">{
                 {
                         Name:  "get-revision",
                         Usage: "Get the revision (UUID) of a collection in the search index",
-                        Flags: []cli.Flag{
-                                commonDBFlags[dbHostFlag],
-                                commonDBFlags[dbPortFlag],
-                                commonDBFlags[dbNameFlag],
-                                commonDBFlags[dbUsernameFlag],
-                                commonDBFlags[dbPasswordFlag],
-                                commonDBFlags[dbSslModeFlag],
-                                &amp;cli.PathFlag{
-                                        Name:     searchIndexFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
-                                        Usage:    "Name of search index",
-                                        Required: false,
-                                        Value:    "search_index",
-                                },
-                                &amp;cli.StringFlag{
-                                        Name:     collectionIDFlag,
-                                        Usage:    "ID/name of the collection in the search index to get the revision of",
-                                        Required: true,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(collectionIDFlag)},
-                                },
-                        },
+                        Flags: getRevisionFlags,
                         Action: func(c *cli.Context) error <span class="cov0" title="0">{
                                 dbConn := flagsToDBConnStr(c)
                                 revision, err := etl.GetRevision(dbConn, c.String(collectionIDFlag), c.String(searchIndexFlag))
@@ -435,53 +486,7 @@ func main() <span class="cov0" title="0">{
                 {
                         Name:  "import-file",
                         Usage: "Import a file (e.g. GeoPackage) into the search index",
-                        Flags: []cli.Flag{
-                                commonDBFlags[dbHostFlag],
-                                commonDBFlags[dbPortFlag],
-                                commonDBFlags[dbNameFlag],
-                                commonDBFlags[dbUsernameFlag],
-                                commonDBFlags[dbPasswordFlag],
-                                commonDBFlags[dbSslModeFlag],
-                                &amp;cli.StringFlag{
-                                        Name:     configFileFlag,
-                                        Usage:    "Reference to YAML configuration file",
-                                        Required: true,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(configFileFlag)},
-                                },
-                                &amp;cli.StringFlag{
-                                        Name:     revisionFlag,
-                                        Usage:    "Revision number of the data in the collection, should be a UUID",
-                                        Required: true,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(revisionFlag)},
-                                },
-                                &amp;cli.PathFlag{
-                                        Name:     searchIndexFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(searchIndexFlag)},
-                                        Usage:    "Name of search index in which to import the given file",
-                                        Required: false,
-                                        Value:    "search_index",
-                                },
-                                &amp;cli.PathFlag{
-                                        Name:     fileFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(fileFlag)},
-                                        Usage:    "Path to (e.g GeoPackage) file to import",
-                                        Required: true,
-                                },
-                                &amp;cli.IntFlag{
-                                        Name:     pageSizeFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(pageSizeFlag)},
-                                        Usage:    "Page/batch size to use when extracting records from file",
-                                        Required: false,
-                                        Value:    10000,
-                                },
-                                &amp;cli.BoolFlag{
-                                        Name:     skipOptimizeFlag,
-                                        EnvVars:  []string{strcase.ToScreamingSnake(skipOptimizeFlag)},
-                                        Usage:    "Skip running VACUUM ANALYZE on the search index after import",
-                                        Required: false,
-                                        Value:    false,
-                                },
-                        },
+                        Flags: importFileFlags,
                         Action: func(c *cli.Context) error <span class="cov0" title="0">{
                                 dbConn := flagsToDBConnStr(c)
                                 cfg, err := config.NewConfig(c.Path(configFileFlag))
@@ -2627,7 +2632,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2650,7 +2655,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -11637,7 +11642,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -12042,7 +12047,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="119">{
-        for param := range fc.params </span><span class="cov8" title="286">{
+        for param := range fc.params </span><span class="cov8" title="285">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="25">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14039,11 +14044,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1169">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="631">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1007">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="529">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="538">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="478">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
