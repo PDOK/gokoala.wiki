@@ -141,13 +141,13 @@
 				
 				<option value="file42">github.com/PDOK/gokoala/internal/ogc/common/geospatial/main.go (100.0%)</option>
 				
-				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/cql/cql.go (95.7%)</option>
+				<option value="file43">github.com/PDOK/gokoala/internal/ogc/features/cql/cql.go (95.8%)</option>
 				
 				<option value="file44">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_common.go (90.6%)</option>
 				
-				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_common_temporal.go (94.1%)</option>
+				<option value="file45">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_common_temporal.go (100.0%)</option>
 				
-				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_geopackage.go (94.8%)</option>
+				<option value="file46">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_geopackage.go (94.4%)</option>
 				
 				<option value="file47">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_postgres.go (100.0%)</option>
 				
@@ -2634,7 +2634,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1046">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2657,7 +2657,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="770">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="773">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5133,46 +5133,46 @@ type Stack struct {
         stack []string
 }
 
-func NewStack() *Stack <span class="cov7" title="124">{
+func NewStack() *Stack <span class="cov7" title="171">{
         return &amp;Stack{make([]string, 0)}
 }</span>
 
-func (s *Stack) Push(value string) <span class="cov10" title="870">{
+func (s *Stack) Push(value string) <span class="cov10" title="1073">{
         s.stack = append(s.stack, value)
 }</span>
 
-func (s *Stack) Pop() string <span class="cov9" title="769">{
+func (s *Stack) Pop() string <span class="cov9" title="949">{
         length := len(s.stack)
         if length == 0 </span><span class="cov3" title="6">{
                 return ""
         }</span>
-        <span class="cov9" title="763">value := s.stack[length-1]
+        <span class="cov9" title="943">value := s.stack[length-1]
         s.stack = s.stack[:length-1]
         return value</span>
 }
 
-func (s *Stack) PopMany(count int) []string <span class="cov7" title="134">{
+func (s *Stack) PopMany(count int) []string <span class="cov7" title="135">{
         if count &lt;= 0 </span><span class="cov1" title="1">{
                 return nil
         }</span>
-        <span class="cov7" title="133">if count &gt; len(s.stack) </span><span class="cov2" title="4">{
+        <span class="cov7" title="134">if count &gt; len(s.stack) </span><span class="cov2" title="4">{
                 count = len(s.stack)
         }</span>
-        <span class="cov7" title="133">items := make([]string, count)
+        <span class="cov7" title="134">items := make([]string, count)
 
         // Pop in reverse to maintain the correct ordering
-        for i := count - 1; i &gt;= 0; i-- </span><span class="cov8" title="351">{
+        for i := count - 1; i &gt;= 0; i-- </span><span class="cov8" title="353">{
                 items[i] = s.Pop()
         }</span>
-        <span class="cov7" title="133">return items</span>
+        <span class="cov7" title="134">return items</span>
 }
 
-func (s *Stack) Peek() string <span class="cov7" title="123">{
+func (s *Stack) Peek() string <span class="cov7" title="170">{
         length := len(s.stack)
-        if length == 0 </span><span class="cov3" title="9">{
+        if length == 0 </span><span class="cov5" title="33">{
                 return ""
         }</span>
-        <span class="cov7" title="114">return s.stack[length-1]</span>
+        <span class="cov7" title="137">return s.stack[length-1]</span>
 }
 </pre>
 		
@@ -5184,18 +5184,18 @@ import (
 )
 
 // IsValidString returns true if the given string is valid UTF-8
-func IsValidString(s string) bool <span class="cov5" title="129">{
+func IsValidString(s string) bool <span class="cov6" title="176">{
         if !utf8.ValidString(s) </span><span class="cov1" title="2">{
                 return false
         }</span>
 
-        <span class="cov5" title="127">for _, r := range s </span><span class="cov10" title="6466">{
+        <span class="cov6" title="174">for _, r := range s </span><span class="cov10" title="8880">{
                 // check for non-printable control characters
                 if unicode.IsControl(r) </span><span class="cov2" title="4">{
                         return false
                 }</span>
         }
-        <span class="cov5" title="123">return true</span>
+        <span class="cov6" title="170">return true</span>
 }
 </pre>
 		
@@ -5505,18 +5505,18 @@ var DefaultRandomizer = defaultRandomizer{}
 
 type defaultRandomizer struct{}
 
-func (defaultRandomizer) IntN(n int) int <span class="cov8" title="248">{ return rand.IntN(n) }</span> //nolint:gosec
+func (defaultRandomizer) IntN(n int) int <span class="cov8" title="256">{ return rand.IntN(n) }</span> //nolint:gosec
 
 // MockRandomizer is used for testing and provides predictable results
 type MockRandomizer struct {
         counter int
 }
 
-func (m *MockRandomizer) IntN(n int) int <span class="cov10" title="547">{
+func (m *MockRandomizer) IntN(n int) int <span class="cov10" title="779">{
         if n &lt;= 0 </span><span class="cov0" title="0">{
                 return 0
         }</span>
-        <span class="cov10" title="547">m.counter++ // not so random, instead it's predictable for testing
+        <span class="cov10" title="779">m.counter++ // not so random, instead it's predictable for testing
         return m.counter % n</span>
 }
 </pre>
@@ -5808,15 +5808,15 @@ var errInvalidCharsInCQL = errors.New("invalid characters in CQL filter")
 
 // ParseToSQL parses OGC CQL2 Text to SQL, as described in OGC API Features - Part 3.
 // Spec: https://docs.ogc.org/is/21-065r2/21-065r2.html
-func ParseToSQL(cql string, listener Listener) (*SQLResult, error) <span class="cov10" title="122">{
+func ParseToSQL(cql string, listener Listener) (*SQLResult, error) <span class="cov10" title="169">{
         if cql == "" </span><span class="cov0" title="0">{
                 return nil, nil
         }</span>
-        <span class="cov10" title="122">if !types.IsValidString(cql) </span><span class="cov2" title="2">{
+        <span class="cov10" title="169">if !types.IsValidString(cql) </span><span class="cov2" title="2">{
                 return nil, errInvalidCharsInCQL
         }</span>
 
-        <span class="cov9" title="120">errorListener := newErrorListener()
+        <span class="cov9" title="167">errorListener := newErrorListener()
 
         // lexer
         cqlLexer := parser.NewCqlLexer(antlr.NewInputStream(cql))
@@ -5856,7 +5856,7 @@ type ErrorListener struct {
         parseErrors []error
 }
 
-func newErrorListener() *ErrorListener <span class="cov9" title="120">{
+func newErrorListener() *ErrorListener <span class="cov9" title="167">{
         return &amp;ErrorListener{antlr.NewDefaultErrorListener(), make([]error, 0)}
 }</span>
 
@@ -5866,17 +5866,22 @@ func (c *ErrorListener) SyntaxError(_ antlr.Recognizer, _ any, _, column int, ms
 }</span>
 
 // Error is called by our own CQL-to-SQL listeners when an error occurs.
-func (c *ErrorListener) Error(msg string) <span class="cov5" title="11">{
+func (c *ErrorListener) Error(msg string) <span class="cov4" title="7">{
         c.parseErrors = append(c.parseErrors, fmt.Errorf("error: %s", msg))
 }</span>
 
+// Errorf is called by our own CQL-to-SQL listeners when an error occurs.
+func (c *ErrorListener) Errorf(msg string, params ...any) <span class="cov6" title="28">{
+        c.parseErrors = append(c.parseErrors, fmt.Errorf("error: %s", fmt.Sprintf(msg, params...)))
+}</span>
+
 // Summary returns a single error containing all encountered errors.
-func (c *ErrorListener) Summary() error <span class="cov9" title="120">{
+func (c *ErrorListener) Summary() error <span class="cov9" title="167">{
         err := errors.Join(c.parseErrors...)
-        if err != nil </span><span class="cov6" title="15">{
+        if err != nil </span><span class="cov7" title="39">{
                 return fmt.Errorf("failed to parse CQL filter:\n%w", err)
         }</span>
-        <span class="cov9" title="105">return nil</span>
+        <span class="cov9" title="128">return nil</span>
 }
 
 type SQLResult struct {
@@ -5931,37 +5936,37 @@ type CommonListener struct {
 }
 
 // AddErrorListener adds an ErrorListener to this listener.
-func (cl *CommonListener) AddErrorListener(errorListener *ErrorListener) <span class="cov7" title="120">{
+func (cl *CommonListener) AddErrorListener(errorListener *ErrorListener) <span class="cov7" title="167">{
         cl.errorListener = errorListener
 }</span>
 
 // generateNamedParam generates a unique named parameter (e.g. :abc or @abc)
 // for parameter binding in SQL prepared statements.
-func (cl *CommonListener) generateNamedParam(symbol string) (withoutSymbol, withSymbol string) <span class="cov8" title="197">{
+func (cl *CommonListener) generateNamedParam(symbol string) (withoutSymbol, withSymbol string) <span class="cov8" title="257">{
 </span>RETRY:
-        <span class="cov8" title="197">chars := make([]byte, 4)
-        for i := range chars </span><span class="cov10" title="788">{
+        <span class="cov8" title="257">chars := make([]byte, 4)
+        for i := range chars </span><span class="cov10" title="1028">{
                 chars[i] = alphabet[cl.randomizer.IntN(len(alphabet))]
         }</span>
 
-        <span class="cov8" title="197">withoutSymbol = "cql_" + string(chars) // for example "cql_xmzq" or "cql_abri"
+        <span class="cov8" title="257">withoutSymbol = "cql_" + string(chars) // for example "cql_xmzq" or "cql_abri"
         withSymbol = symbol + withoutSymbol    // for example "@cql_xmzq" or ":cql_abri"
         _, exists := cl.namedParams[withoutSymbol]
         if exists </span><span class="cov0" title="0">{
                 log.Printf("WARNING: generated duplicate named parameter: '%s', retrying...", withoutSymbol)
                 goto RETRY</span>
         }
-        <span class="cov8" title="197">return</span>
+        <span class="cov8" title="257">return</span>
 }
 
-func (cl *CommonListener) allowAllQueryables() bool <span class="cov7" title="147">{
+func (cl *CommonListener) allowAllQueryables() bool <span class="cov7" title="205">{
         log.Println("WARNING: using '*' as queryable, this is not recommended")
         return len(cl.queryables) == 1 &amp;&amp; cl.queryables[0].Name == "*"
 }</span>
 
-func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov7" title="147">{
-        for _, q := range l.queryables </span><span class="cov8" title="214">{
-                if q.Name == name || q.IsPrimaryGeometry </span><span class="cov7" title="145">{
+func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov7" title="205">{
+        for _, q := range l.queryables </span><span class="cov8" title="305">{
+                if q.Name == name || q.IsPrimaryGeometry </span><span class="cov7" title="203">{
                         return true
                 }</span>
         }
@@ -5983,10 +5988,10 @@ func (cl *CommonListener) hasWildcard(pattern string, symbol string) bool <span 
                 strings.Contains(patternValueStr, "_")</span>
 }
 
-func parseNumber(s string) (any, error) <span class="cov7" title="89">{
+func parseNumber(s string) (any, error) <span class="cov6" title="90">{
         s = strings.TrimSpace(s)
 
-        if i, err := strconv.ParseInt(s, 0, 64); err == nil </span><span class="cov6" title="65">{
+        if i, err := strconv.ParseInt(s, 0, 64); err == nil </span><span class="cov6" title="66">{
                 return i, nil
         }</span>
         <span class="cov5" title="24">if f, err := strconv.ParseFloat(s, 64); err == nil </span><span class="cov5" title="23">{
@@ -6003,6 +6008,25 @@ import (
         "strings"
 )
 
+//nolint:revive // keep these inline with spec.
+const (
+        T_AFTER        = "T_AFTER"
+        T_BEFORE       = "T_BEFORE"
+        T_EQUALS       = "T_EQUALS"
+        T_DISJOINT     = "T_DISJOINT"
+        T_INTERSECTS   = "T_INTERSECTS"
+        T_DURING       = "T_DURING"
+        T_CONTAINS     = "T_CONTAINS"
+        T_FINISHES     = "T_FINISHES"
+        T_FINISHEDBY   = "T_FINISHEDBY"
+        T_MEETS        = "T_MEETS"
+        T_METBY        = "T_METBY"
+        T_OVERLAPS     = "T_OVERLAPS"
+        T_OVERLAPPEDBY = "T_OVERLAPPEDBY"
+        T_STARTS       = "T_STARTS"
+        T_STARTEDBY    = "T_STARTEDBY"
+)
+
 const (
         // temporalIntervalSeparator custom separator to encode a temporal interval, so we can split it later.
         temporalIntervalSeparator = "##"
@@ -6010,53 +6034,80 @@ const (
         temporalIntervalUnbounded = ".."
 )
 
-func isInstant(firstStart string, firstEnd string, secondStart string, secondEnd string) bool <span class="cov5" title="5">{
+const (
+        errUnboundedSecondParamNotAllowed = "temporal function %s requires a second parameter, can't be unbounded ('..')"
+        errInstantNotAllowed              = "temporal function %s only allows intervals, not instants (timestamp/date)"
+)
+
+func isInstant(firstStart string, firstEnd string, secondStart string, secondEnd string) bool <span class="cov7" title="36">{
         return firstStart == firstEnd &amp;&amp; secondStart == secondEnd
 }</span>
 
-func condition(first, comparisonOperator, second string) string <span class="cov8" title="15">{
+func condition(first, comparisonOperator, second string) string <span class="cov8" title="58">{
         return fmt.Sprintf("%s %s %s", first, comparisonOperator, second)
 }</span>
 
 //nolint:unparam // can be removed once we've implemented the Postgres cql listener
-func (cl *CommonListener) addTemporalLiteral(literal string, symbol string) <span class="cov10" title="23">{
+func (cl *CommonListener) addTemporalLiteral(literal string, symbol string) <span class="cov9" title="82">{
         withoutSymbol, withSymbol := cl.generateNamedParam(symbol)
         cl.namedParams[withoutSymbol] = strings.Trim(literal, "'")
         cl.stack.Push(withSymbol)
 }</span>
 
-func (cl *CommonListener) pushTemporal(booleanOperator string, sql ...string) <span class="cov7" title="10">{
-        if len(sql) == 1 </span><span class="cov6" title="8">{
+func (cl *CommonListener) popIntervalOrInstant() (firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov8" title="61">{
+        second := cl.stack.Pop()
+        first := cl.stack.Pop()
+
+        splitWhenInterval := func(s string) (start, end string) </span><span class="cov10" title="122">{
+                if idx := strings.Index(s, temporalIntervalSeparator); idx &gt;= 0 </span><span class="cov8" title="51">{
+                        // it's an interval, split into start and end
+                        return s[:idx], s[idx+(len(temporalIntervalSeparator)):]
+                }</span>
+                <span class="cov8" title="71">return s, s</span> // not an interval but an instant (timestamp, date)
+        }
+
+        <span class="cov8" title="61">firstStart, firstEnd = splitWhenInterval(first)
+        secondStart, secondEnd = splitWhenInterval(second)
+        return</span>
+}
+
+func (cl *CommonListener) pushTemporal(booleanOperator string, sql ...string) <span class="cov7" title="33">{
+        if len(sql) == 1 </span><span class="cov5" title="13">{
                 cl.stack.Push(sql[0])
-        }</span> else<span class="cov2" title="2"> {
+        }</span> else<span class="cov6" title="20"> {
                 cl.stack.Push("(" + strings.Join(sql, " "+booleanOperator+" ") + ")")
         }</span>
 }
 
 // temporalAfter first starts after the end of second
 // see https://www.w3.org/TR/owl-time/#time:after
-func (cl *CommonListener) temporalAfter(firstStart string, secondEnd string) <span class="cov4" title="4">{
-        if secondEnd != temporalIntervalUnbounded </span><span class="cov4" title="4">{
-                cl.pushTemporal("AND", condition(firstStart, "&gt;", secondEnd))
+func (cl *CommonListener) temporalAfter(firstStart string, secondEnd string) <span class="cov4" title="6">{
+        if secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_AFTER)
+                return
         }</span>
+        <span class="cov4" title="5">cl.pushTemporal("AND", condition(firstStart, "&gt;", secondEnd))</span>
 }
 
 // temporalBefore inverse of temporalAfter (T_AFTER)
 // see https://www.w3.org/TR/owl-time/#time:before
-func (cl *CommonListener) temporalBefore(firstEnd string, secondStart string) <span class="cov4" title="4">{
-        if secondStart != temporalIntervalUnbounded </span><span class="cov4" title="4">{
-                cl.pushTemporal("AND", condition(firstEnd, "&lt;", secondStart))
+func (cl *CommonListener) temporalBefore(firstEnd string, secondStart string) <span class="cov4" title="5">{
+        if secondStart == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_BEFORE)
+                return
         }</span>
+        <span class="cov3" title="4">cl.pushTemporal("AND", condition(firstEnd, "&lt;", secondStart))</span>
 }
 
 // temporalEquals first and second are equal
 // see https://www.w3.org/TR/owl-time/#time:intervalEquals
-func (cl *CommonListener) temporalEquals(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov5" title="5">{
-        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov4" title="3">{
+func (cl *CommonListener) temporalEquals(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov4" title="6">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov3" title="3">{
                 // in case it's an instant (not an interval), just push a simple equal condition
                 cl.stack.Push(condition(firstStart, "=", secondStart))
-        }</span> else<span class="cov2" title="2"> {
-                if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov0" title="0">{
+        }</span> else<span class="cov3" title="3"> {
+                if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                        cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_EQUALS)
                         return
                 }</span>
                 <span class="cov2" title="2">cl.pushTemporal("AND",
@@ -6064,6 +6115,217 @@ func (cl *CommonListener) temporalEquals(firstStart string, firstEnd string, sec
                         condition(firstEnd, "=", secondEnd),
                 )</span>
         }
+}
+
+// temporalDisjoint first and second do not overlap.
+// see https://www.w3.org/TR/owl-time/#time:intervalDisjoint
+func (cl *CommonListener) temporalDisjoint(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="4">{
+        var sql []string
+        if secondStart != temporalIntervalUnbounded </span><span class="cov3" title="3">{
+                sql = append(sql, condition(firstEnd, "&lt;", secondStart))
+        }</span>
+        <span class="cov3" title="4">if secondEnd != temporalIntervalUnbounded </span><span class="cov3" title="3">{
+                sql = append(sql, condition(firstStart, "&gt;", secondEnd))
+        }</span>
+        <span class="cov3" title="4">if len(sql) == 0 </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_DISJOINT)
+                return
+        }</span>
+        <span class="cov3" title="3">cl.pushTemporal("OR", sql...)</span>
+}
+
+// temporalIntersects inverse of temporalDisjoint (T_DISJOINT)
+func (cl *CommonListener) temporalIntersects(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov5" title="10">{
+        var sql []string
+        if secondEnd != temporalIntervalUnbounded </span><span class="cov4" title="8">{
+                sql = append(sql, condition(firstStart, "&lt;=", secondEnd))
+        }</span>
+        <span class="cov5" title="10">if secondStart != temporalIntervalUnbounded </span><span class="cov4" title="8">{
+                sql = append(sql, condition(firstEnd, "&gt;=", secondStart))
+        }</span>
+        <span class="cov5" title="10">if len(sql) == 0 </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_INTERSECTS)
+                return
+        }</span>
+        <span class="cov5" title="9">cl.pushTemporal("AND", sql...)</span>
+}
+
+// temporalDuring first falls within second
+// see https://www.w3.org/TR/owl-time/#time:intervalDuring
+func (cl *CommonListener) temporalDuring(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_DURING)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_DURING)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&gt;", secondStart),
+                condition(firstEnd, "&lt;", secondEnd),
+        )</span>
+}
+
+// temporalContains inverse of temporalDuring (T_DURING)
+// see https://www.w3.org/TR/owl-time/#time:intervalContains
+func (cl *CommonListener) temporalContains(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_CONTAINS)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_CONTAINS)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&lt;", secondStart),
+                condition(firstEnd, "&gt;", secondEnd),
+        )</span>
+}
+
+// temporalStarts first and second share the same start, and first ends before second
+// ee https://www.w3.org/TR/owl-time/#time:intervalStarts
+func (cl *CommonListener) temporalStarts(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_STARTS)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_STARTS)
+                return
+        }</span>
+        <span class="cov1" title="1">sql := []string{condition(firstStart, "=", secondStart)}
+        if secondEnd != temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                sql = append(sql, condition(firstEnd, "&lt;", secondEnd))
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND", sql...)</span>
+}
+
+// temporalStartedBy inverse of temporalStarts (T_STARTS)
+// see https://www.w3.org/TR/owl-time/#time:intervalStartedBy
+func (cl *CommonListener) temporalStartedBy(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_STARTEDBY)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_STARTEDBY)
+                return
+        }</span>
+        <span class="cov1" title="1">sql := []string{condition(firstStart, "=", secondStart)}
+        if secondEnd != temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                sql = append(sql, condition(firstEnd, "&gt;", secondEnd))
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND", sql...)</span>
+}
+
+// temporalOverlaps first starts before second, and first ends within second
+// see https://www.w3.org/TR/owl-time/#time:intervalOverlaps
+func (cl *CommonListener) temporalOverlaps(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_OVERLAPS)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_OVERLAPS)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&lt;", secondStart),
+                condition(firstEnd, "&gt;", secondStart),
+                condition(firstEnd, "&lt;", secondEnd),
+        )</span>
+}
+
+// temporalOverlappedBy inverse of temporalOverlaps (T_OVERLAPS)
+// see https://www.w3.org/TR/owl-time/#time:intervalOverlappedBy
+func (cl *CommonListener) temporalOverlappedBy(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_OVERLAPPEDBY)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_OVERLAPPEDBY)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&gt;", secondStart),
+                condition(firstStart, "&lt;", secondEnd),
+                condition(firstEnd, "&gt;", secondEnd),
+        )</span>
+}
+
+// temporalMeets the end of first equals the start of second.
+// see https://www.w3.org/TR/owl-time/#time:intervalMeets
+func (cl *CommonListener) temporalMeets(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_MEETS)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_MEETS)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND", condition(firstEnd, "=", secondStart))</span>
+}
+
+// temporalMetBy inverse of temporalMeets (T_MEETS)
+// see https://www.w3.org/TR/owl-time/#time:intervalMetBy
+func (cl *CommonListener) temporalMetBy(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_METBY)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_METBY)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND", condition(firstStart, "=", secondEnd))</span>
+}
+
+// temporalFinishes first starts after second and they share the same end
+// see https://www.w3.org/TR/owl-time/#time:intervalFinishes
+func (cl *CommonListener) temporalFinishes(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_FINISHES)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_FINISHES)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&gt;", secondStart),
+                condition(firstEnd, "=", secondEnd),
+        )</span>
+}
+
+// temporalFinishedBy inverse of temporalFinishes (T_FINISHES)
+// see https://www.w3.org/TR/owl-time/#time:intervalFinishedBy
+func (cl *CommonListener) temporalFinishedBy(firstStart string, firstEnd string, secondStart string, secondEnd string) <span class="cov3" title="3">{
+        if isInstant(firstStart, firstEnd, secondStart, secondEnd) </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errInstantNotAllowed, T_FINISHEDBY)
+                return
+        }</span>
+
+        <span class="cov2" title="2">if secondStart == temporalIntervalUnbounded || secondEnd == temporalIntervalUnbounded </span><span class="cov1" title="1">{
+                cl.errorListener.Errorf(errUnboundedSecondParamNotAllowed, T_FINISHEDBY)
+                return
+        }</span>
+        <span class="cov1" title="1">cl.pushTemporal("AND",
+                condition(firstStart, "&lt;", secondStart),
+                condition(firstEnd, "=", secondEnd),
+        )</span>
 }
 </pre>
 		
@@ -6101,7 +6363,7 @@ type GeoPackageListener struct {
         rtreeSQL string
 }
 
-func NewGeoPackageListener(randomizer util.Randomizer, queryables []d.Field, srid d.SRID) *GeoPackageListener <span class="cov9" title="121">{
+func NewGeoPackageListener(randomizer util.Randomizer, queryables []d.Field, srid d.SRID) *GeoPackageListener <span class="cov9" title="168">{
         return &amp;GeoPackageListener{CommonListener: &amp;CommonListener{
                 stack:       types.NewStack(),
                 namedParams: make(map[string]any),
@@ -6112,12 +6374,12 @@ func NewGeoPackageListener(randomizer util.Randomizer, queryables []d.Field, sri
 }</span>
 
 // GetResult returns the final SQL string generated by the listener.
-func (l *GeoPackageListener) GetResult() *SQLResult <span class="cov9" title="119">{
+func (l *GeoPackageListener) GetResult() *SQLResult <span class="cov9" title="166">{
         return &amp;SQLResult{SQL: l.stack.Peek(), Params: l.namedParams, RtreeSQL: l.rtreeSQL}
 }</span>
 
 // ExitBooleanExpression Boolean expression
-func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpressionContext) <span class="cov9" title="126">{
+func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpressionContext) <span class="cov9" title="173">{
         count := len(ctx.AllBooleanTerm())
         if count &gt; 1 </span><span class="cov4" title="7">{
                 items := l.stack.PopMany(count)
@@ -6126,16 +6388,16 @@ func (l *GeoPackageListener) ExitBooleanExpression(ctx *parser.BooleanExpression
 }
 
 // ExitBooleanTerm Boolean expression
-func (l *GeoPackageListener) ExitBooleanTerm(ctx *parser.BooleanTermContext) <span class="cov9" title="133">{
+func (l *GeoPackageListener) ExitBooleanTerm(ctx *parser.BooleanTermContext) <span class="cov9" title="180">{
         count := len(ctx.AllBooleanFactor())
-        if count &gt; 1 </span><span class="cov6" title="22">{
+        if count &gt; 1 </span><span class="cov6" title="23">{
                 items := l.stack.PopMany(count)
                 l.stack.Push("(" + strings.Join(items, " AND ") + ")")
         }</span>
 }
 
 // ExitBooleanFactor Boolean expression
-func (l *GeoPackageListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext) <span class="cov9" title="157">{
+func (l *GeoPackageListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext) <span class="cov9" title="205">{
         if ctx.NOT() != nil </span><span class="cov1" title="1">{
                 expr := l.stack.Pop()
                 l.stack.Push("NOT (" + expr + ")")
@@ -6143,7 +6405,7 @@ func (l *GeoPackageListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext)
 }
 
 // ExitBinaryComparisonPredicate Comparison expressions (=, &lt;, &gt;, &lt;=, &gt;=, &lt;&gt;)
-func (l *GeoPackageListener) ExitBinaryComparisonPredicate(ctx *parser.BinaryComparisonPredicateContext) <span class="cov7" title="46">{
+func (l *GeoPackageListener) ExitBinaryComparisonPredicate(ctx *parser.BinaryComparisonPredicateContext) <span class="cov7" title="47">{
         right := l.stack.Pop()
         left := l.stack.Pop()
         operator := ctx.ComparisonOperator().GetText()
@@ -6213,8 +6475,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         geomLiteral := l.stack.Pop()
         geomProperty := l.stack.Pop()
         if geomProperty != fmt.Sprintf("\"%s\"", d.GeomPropertyName) </span><span class="cov2" title="3">{
-                l.errorListener.Error(fmt.Sprintf(
-                        "spatial filtering is only supported on property '%s'", d.GeomPropertyName))
+                l.errorListener.Errorf("spatial filtering is only supported on property '%s'", d.GeomPropertyName)
                 return
         }</span>
 
@@ -6244,7 +6505,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         <span class="cov7" title="61">cqlFunction := strings.ToUpper(ctx.SpatialFunction().GetText())
         sqlFunction, ok := spatialFunctions[cqlFunction]
         if !ok </span><span class="cov0" title="0">{
-                l.errorListener.Error(fmt.Sprintf("spatial function '%s' is not supported", cqlFunction))
+                l.errorListener.Errorf("spatial function '%s' is not supported", cqlFunction)
                 return
         }</span>
 
@@ -6395,77 +6656,90 @@ func (l *GeoPackageListener) ExitGeometryCollection(ctx *parser.GeometryCollecti
 }</span>
 
 // ExitTemporalPredicate Temporal predicates (T_AFTER, T_BEFORE, T_DISJOINT, T_EQUALS, etc)
-func (l *GeoPackageListener) ExitTemporalPredicate(ctx *parser.TemporalPredicateContext) <span class="cov5" title="14">{
-        second := l.stack.Pop()
-        first := l.stack.Pop()
-
-        splitTemporalInterval := func(s string) (start, end string) </span><span class="cov6" title="28">{
-                if idx := strings.Index(s, temporalIntervalSeparator); idx &gt;= 0 </span><span class="cov4" title="10">{
-                        // split into start and end
-                        return s[:idx], s[idx+(len(temporalIntervalSeparator)):]
-                }</span>
-                <span class="cov5" title="18">return s, s</span> // not an interval but an instant
-        }
-        <span class="cov5" title="14">firstStart, firstEnd := splitTemporalInterval(first)
-        secondStart, secondEnd := splitTemporalInterval(second)
+//
+//nolint:cyclop
+func (l *GeoPackageListener) ExitTemporalPredicate(ctx *parser.TemporalPredicateContext) <span class="cov7" title="61">{
+        firstStart, firstEnd, secondStart, secondEnd := l.popIntervalOrInstant()
 
         cqlFunction := strings.ToUpper(ctx.TemporalFunction().GetText())
         switch cqlFunction </span>{
-        case "T_AFTER":<span class="cov3" title="4">
+        case T_AFTER:<span class="cov4" title="6">
                 l.temporalAfter(firstStart, secondEnd)</span>
-        case "T_BEFORE":<span class="cov3" title="4">
+        case T_BEFORE:<span class="cov3" title="5">
                 l.temporalBefore(firstEnd, secondStart)</span>
-        case "T_EQUALS":<span class="cov3" title="5">
+        case T_EQUALS:<span class="cov4" title="6">
                 l.temporalEquals(firstStart, firstEnd, secondStart, secondEnd)</span>
-        // TODO: add more operators
-        default:<span class="cov1" title="1">
-                l.errorListener.Error(fmt.Sprintf("temporal function '%s' is not supported", cqlFunction))
-                return</span>
+        case T_DISJOINT:<span class="cov3" title="4">
+                l.temporalDisjoint(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_INTERSECTS:<span class="cov4" title="10">
+                l.temporalIntersects(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_DURING:<span class="cov2" title="3">
+                l.temporalDuring(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_CONTAINS:<span class="cov2" title="3">
+                l.temporalContains(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_FINISHES:<span class="cov2" title="3">
+                l.temporalFinishes(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_FINISHEDBY:<span class="cov2" title="3">
+                l.temporalFinishedBy(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_MEETS:<span class="cov2" title="3">
+                l.temporalMeets(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_METBY:<span class="cov2" title="3">
+                l.temporalMetBy(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_OVERLAPS:<span class="cov2" title="3">
+                l.temporalOverlaps(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_OVERLAPPEDBY:<span class="cov2" title="3">
+                l.temporalOverlappedBy(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_STARTS:<span class="cov2" title="3">
+                l.temporalStarts(firstStart, firstEnd, secondStart, secondEnd)</span>
+        case T_STARTEDBY:<span class="cov2" title="3">
+                l.temporalStartedBy(firstStart, firstEnd, secondStart, secondEnd)</span>
+        default:<span class="cov0" title="0">
+                l.errorListener.Errorf("temporal function '%s' is not supported", cqlFunction)</span>
         }
 }
 
 // ExitInterval encodes INTERVAL(start, end) so ExitTemporalPredicate can split it.
-func (l *GeoPackageListener) ExitInterval(_ *parser.IntervalContext) <span class="cov4" title="10">{
+func (l *GeoPackageListener) ExitInterval(_ *parser.IntervalContext) <span class="cov7" title="51">{
         end := l.stack.Pop()
         start := l.stack.Pop()
         l.stack.Push(start + temporalIntervalSeparator + end)
 }</span>
 
 // ExitIntervalParameter handles INTERVAL().
-func (l *GeoPackageListener) ExitIntervalParameter(ctx *parser.IntervalParameterContext) <span class="cov6" title="20">{
-        if ctx.PropertyName() != nil || ctx.Function() != nil </span><span class="cov4" title="6">{
+func (l *GeoPackageListener) ExitIntervalParameter(ctx *parser.IntervalParameterContext) <span class="cov8" title="102">{
+        if ctx.PropertyName() != nil || ctx.Function() != nil </span><span class="cov6" title="26">{
                 return
         }</span>
 
         // two dots ".." represent an unbounded temporal interval (ISO 8601-2)
         // See https://docs.ogc.org/is/21-065r2/21-065r2.html#_temporal_data_types_and_instances
-        <span class="cov5" title="14">if ctx.DotDotString() != nil </span><span class="cov2" title="2">{
+        <span class="cov8" title="76">if ctx.DotDotString() != nil </span><span class="cov6" title="21">{
                 l.stack.Push(temporalIntervalUnbounded)
                 return
         }</span>
 
         // handle DATE() and TIMESTAMP(). Note we currently don't perform
         // any type casts (https://docs.ogc.org/is/21-065r2/21-065r2.html#_type_casts)
-        <span class="cov5" title="12">if ctx.DateString() != nil </span><span class="cov4" title="6">{
+        <span class="cov7" title="55">if ctx.DateString() != nil </span><span class="cov7" title="45">{
                 l.addTemporalLiteral(ctx.DateString().GetText(), geopackage.NamedParamSymbolSqlx)
-        }</span> else<span class="cov4" title="6"> if ctx.TimestampString() != nil </span><span class="cov4" title="6">{
+        }</span> else<span class="cov4" title="10"> if ctx.TimestampString() != nil </span><span class="cov4" title="10">{
                 l.addTemporalLiteral(ctx.TimestampString().GetText(), geopackage.NamedParamSymbolSqlx)
         }</span>
 }
 
 // ExitInstantInstance handles DATE() and TIMESTAMP().
-func (l *GeoPackageListener) ExitInstantInstance(ctx *parser.InstantInstanceContext) <span class="cov5" title="12">{
+func (l *GeoPackageListener) ExitInstantInstance(ctx *parser.InstantInstanceContext) <span class="cov6" title="28">{
         // handle DATE() and TIMESTAMP(). Note we currently don't perform
         // any type casts (https://docs.ogc.org/is/21-065r2/21-065r2.html#_type_casts)
-        if ctx.DateString() != nil </span><span class="cov4" title="7">{
+        if ctx.DateString() != nil </span><span class="cov6" title="21">{
                 l.addTemporalLiteral(ctx.DateString().GetText(), geopackage.NamedParamSymbolSqlx)
-        }</span> else<span class="cov3" title="5"> if ctx.TimestampString() != nil </span><span class="cov3" title="4">{
+        }</span> else<span class="cov4" title="7"> if ctx.TimestampString() != nil </span><span class="cov4" title="6">{
                 l.addTemporalLiteral(ctx.TimestampString().GetText(), geopackage.NamedParamSymbolSqlx)
         }</span>
 }
 
 // ExitPropertyName Handle column names
-func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <span class="cov9" title="147">{
+func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <span class="cov9" title="205">{
         name := ctx.GetText()
         if !l.allowAllQueryables() &amp;&amp; !l.isQueryable(name) </span><span class="cov2" title="2">{
                 err := fmt.Sprintf("property '%s' cannot be used in CQL filter, is not a queryable property", name)
@@ -6474,13 +6748,13 @@ func (l *GeoPackageListener) ExitPropertyName(ctx *parser.PropertyNameContext) <
         }</span>
 
         // escape named param symbol, since it can also appear in property names
-        <span class="cov9" title="145">name = strings.ReplaceAll(name, geopackage.NamedParamSymbolSqlx, geopackage.NamedParamSymbolSqlxEscaped)
+        <span class="cov9" title="203">name = strings.ReplaceAll(name, geopackage.NamedParamSymbolSqlx, geopackage.NamedParamSymbolSqlxEscaped)
 
         // add quotes around column names if not already present
-        if !strings.HasPrefix(name, "\"") </span><span class="cov9" title="145">{
+        if !strings.HasPrefix(name, "\"") </span><span class="cov9" title="203">{
                 name = "\"" + name + "\""
         }</span>
-        <span class="cov9" title="145">l.stack.Push(name)</span>
+        <span class="cov9" title="203">l.stack.Push(name)</span>
 }
 
 // ExitCharacterLiteral Handle literals
@@ -6494,8 +6768,8 @@ func (l *GeoPackageListener) ExitCharacterLiteral(ctx *parser.CharacterLiteralCo
 }
 
 // ExitNumericLiteral Handle literals
-func (l *GeoPackageListener) ExitNumericLiteral(ctx *parser.NumericLiteralContext) <span class="cov8" title="65">{
-        if ctx.GetText() != "" </span><span class="cov8" title="65">{
+func (l *GeoPackageListener) ExitNumericLiteral(ctx *parser.NumericLiteralContext) <span class="cov8" title="66">{
+        if ctx.GetText() != "" </span><span class="cov8" title="66">{
                 withoutSymbol, withSymbol := l.generateNamedParam(geopackage.NamedParamSymbolSqlx)
 
                 num, err := parseNumber(ctx.GetText())
@@ -6504,7 +6778,7 @@ func (l *GeoPackageListener) ExitNumericLiteral(ctx *parser.NumericLiteralContex
                         return
                 }</span>
 
-                <span class="cov8" title="65">l.stack.Push(withSymbol)
+                <span class="cov8" title="66">l.stack.Push(withSymbol)
                 l.namedParams[withoutSymbol] = num</span>
         }
 }
@@ -8453,17 +8727,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="163">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="112">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="65">{
+        if !ok </span><span class="cov8" title="64">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="63">c.cache.Add(query, stmt)
+                <span class="cov8" title="62">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10314,7 +10588,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17390">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17389">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -10324,7 +10598,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17390">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="244">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14641">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14640">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1117">
                 return TypeFormat{Type: "integer"}</span>
@@ -10368,13 +10642,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17390">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17390">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17389">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17388">return s</span>
+        <span class="cov9" title="17387">return s</span>
 }
 </pre>
 		
@@ -11762,10 +12036,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
-                                if fc.Name == field.Name </span><span class="cov7" title="195">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
+                                if fc.Name == field.Name </span><span class="cov7" title="194">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -11778,7 +12052,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -14185,11 +14459,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1044">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="504">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1093">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="574">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="540">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="519">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
