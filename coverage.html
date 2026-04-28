@@ -2634,7 +2634,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2657,7 +2657,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="773">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -10588,7 +10588,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17389">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17390">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -10598,7 +10598,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17389">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov5" title="244">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14640">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14641">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1117">
                 return TypeFormat{Type: "integer"}</span>
@@ -10642,13 +10642,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17389">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17389">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17390">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17387">return s</span>
+        <span class="cov9" title="17388">return s</span>
 }
 </pre>
 		
@@ -12036,10 +12036,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="195">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2402">{
-                                if fc.Name == field.Name </span><span class="cov7" title="194">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
+                                if fc.Name == field.Name </span><span class="cov7" title="195">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -12052,12 +12052,12 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="195">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="117">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -12517,7 +12517,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="34">{
+        for param := range f.params </span><span class="cov5" title="33">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -14459,11 +14459,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1093">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="574">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1118">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="644">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="519">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="474">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
