@@ -165,7 +165,7 @@
 				
 				<option value="file54">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/geopackage.go (80.6%)</option>
 				
-				<option value="file55">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (79.2%)</option>
+				<option value="file55">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/metadata.go (78.4%)</option>
 				
 				<option value="file56">github.com/PDOK/gokoala/internal/ogc/features/datasources/geopackage/rows.go (66.7%)</option>
 				
@@ -2634,7 +2634,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2657,7 +2657,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="768">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="762">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -8325,6 +8325,7 @@ import (
         "fmt"
         "log"
         "regexp"
+        "slices"
 
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/ogc/common/geospatial"
@@ -8363,7 +8364,8 @@ func readMetadata(db *sqlx.DB, collections config.FeaturesCollections, fidColumn
 // Read metadata about gpkg and sqlite driver.
 func readDriverMetadata(db *sqlx.DB) (string, error) <span class="cov6" title="154">{
         type pragma struct {
-                UserVersion string `db:"user_version"`
+                UserVersion    string `db:"user_version"`
+                CompileOptions []string
         }
         type metadata struct {
                 Sqlite     string `db:"sqlite"`
@@ -8380,14 +8382,27 @@ spatialite_target_cpu() as arch`).StructScan(&amp;m)
                 return "", fmt.Errorf("failed to connect with GeoPackage: %w", err)
         }</span>
 
-        <span class="cov6" title="154">var gpkgVersion pragma
-        _ = db.QueryRowx(`pragma user_version`).StructScan(&amp;gpkgVersion)
-        if gpkgVersion.UserVersion == "" </span><span class="cov0" title="0">{
-                gpkgVersion.UserVersion = "unknown"
+        <span class="cov6" title="154">var p pragma
+        _ = db.QueryRowx(`pragma user_version`).StructScan(&amp;p)
+        if p.UserVersion == "" </span><span class="cov0" title="0">{
+                p.UserVersion = "unknown"
+        }</span>
+
+        <span class="cov6" title="154">_ = db.Select(&amp;p.CompileOptions, `
+select compile_options 
+from pragma_compile_options 
+where compile_options like 'ENABLE_%'`)
+        if !slices.Contains(p.CompileOptions, "ENABLE_ICU") </span><span class="cov0" title="0">{
+                log.Fatal("ICU is not enabled in SQLite. The 'ACCENTI' CQL filter won't work properly. " +
+                        "Rebuild with ICU build tag enabled")
+        }</span>
+        <span class="cov6" title="154">if !slices.Contains(p.CompileOptions, "ENABLE_MATH_FUNCTIONS") </span><span class="cov0" title="0">{
+                log.Fatal("Math functions are not enabled in SQLite. Some arithmetic CQL filters won't work properly. " +
+                        "Rebuild with Math build tag enabled")
         }</span>
 
         <span class="cov6" title="154">return fmt.Sprintf("geopackage version: %s, sqlite version: %s, spatialite version: %s on %s",
-                gpkgVersion.UserVersion, m.Sqlite, m.Spatialite, m.Arch), nil</span>
+                p.UserVersion, m.Sqlite, m.Spatialite, m.Arch), nil</span>
 }
 
 // Read "gpkg_contents" table. This table contains metadata about feature tables. The result is a mapping from
@@ -8669,12 +8684,12 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="6">{
 }
 
 // Before callback prior to execution of the given SQL query.
-func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="1374">{
+func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="1528">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
 // After callback once execution of the given SQL query is done.
-func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="1374">{
+func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="1528">{
         start := ctx.Value(sqlContextKey).(time.Time)
         timeSpent := time.Since(start)
         if s.LogSQL </span><span class="cov1" title="1">{
@@ -8682,7 +8697,7 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.
                 log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
 
-        <span class="cov10" title="1374">return ctx, nil</span>
+        <span class="cov10" title="1528">return ctx, nil</span>
 }
 
 // replaceBindVars replaces '?' bind vars with actual values to log a complete query (best effort).
@@ -12057,7 +12072,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
                 }
-                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="116">{
+                <span class="cov6" title="92">slices.SortFunc(propertyFilters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov6" title="115">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov6" title="92">result[k.collectionID] = propertyFilters</span>
@@ -12517,7 +12532,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="33">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -12641,7 +12656,7 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.PropertyFilterWithAllowedValues, params url.Values) (map[string]string, error) <span class="cov7" title="116">{
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov7" title="94">{
+        for name := range configuredPropertyFilters </span><span class="cov7" title="95">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14459,11 +14474,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1118">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="644">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="900">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="481">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="474">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="419">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
