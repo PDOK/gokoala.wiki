@@ -2836,7 +2836,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="769">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -9060,17 +9060,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="166">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="115">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="67">{
+        if !ok </span><span class="cov8" title="68">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="65">c.cache.Add(query, stmt)
+                <span class="cov8" title="66">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -10921,7 +10921,7 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17495">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17496">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
         // sometimes data sources mention the length of fields within parenthesis, this is irrelevant.
@@ -10931,7 +10931,7 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17495">{
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov6" title="262">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14659">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="14660">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1138">
                 return TypeFormat{Type: "integer"}</span>
@@ -10975,13 +10975,13 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="17495">{
         }
 }
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="17495">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="17496">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="17493">return s</span>
+        <span class="cov9" title="17494">return s</span>
 }
 </pre>
 		
@@ -12374,10 +12374,10 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                         continue</span>
                 }
                 <span class="cov6" title="93">propertyFilters := make([]OpenAPIPropertyFilter, 0, len(featTable.Fields))
-                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="196">{
+                for _, fc := range configuredPropertyFilters </span><span class="cov7" title="197">{
                         match := false
-                        for _, field := range featTable.Fields </span><span class="cov10" title="2406">{
-                                if fc.Name == field.Name </span><span class="cov7" title="195">{
+                        for _, field := range featTable.Fields </span><span class="cov10" title="2415">{
+                                if fc.Name == field.Name </span><span class="cov7" title="196">{
                                         // match found between property filter in config file and database column name
                                         propertyFilters = append(propertyFilters, OpenAPIPropertyFilter{
                                                 Name:          field.Name,
@@ -12390,7 +12390,7 @@ func createPropertyFiltersByCollection(datasources map[DatasourceKey]ds.Datasour
                                         break</span>
                                 }
                         }
-                        <span class="cov7" title="196">if !match </span><span class="cov1" title="1">{
+                        <span class="cov7" title="197">if !match </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("invalid property filter specified, "+
                                         "column '%s' doesn't exist in datasource attached to collection '%s'", fc.Name, k.collectionID)
                         }</span>
@@ -14796,11 +14796,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="997">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="507">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1052">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="581">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="490">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="471">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
