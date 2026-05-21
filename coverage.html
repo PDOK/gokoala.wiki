@@ -2835,7 +2835,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1048">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2858,7 +2858,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="764">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6286,7 +6286,7 @@ func (cl *CommonListener) allowAllQueryables() bool <span class="cov8" title="42
 
 // isQueryable checks if a column name is allowed in the query.
 func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov8" title="411">{
-        for _, q := range l.queryables </span><span class="cov8" title="747">{
+        for _, q := range l.queryables </span><span class="cov8" title="757">{
                 if q.Name == name || q.IsPrimaryGeometry </span><span class="cov8" title="409">{
                         return true
                 }</span>
@@ -6848,7 +6848,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="75">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov7" title="105">{
+        for _, q := range l.queryables </span><span class="cov8" title="117">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="74">{
                         geomColumn = q.Name
                         break</span>
@@ -12642,7 +12642,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]ds.Queryables) map[strin
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov9" title="285">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="347">{
+                <span class="cov9" title="285">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="340">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov9" title="285">result[collectionID] = filters</span>
@@ -13081,7 +13081,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="33">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -13203,7 +13203,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]datasources.Query
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="119">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov8" title="285">{
+        for name := range configuredPropertyFilters </span><span class="cov8" title="286">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -15024,11 +15024,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1153">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="602">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1083">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="632">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="551">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="451">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
