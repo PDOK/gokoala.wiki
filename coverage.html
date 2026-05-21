@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/PDOK/gokoala/internal/engine/problems.go (92.3%)</option>
 				
-				<option value="file24">github.com/PDOK/gokoala/internal/engine/resources.go (88.9%)</option>
+				<option value="file24">github.com/PDOK/gokoala/internal/engine/resources.go (82.8%)</option>
 				
 				<option value="file25">github.com/PDOK/gokoala/internal/engine/router.go (90.0%)</option>
 				
@@ -713,39 +713,39 @@ type GeoSpatialCollection interface {
 type GeoSpatialCollections []GeoSpatialCollection
 
 // HasCollections does this API offer collections, for example, with features, tiles, 3d tiles, etc.
-func (c *Config) HasCollections() bool <span class="cov8" title="422">{
+func (c *Config) HasCollections() bool <span class="cov7" title="422">{
         return c.AllCollections() != nil
 }</span>
 
 // AllCollections get all collections - for example, with features, tiles, 3d tiles - offered through this OGC API.
 // Results are returned in alphabetic or literal order.
-func (c *Config) AllCollections() GeoSpatialCollections <span class="cov9" title="1891">{
+func (c *Config) AllCollections() GeoSpatialCollections <span class="cov9" title="1912">{
         var result []GeoSpatialCollection
-        if c.OgcAPI.GeoVolumes != nil </span><span class="cov7" title="320">{
+        if c.OgcAPI.GeoVolumes != nil </span><span class="cov7" title="332">{
                 geoVolumes := types.ToInterfaceSlice[GeoVolumesCollection, GeoSpatialCollection](c.OgcAPI.GeoVolumes.Collections)
                 result = append(result, geoVolumes...)
         }</span>
-        <span class="cov9" title="1891">if c.OgcAPI.Tiles != nil </span><span class="cov7" title="381">{
+        <span class="cov9" title="1912">if c.OgcAPI.Tiles != nil </span><span class="cov7" title="389">{
                 tiles := types.ToInterfaceSlice[TilesCollection, GeoSpatialCollection](c.OgcAPI.Tiles.Collections)
                 result = append(result, tiles...)
         }</span>
-        <span class="cov9" title="1891">if c.OgcAPI.Features != nil </span><span class="cov9" title="1434">{
+        <span class="cov9" title="1912">if c.OgcAPI.Features != nil </span><span class="cov9" title="1446">{
                 features := types.ToInterfaceSlice[FeaturesCollection, GeoSpatialCollection](c.OgcAPI.Features.Collections)
                 result = append(result, features...)
         }</span>
-        <span class="cov9" title="1891">if c.OgcAPI.FeaturesSearch != nil </span><span class="cov5" title="46">{
+        <span class="cov9" title="1912">if c.OgcAPI.FeaturesSearch != nil </span><span class="cov5" title="46">{
                 featuresSearch := types.ToInterfaceSlice[FeaturesSearchCollection, GeoSpatialCollection](c.OgcAPI.FeaturesSearch.Collections)
                 result = append(result, featuresSearch...)
         }</span>
 
         // sort
-        <span class="cov9" title="1891">if len(c.OgcAPICollectionOrder) &gt; 0 </span><span class="cov2" title="3">{
+        <span class="cov9" title="1912">if len(c.OgcAPICollectionOrder) &gt; 0 </span><span class="cov2" title="3">{
                 sortByLiteralOrder(result, c.OgcAPICollectionOrder)
-        }</span> else<span class="cov9" title="1888"> {
+        }</span> else<span class="cov9" title="1909"> {
                 sortByAlphabet(result)
         }</span>
 
-        <span class="cov9" title="1891">return result</span>
+        <span class="cov9" title="1912">return result</span>
 }
 
 // Unique lists all unique GeoSpatialCollections (no duplicate IDs).
@@ -784,19 +784,19 @@ func (g GeoSpatialCollections) toMap() orderedmap.OrderedMap[string, GeoSpatialC
         <span class="cov7" title="387">return *collectionsByID</span>
 }
 
-func sortByAlphabet(collection []GeoSpatialCollection) <span class="cov9" title="1888">{
-        sort.Slice(collection, func(i, j int) bool </span><span class="cov10" title="2335">{
+func sortByAlphabet(collection []GeoSpatialCollection) <span class="cov9" title="1909">{
+        sort.Slice(collection, func(i, j int) bool </span><span class="cov10" title="2381">{
                 iName := collection[i].GetID()
                 jName := collection[j].GetID()
                 // prefer to sort by title when available, collection ID otherwise
-                if collection[i].GetMetadata() != nil &amp;&amp; collection[i].GetMetadata().Title != nil </span><span class="cov9" title="1436">{
+                if collection[i].GetMetadata() != nil &amp;&amp; collection[i].GetMetadata().Title != nil </span><span class="cov9" title="1461">{
                         iName = *collection[i].GetMetadata().Title
                 }</span>
-                <span class="cov10" title="2335">if collection[j].GetMetadata() != nil &amp;&amp; collection[j].GetMetadata().Title != nil </span><span class="cov9" title="1439">{
+                <span class="cov10" title="2381">if collection[j].GetMetadata() != nil &amp;&amp; collection[j].GetMetadata().Title != nil </span><span class="cov9" title="1449">{
                         jName = *collection[j].GetMetadata().Title
                 }</span>
 
-                <span class="cov10" title="2335">return iName &lt; jName</span>
+                <span class="cov10" title="2381">return iName &lt; jName</span>
         })
 }
 
@@ -852,6 +852,7 @@ import (
         "errors"
         "fmt"
         "os"
+        "strings"
 
         "github.com/creasty/defaults"
         "github.com/go-playground/validator/v10"
@@ -1139,11 +1140,12 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="263">{
 
 // make sure resources dir/url is configured when config contains references to files like thumbnails or legends.
 func validateConfiguredResources(config *Config) error <span class="cov8" title="244">{
-        if config.Thumbnail != nil </span><span class="cov0" title="0">{
-                return errors.New("thumbnail cannot be used when 'resources' isn't specified")
+        if config.Thumbnail != nil &amp;&amp; !strings.Contains(*config.Thumbnail, "/") </span><span class="cov0" title="0">{
+                return errors.New("when resources.directory is not set the thumbnail should contain a full path or URL to an image")
         }</span>
         <span class="cov8" title="244">for _, coll := range config.AllCollections() </span><span class="cov8" title="414">{
-                if coll.GetMetadata() != nil &amp;&amp; coll.GetMetadata().Thumbnail != nil </span><span class="cov0" title="0">{
+                if coll.GetMetadata() != nil &amp;&amp; coll.GetMetadata().Thumbnail != nil &amp;&amp;
+                        !strings.Contains(*coll.GetMetadata().Thumbnail, "/") </span><span class="cov0" title="0">{
                         return fmt.Errorf("thumbnail for collection %s cannot be used when 'resources' isn't specified", coll.GetID())
                 }</span>
         }
@@ -1458,11 +1460,11 @@ type GeoVolumesCollection struct {
         URL3DViewer *URL `yaml:"3dViewerUrl,omitempty" json:"3dViewerUrl,omitempty"`
 }
 
-func (cgv GeoVolumesCollection) GetID() string <span class="cov10" title="1511">{
+func (cgv GeoVolumesCollection) GetID() string <span class="cov9" title="1554">{
         return cgv.ID
 }</span>
 
-func (cgv GeoVolumesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov9" title="1493">{
+func (cgv GeoVolumesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov10" title="1583">{
         return cgv.Metadata
 }</span>
 
@@ -1470,7 +1472,7 @@ func (cgv GeoVolumesCollection) GetLinks() *CollectionLinks <span class="cov6" t
         return cgv.Links
 }</span>
 
-func (cgv GeoVolumesCollection) Merge(other GeoSpatialCollection) GeoSpatialCollection <span class="cov5" title="26">{
+func (cgv GeoVolumesCollection) Merge(other GeoSpatialCollection) GeoSpatialCollection <span class="cov4" title="26">{
         cgv.Metadata = mergeMetadata(cgv, other)
         cgv.Links = mergeLinks(cgv, other)
         return cgv
@@ -1754,11 +1756,11 @@ type FeaturesCollection struct {
         Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
 }
 
-func (cf FeaturesCollection) GetID() string <span class="cov10" title="23538">{
+func (cf FeaturesCollection) GetID() string <span class="cov10" title="23577">{
         return cf.ID
 }</span>
 
-func (cf FeaturesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov9" title="11363">{
+func (cf FeaturesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov9" title="11483">{
         return cf.Metadata
 }</span>
 
@@ -2784,11 +2786,11 @@ func (ct TilesCollection) UnmarshalJSON(b []byte) error <span class="cov0" title
         return yaml.Unmarshal(b, ct)
 }</span>
 
-func (ct TilesCollection) GetID() string <span class="cov9" title="824">{
+func (ct TilesCollection) GetID() string <span class="cov9" title="834">{
         return ct.ID
 }</span>
 
-func (ct TilesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov10" title="1211">{
+func (ct TilesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov10" title="1246">{
         return ct.Metadata
 }</span>
 
@@ -2833,7 +2835,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1045">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1051">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2856,7 +2858,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -2892,7 +2894,7 @@ type Tiles struct {
 func (t *Tiles) deriveHealthCheckTilePath() <span class="cov6" title="69">{
         var deepestZoomLevel int
         for _, srs := range t.SupportedSrs </span><span class="cov6" title="113">{
-                if srs.Srs == DefaultSrs </span><span class="cov6" title="52">{
+                if srs.Srs == DefaultSrs </span><span class="cov5" title="52">{
                         deepestZoomLevel = srs.ZoomLevelRange.End
                 }</span>
         }
@@ -4578,16 +4580,16 @@ var (
 // Only the listed problem kinds are supported since they should be advertised in the OpenAPI spec.
 // Optionally, a caller may add details (single string) about the problem. Warning: Be sure to not
 // include sensitive information in the details string!
-func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <span class="cov10" title="55">{
+func RenderProblem(kind ProblemKind, w http.ResponseWriter, details ...string) <span class="cov10" title="56">{
         p := problem.Of(int(kind))
         if len(details) &gt; 0 </span><span class="cov9" title="49">{ //nolint:gocritic // switch not handy here
                 p = p.Append(problem.Detail(details[0]))
-        }</span> else<span class="cov5" title="6"> if kind == ProblemServerError </span><span class="cov2" title="2">{
+        }</span> else<span class="cov5" title="7"> if kind == ProblemServerError </span><span class="cov3" title="3">{
                 p = p.Append(problem.Detail(defaultMessageServerErr))
         }</span> else<span class="cov4" title="4"> if kind == ProblemBadGateway </span><span class="cov1" title="1">{
                 p = p.Append(problem.Detail(defaultMessageBadGateway))
         }</span>
-        <span class="cov10" title="55">p = p.Append(problem.Custom(timestampKey, Now().UTC().Format(time.RFC3339)))
+        <span class="cov10" title="56">p = p.Append(problem.Custom(timestampKey, Now().UTC().Format(time.RFC3339)))
         _, err := p.WriteTo(w)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("failed to write response: %v", err)
@@ -4607,6 +4609,8 @@ import (
         "log"
         "net/http"
         "net/url"
+        "path"
+        "strings"
 
         "github.com/go-chi/chi/v5"
 )
@@ -4617,31 +4621,126 @@ func newResourcesEndpoint(e *Engine) <span class="cov10" title="258">{
         if res == nil </span><span class="cov9" title="237">{
                 return
         }</span>
+
+        <span class="cov5" title="21">assets := gatherAssets(e)
+
+        for asset := range assets </span><span class="cov0" title="0">{
+                assetFilename := extractFilenameFromPath(asset)
+                if assetFilename == "" </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">if isURL(&amp;asset) </span><span class="cov0" title="0">{
+                        // Provision the reverse proxy resource
+                        e.Router.Handle("/resources/"+assetFilename,
+                                proxy(e.ReverseProxy, strings.TrimSuffix(asset, "/"+assetFilename), assetFilename),
+                        )
+                }</span> else<span class="cov0" title="0"> {
+                        e.Router.Handle("/resources/"+assetFilename, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+                                http.ServeFile(w, r, asset)
+                        }</span>))
+                }
+        }
+
         <span class="cov5" title="21">var resourcesHandler http.Handler
         if res.Directory != nil &amp;&amp; *res.Directory != "" </span><span class="cov5" title="21">{
                 resourcesPath := *res.Directory
                 resourcesHandler = http.StripPrefix("/resources", http.FileServer(http.Dir(resourcesPath)))
         }</span> else<span class="cov0" title="0"> if res.URL != nil &amp;&amp; res.URL.String() != "" </span><span class="cov0" title="0">{
-                resourcesHandler = proxy(e.ReverseProxy, res.URL.String())
+                resourcesHandler = proxy(e.ReverseProxy, res.URL.String(), "")
         }</span>
+        // The wildcard handle is added last since specific routes should take priority over the wildcard route.
         <span class="cov5" title="21">e.Router.Handle("/resources/*", resourcesHandler)</span>
+}
+
+// Get the assets, for now, they are thumbnails that can be a filename (with or without path) or a URL.
+func gatherAssets(e *Engine) map[string]struct{} <span class="cov5" title="21">{
+        cfg := e.Config
+        assets := make(map[string]struct{})
+
+        var resourcesDir string
+        if cfg.Resources != nil &amp;&amp; cfg.Resources.Directory != nil </span><span class="cov5" title="21">{
+                resourcesDir = strings.TrimPrefix(*cfg.Resources.Directory, ".")
+        }</span>
+
+        <span class="cov5" title="21">registerAsset(assets, cfg.Thumbnail, resourcesDir)
+
+        for _, coll := range cfg.AllCollections() </span><span class="cov7" title="41">{
+                if metadata := coll.GetMetadata(); metadata != nil </span><span class="cov6" title="36">{
+                        registerAsset(assets, metadata.Thumbnail, resourcesDir)
+                }</span>
+        }
+
+        <span class="cov5" title="21">if cfg.OgcAPI.Styles != nil </span><span class="cov4" title="8">{
+                for _, style := range cfg.OgcAPI.Styles.SupportedStyles </span><span class="cov4" title="10">{
+                        registerAsset(assets, style.Thumbnail, resourcesDir)
+                }</span>
+        }
+
+        <span class="cov5" title="21">return assets</span>
+}
+
+func registerAsset(assets map[string]struct{}, thumbnail *string, resourcesDir string) <span class="cov7" title="73">{
+        if thumbnail == nil </span><span class="cov6" title="36">{
+                return
+        }</span>
+
+        <span class="cov6" title="37">filename := extractFilenameFromPath(*thumbnail)
+        if filename == "" </span><span class="cov6" title="33">{
+                return
+        }</span>
+
+        <span class="cov3" title="4">if !isURL(thumbnail) &amp;&amp; resourcesDir != "" &amp;&amp; strings.Contains(*thumbnail, resourcesDir) </span><span class="cov1" title="1">{
+                // File already lives inside the directory served by the /resources/* wildcard.
+                *thumbnail = filename
+                return
+        }</span>
+
+        <span class="cov2" title="3">assets[*thumbnail] = struct{}{}
+        *thumbnail = filename</span>
 }
 
 type revProxy func(w http.ResponseWriter, r *http.Request, target *url.URL, prefer204 bool, overwrite string)
 
-func proxy(reverseProxy revProxy, resourcesURL string) http.HandlerFunc <span class="cov2" title="2">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov2" title="2">{
-                resourcePath, _ := url.JoinPath("/", chi.URLParam(r, "*"))
-                target, err := url.ParseRequestURI(resourcesURL + resourcePath)
-                if err != nil </span><span class="cov1" title="1">{
+func proxy(reverseProxy revProxy, resourcesURL string, resourceName string) http.HandlerFunc <span class="cov3" title="4">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov3" title="4">{
+                var resourcePath string
+                if resourceName != "" </span><span class="cov2" title="2">{
+                        resourcePath = "/" + resourceName
+                }</span> else<span class="cov2" title="2"> {
+                        resourcePath, _ = url.JoinPath("/", chi.URLParam(r, "*"))
+                }</span>
+                <span class="cov3" title="4">target, err := url.ParseRequestURI(resourcesURL + resourcePath)
+                if err != nil </span><span class="cov2" title="2">{
                         log.Printf("invalid target url, can't proxy resources: %v", err)
                         RenderProblem(ProblemServerError, w)
 
                         return
                 }</span>
-                <span class="cov1" title="1">reverseProxy(w, r, target, false, "")</span>
+                <span class="cov2" title="2">reverseProxy(w, r, target, false, "")</span>
         }
 }
+
+func extractFilenameFromPath(urlPath string) string <span class="cov6" title="37">{
+        u, err := url.Parse(urlPath)
+        if err != nil </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        <span class="cov6" title="37">ext := path.Ext(u.Path)
+        if ext == "" </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        // Extension found (above), so we can assume there is a filename in the path.
+        <span class="cov6" title="37">urlParts := strings.Split(urlPath, "/")
+        if len(urlParts) &lt;= 1 </span><span class="cov6" title="33">{
+                return ""
+        }</span>
+        <span class="cov3" title="4">return urlParts[len(urlParts)-1]</span>
+}
+
+func isURL(thumbnail *string) bool <span class="cov3" title="4">{
+        return strings.HasPrefix(*thumbnail, "http://") ||
+                strings.HasPrefix(*thumbnail, "https://")
+}</span>
 </pre>
 		
 		<pre class="file" id="file25" style="display: none">package engine
@@ -5419,7 +5518,7 @@ func ToInt64(v any) (int64, error) <span class="cov5" title="53">{
         switch i := v.(type) </span>{
         case int:<span class="cov1" title="1">
                 return int64(i), nil</span>
-        case int32:<span class="cov4" title="16">
+        case int32:<span class="cov3" title="16">
                 return int64(i), nil</span>
         case int64:<span class="cov4" title="33">
                 return i, nil</span>
@@ -5428,12 +5527,12 @@ func ToInt64(v any) (int64, error) <span class="cov5" title="53">{
         }
 }
 
-func ToInterfaceSlice[IN any, OUT any](in []IN) []OUT <span class="cov9" title="2405">{
+func ToInterfaceSlice[IN any, OUT any](in []IN) []OUT <span class="cov9" title="2437">{
         out := make([]OUT, len(in))
-        for i, v := range in </span><span class="cov10" title="4078">{
+        for i, v := range in </span><span class="cov10" title="4119">{
                 out[i] = any(v).(OUT)
         }</span>
-        <span class="cov9" title="2405">return out</span>
+        <span class="cov9" title="2437">return out</span>
 }
 
 func PtrTo[T any](val T) *T <span class="cov4" title="21">{
@@ -6187,7 +6286,7 @@ func (cl *CommonListener) allowAllQueryables() bool <span class="cov8" title="42
 
 // isQueryable checks if a column name is allowed in the query.
 func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov8" title="411">{
-        for _, q := range l.queryables </span><span class="cov8" title="762">{
+        for _, q := range l.queryables </span><span class="cov8" title="747">{
                 if q.Name == name || q.IsPrimaryGeometry </span><span class="cov8" title="409">{
                         return true
                 }</span>
@@ -6749,7 +6848,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="75">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="113">{
+        for _, q := range l.queryables </span><span class="cov7" title="105">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="74">{
                         geomColumn = q.Name
                         break</span>
@@ -12543,7 +12642,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]ds.Queryables) map[strin
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov9" title="285">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="333">{
+                <span class="cov9" title="285">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="347">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov9" title="285">result[collectionID] = filters</span>
@@ -12982,7 +13081,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="34">{
+        for param := range f.params </span><span class="cov5" title="33">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -13104,7 +13203,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]datasources.Query
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="119">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov8" title="286">{
+        for name := range configuredPropertyFilters </span><span class="cov8" title="285">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="21">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14925,11 +15024,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1071">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="583">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1153">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="602">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="488">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="551">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
