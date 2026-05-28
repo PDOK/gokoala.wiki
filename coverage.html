@@ -213,7 +213,7 @@
 				
 				<option value="file78">github.com/PDOK/gokoala/internal/ogc/features/features.go (90.2%)</option>
 				
-				<option value="file79">github.com/PDOK/gokoala/internal/ogc/features/html.go (82.5%)</option>
+				<option value="file79">github.com/PDOK/gokoala/internal/ogc/features/html.go (84.4%)</option>
 				
 				<option value="file80">github.com/PDOK/gokoala/internal/ogc/features/json.go (96.1%)</option>
 				
@@ -2847,7 +2847,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2870,7 +2870,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="770">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6360,7 +6360,7 @@ func (cl *CommonListener) allowAllQueryables() bool <span class="cov8" title="42
 
 // isQueryable checks if a column name is allowed in the query.
 func (l *GeoPackageListener) isQueryable(name string) bool <span class="cov8" title="412">{
-        for _, q := range l.queryables </span><span class="cov8" title="755">{
+        for _, q := range l.queryables </span><span class="cov8" title="747">{
                 if q.Name == name || q.IsPrimaryGeometry </span><span class="cov8" title="410">{
                         return true
                 }</span>
@@ -6925,7 +6925,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="75">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="114">{
+        for _, q := range l.queryables </span><span class="cov8" title="121">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="74">{
                         geomColumn = q.Name
                         break</span>
@@ -9505,17 +9505,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="167">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="115">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="67">{
+        if !ok </span><span class="cov8" title="68">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="65">c.cache.Add(query, stmt)
+                <span class="cov8" title="66">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="47">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -11956,12 +11956,11 @@ type featurePage struct {
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request,
         collection config.FeaturesCollection, cursor domain.Cursors,
         featuresURL featureCollectionURL, limit int, referenceDate *time.Time,
-        propertyFilters map[string]string,
-        configuredPropertyFilters datasources.Queryables,
+        propertyFilters map[string]string, queryables datasources.Queryables,
         fc *domain.FeatureCollection, outputFormats []engine.OutputFormat) <span class="cov4" title="11">{
 
         breadcrumbs, pageContent := hf.toItemsPage(collection, referenceDate, fc, cursor,
-                featuresURL, limit, propertyFilters, configuredPropertyFilters)
+                featuresURL, limit, propertyFilters, queryables)
 
         hf.engine.RenderAndServe(w, r,
                 engine.ExpandTemplateKey(featuresKey, hf.engine.CN.NegotiateLanguage(w, r)),
@@ -11970,11 +11969,11 @@ func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request,
 
 func (hf *htmlFeatures) attributes(w http.ResponseWriter, r *http.Request, collection config.FeaturesCollection,
         cursor domain.Cursors, featuresURL featureCollectionURL, limit int, referenceDate *time.Time,
-        propertyFilters map[string]string, configuredPropertyFilters datasources.Queryables,
+        propertyFilters map[string]string, queryables datasources.Queryables,
         fc *domain.FeatureCollection, outputFormats []engine.OutputFormat) <span class="cov0" title="0">{
 
         breadcrumbs, pageContent := hf.toItemsPage(collection, referenceDate, fc, cursor,
-                featuresURL, limit, propertyFilters, configuredPropertyFilters)
+                featuresURL, limit, propertyFilters, queryables)
         pageContent.ShowViewer = false // since items have no geometry
 
         hf.engine.RenderAndServe(w, r,
@@ -11984,7 +11983,7 @@ func (hf *htmlFeatures) attributes(w http.ResponseWriter, r *http.Request, colle
 
 func (hf *htmlFeatures) toItemsPage(collection config.FeaturesCollection, referenceDate *time.Time,
         fc *domain.FeatureCollection, cursor domain.Cursors, featuresURL featureCollectionURL, limit int,
-        propertyFilters map[string]string, configuredPropertyFilters datasources.Queryables) ([]engine.Breadcrumb, *featureCollectionPage) <span class="cov4" title="11">{
+        propertyFilters map[string]string, queryables datasources.Queryables) ([]engine.Breadcrumb, *featureCollectionPage) <span class="cov4" title="11">{
 
         breadcrumbs := collectionsBreadcrumb
         breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
@@ -12008,7 +12007,16 @@ func (hf *htmlFeatures) toItemsPage(collection config.FeaturesCollection, refere
         }</span>
         <span class="cov4" title="11">wc = collection.Web
 
-        pageContent := &amp;featureCollectionPage{
+        configuredPropertyFilters := make(map[string]datasources.QueryableWithAllowedValues, len(queryables))
+        for name, queryable := range queryables </span><span class="cov5" title="19">{
+                if queryable.IsPrimaryGeometry </span><span class="cov4" title="11">{
+                        // no need to expose geometry as a property filter (but can be used in CQL)
+                        continue</span>
+                }
+                <span class="cov4" title="8">configuredPropertyFilters[name] = queryable</span>
+        }
+
+        <span class="cov4" title="11">pageContent := &amp;featureCollectionPage{
                 *fc,
                 collection.GetID(),
                 collection.GetMetadata(),
@@ -12871,7 +12879,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]ds.Queryables) map[strin
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov9" title="293">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="333">{
+                <span class="cov9" title="293">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="354">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov9" title="293">result[collectionID] = filters</span>
@@ -13055,7 +13063,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]ds.Que
 
                 if !collection.HasSpecificOrder() </span><span class="cov7" title="65">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="488">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="480">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13439,7 +13447,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="33">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -15382,11 +15390,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1116">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="575">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1155">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="581">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="541">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="574">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
