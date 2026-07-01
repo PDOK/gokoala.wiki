@@ -2030,7 +2030,7 @@ type CQL struct {
         // - Arithmetic expressions are not (yet) supported (no need for currently)
 }
 
-func (c *CQL) IsEnabled() bool <span class="cov7" title="2312">{
+func (c *CQL) IsEnabled() bool <span class="cov7" title="2307">{
         return c.Enable != nil &amp;&amp; *c.Enable
 }</span>
 
@@ -2865,7 +2865,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1052">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="769">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6395,7 +6395,7 @@ func (cl *CommonListener) allowAllQueryables() bool <span class="cov8" title="83
 
 // isQueryable checks if a column name is allowed in the query.
 func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title="809">{
-        for _, q := range cl.queryables </span><span class="cov8" title="1409">{
+        for _, q := range cl.queryables </span><span class="cov8" title="1439">{
                 if q.Name == name || q.IsPrimaryGeometry </span><span class="cov8" title="805">{
                         return true
                 }</span>
@@ -7298,7 +7298,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="75">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov7" title="104">{
+        for _, q := range l.queryables </span><span class="cov8" title="118">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="74">{
                         geomColumn = q.Name
                         break</span>
@@ -7629,7 +7629,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="72">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov7" title="97">{
+        for _, q := range l.queryables </span><span class="cov7" title="104">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="71">{
                         geomColumn = q.Name
                         break</span>
@@ -7805,7 +7805,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="10">{
+        for _, q := range l.queryables </span><span class="cov5" title="15">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -11446,7 +11446,7 @@ type Profile struct {
         schema      Schema
 }
 
-func NewProfile(profileName ProfileName, baseURL url.URL, schema Schema) Profile <span class="cov10" title="181">{
+func NewProfile(profileName ProfileName, baseURL url.URL, schema Schema) Profile <span class="cov10" title="180">{
         return Profile{
                 profileName: profileName,
                 baseURL:     baseURL.String(),
@@ -13397,7 +13397,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]ds.Queryables) map[strin
                         continue</span>
                 }
                 <span class="cov8" title="305">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
-                for _, queryable := range queryables </span><span class="cov9" title="686">{
+                for _, queryable := range queryables </span><span class="cov10" title="686">{
                         if queryable.IsPrimaryGeometry </span><span class="cov8" title="304">{
                                 // no need to expose geometry as a property filter (but can be used in CQL)
                                 continue</span>
@@ -13409,7 +13409,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]ds.Queryables) map[strin
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="305">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="710">{
+                <span class="cov8" title="305">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="624">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="305">result[collectionID] = filters</span>
@@ -13593,7 +13593,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]ds.Que
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="77">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="932">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="890">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13842,20 +13842,20 @@ type featureCollectionURL struct {
 // parse the given URL to values required to delivery a set of Features.
 func (fc featureCollectionURL) parse() (encodedCursor d.EncodedCursor, limit int, inputSRID d.SRID, outputSRID d.SRID,
         contentCrs d.ContentCrs, bbox *geom.Bounds, dateTime d.DateTime, propertyFilters map[string]string,
-        profile d.Profile, cqlFilter string, err error) <span class="cov7" title="141">{
+        profile d.Profile, cqlFilter string, err error) <span class="cov7" title="140">{
 
         err = fc.validateNoUnknownParams()
         if err != nil </span><span class="cov2" title="4">{
                 return
         }</span>
-        <span class="cov7" title="137">encodedCursor = d.EncodedCursor(fc.params.Get(cursorParam))
+        <span class="cov7" title="136">encodedCursor = d.EncodedCursor(fc.params.Get(cursorParam))
         limit, limitErr := ParseLimit(fc.params, fc.limit)
         outputSRID, outputSRIDErr := ParseCrsToSRID(fc.params, CrsParam)
         contentCrs = ParseCrsToContentCrs(fc.params)
         propertyFilters, pfErr := parsePropertyFilters(fc.configuredPropertyFilters, fc.params, fc.cqlConfig)
         bbox, bboxSRID, bboxErr := ParseBbox(fc.params)
         profile, profileErr := parseProfile(fc.params, fc.baseURL, fc.schema)
-        dateTime, dateTimeErr := parseDateTime(fc.params, fc.cqlConfig, fc.supportsDatetime)
+        dateTime, dateTimeErr := parseDateTime(fc.params, fc.supportsDatetime)
         cqlFilter, filterSRID, filterErr := parseFilter(fc.params, fc.cqlConfig)
         inputSRID, inputSRIDErr := consolidateSRIDs(bboxSRID, filterSRID)
 
@@ -13924,8 +13924,8 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 }</span>
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
-func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="141">{
-        for param := range fc.params </span><span class="cov8" title="324">{
+func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="140">{
+        for param := range fc.params </span><span class="cov8" title="322">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="28">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -13933,7 +13933,7 @@ func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7
                 }
         }
 
-        <span class="cov7" title="137">return nil</span>
+        <span class="cov7" title="136">return nil</span>
 }
 
 // URL to a specific Feature.
@@ -13998,19 +13998,19 @@ func clone(params url.Values) url.Values <span class="cov8" title="328">{
         <span class="cov8" title="328">return copyParams</span>
 }
 
-func consolidateSRIDs(bboxSRID d.SRID, filterSRID d.SRID) (inputSRID d.SRID, err error) <span class="cov7" title="137">{
+func consolidateSRIDs(bboxSRID d.SRID, filterSRID d.SRID) (inputSRID d.SRID, err error) <span class="cov7" title="136">{
         if bboxSRID != d.UndefinedSRID &amp;&amp; filterSRID != d.UndefinedSRID &amp;&amp; bboxSRID != filterSRID </span><span class="cov1" title="1">{
                 return 0, errors.New("bbox-crs and filter-crs need to be equal. " +
                         "Can't use more than one CRS as input, but input and output CRS may differ")
         }</span>
-        <span class="cov7" title="136">if bboxSRID != d.UndefinedSRID || filterSRID != d.UndefinedSRID </span><span class="cov5" title="21">{
+        <span class="cov7" title="135">if bboxSRID != d.UndefinedSRID || filterSRID != d.UndefinedSRID </span><span class="cov5" title="21">{
                 inputSRID = bboxSRID // or filterCrs, both the same
         }</span>
 
-        <span class="cov7" title="136">return inputSRID, err</span>
+        <span class="cov7" title="135">return inputSRID, err</span>
 }
 
-func ParseLimit(params url.Values, limitCfg config.Limit) (int, error) <span class="cov7" title="163">{
+func ParseLimit(params url.Values, limitCfg config.Limit) (int, error) <span class="cov7" title="162">{
         limit := limitCfg.Default
         var err error
         if params.Get(LimitParam) != "" </span><span class="cov6" title="86">{
@@ -14024,20 +14024,20 @@ func ParseLimit(params url.Values, limitCfg config.Limit) (int, error) <span cla
                         limit = limitCfg.Max
                 }</span>
         }
-        <span class="cov7" title="163">if limit &lt; 0 </span><span class="cov1" title="1">{
+        <span class="cov7" title="162">if limit &lt; 0 </span><span class="cov1" title="1">{
                 err = errors.New("limit can't be negative")
         }</span>
 
-        <span class="cov7" title="163">return limit, err</span>
+        <span class="cov7" title="162">return limit, err</span>
 }
 
-func ParseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov7" title="163">{
+func ParseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov7" title="162">{
         bboxSRID, err := ParseCrsToSRID(params, BboxCrsParam)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, d.UndefinedSRID, err
         }</span>
 
-        <span class="cov7" title="163">if params.Get(BboxParam) == "" </span><span class="cov7" title="129">{
+        <span class="cov7" title="162">if params.Get(BboxParam) == "" </span><span class="cov7" title="128">{
                 return nil, bboxSRID, nil
         }</span>
         <span class="cov5" title="34">bboxValues := strings.Split(params.Get(BboxParam), ",")
@@ -14062,18 +14062,18 @@ func ParseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov
         <span class="cov5" title="30">return bbox, bboxSRID, nil</span>
 }
 
-func ParseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov7" title="188">{
+func ParseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov7" title="187">{
         param := params.Get(CrsParam)
-        if param == "" </span><span class="cov7" title="161">{
+        if param == "" </span><span class="cov7" title="160">{
                 return d.WGS84CrsURI
         }</span>
 
         <span class="cov5" title="27">return d.ContentCrs(param)</span>
 }
 
-func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span class="cov9" title="488">{
+func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span class="cov9" title="485">{
         param := params.Get(paramName)
-        if param == "" </span><span class="cov9" title="437">{
+        if param == "" </span><span class="cov9" title="434">{
                 return d.UndefinedSRID, nil
         }</span>
         <span class="cov6" title="51">param = strings.TrimSpace(param)
@@ -14099,10 +14099,10 @@ func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span c
 
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
 func parsePropertyFilters(configuredPropertyFilters map[string]datasources.QueryableWithAllowedValues,
-        params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="137">{
+        params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="136">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="428">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="426">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14128,27 +14128,22 @@ func parsePropertyFilters(configuredPropertyFilters map[string]datasources.Query
                 }
         }
 
-        <span class="cov7" title="134">return propertyFilters, nil</span>
+        <span class="cov7" title="133">return propertyFilters, nil</span>
 }
 
 // Support filtering on datetime: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameter_datetime
-func parseDateTime(params url.Values, cqlConfig config.CQL, datetimeSupported bool) (d.DateTime, error) <span class="cov7" title="137">{
+func parseDateTime(params url.Values, datetimeSupported bool) (d.DateTime, error) <span class="cov7" title="136">{
         datetime := params.Get(dateTimeParam)
         if datetime == "" </span><span class="cov7" title="127">{
                 return d.DateTime{}, nil
         }</span>
-        <span class="cov4" title="10">if !datetimeSupported </span><span class="cov1" title="1">{
+        <span class="cov3" title="9">if !datetimeSupported </span><span class="cov1" title="1">{
                 return d.DateTime{}, errors.New("datetime param is currently not supported for this collection")
         }</span>
 
         // parse interval
-        <span class="cov3" title="9">if strings.Contains(datetime, intervalSeparator) </span><span class="cov3" title="5">{
-                if !cqlConfig.IsEnabled() || !cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="1">{
-                        return d.DateTime{}, fmt.Errorf("datetime param '%s' represents an interval,"+
-                                " interval filtering is not enabled for this collection", datetime)
-                }</span>
-
-                <span class="cov2" title="4">parts := strings.SplitN(datetime, intervalSeparator, 2)
+        <span class="cov3" title="8">if strings.Contains(datetime, intervalSeparator) </span><span class="cov2" title="4">{
+                parts := strings.SplitN(datetime, intervalSeparator, 2)
                 start, err := parseIntervalPart(parts[0])
                 if err != nil </span><span class="cov1" title="1">{
                         return d.DateTime{}, err
@@ -14185,7 +14180,7 @@ func parseIntervalPart(part string) (*time.Time, error) <span class="cov3" title
         <span class="cov1" title="2">return nil, nil</span>
 }
 
-func parseFilter(params url.Values, cqlConfig config.CQL) (filter string, filterSRID d.SRID, err error) <span class="cov7" title="137">{
+func parseFilter(params url.Values, cqlConfig config.CQL) (filter string, filterSRID d.SRID, err error) <span class="cov7" title="136">{
         filter = params.Get(filterParam)
         filterSRID, _ = ParseCrsToSRID(params, filterCrsParam)
         filterLang := params.Get(filterLangParam)
@@ -14194,17 +14189,17 @@ func parseFilter(params url.Values, cqlConfig config.CQL) (filter string, filter
                 return filter, filterSRID, errors.New("CQL support is not enabled for this API")
         }</span>
 
-        <span class="cov7" title="136">if filterLang == "" </span><span class="cov7" title="136">{
+        <span class="cov7" title="135">if filterLang == "" </span><span class="cov7" title="135">{
                 filterLang = cqlText
         }</span>
-        <span class="cov7" title="136">if strings.EqualFold(filterLang, cqlJSON) </span><span class="cov0" title="0">{
+        <span class="cov7" title="135">if strings.EqualFold(filterLang, cqlJSON) </span><span class="cov0" title="0">{
                 return filter, filterSRID, fmt.Errorf("%s is not supported, only %s is supported", cqlJSON, cqlText)
         }</span>
 
-        <span class="cov7" title="136">return filter, filterSRID, nil</span>
+        <span class="cov7" title="135">return filter, filterSRID, nil</span>
 }
 
-func parseProfile(params url.Values, baseURL url.URL, schema d.Schema) (d.Profile, error) <span class="cov7" title="162">{
+func parseProfile(params url.Values, baseURL url.URL, schema d.Schema) (d.Profile, error) <span class="cov7" title="161">{
         profile := d.RelAsLink
         if params.Has(profileParam) </span><span class="cov3" title="7">{
                 profile = d.ProfileName(params.Get(profileParam))
@@ -14213,7 +14208,7 @@ func parseProfile(params url.Values, baseURL url.URL, schema d.Schema) (d.Profil
                 }</span>
         }
 
-        <span class="cov7" title="161">return d.NewProfile(profile, baseURL, schema), nil</span>
+        <span class="cov7" title="160">return d.NewProfile(profile, baseURL, schema), nil</span>
 }
 </pre>
 		
@@ -15965,11 +15960,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1067">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="584">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1199">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="672">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="483">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="527">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
