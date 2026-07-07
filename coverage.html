@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="769">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6400,11 +6400,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="904">{
+        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="898">{
                 if name == q.Name </span><span class="cov7" title="360">{
                         return true
                 }</span>
-                <span class="cov7" title="544">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="538">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7306,7 +7306,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="123">{
+        for _, q := range l.queryables </span><span class="cov8" title="135">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7637,7 +7637,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="74">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="115">{
+        for _, q := range l.queryables </span><span class="cov8" title="124">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="73">{
                         geomColumn = q.Name
                         break</span>
@@ -7813,7 +7813,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="8">{
+        for _, q := range l.queryables </span><span class="cov4" title="9">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -13335,7 +13335,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                         continue</span>
                 }
                 <span class="cov8" title="307">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
-                for _, queryable := range queryables </span><span class="cov10" title="708">{
+                for _, queryable := range queryables </span><span class="cov9" title="708">{
                         if queryable.IsPrimaryGeometry </span><span class="cov8" title="306">{
                                 // no need to expose geometry as a property filter (but can be used in CQL)
                                 continue</span>
@@ -13347,7 +13347,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="669">{
+                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="731">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="307">result[collectionID] = filters</span>
@@ -13526,7 +13526,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="79">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="967">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="908">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13858,7 +13858,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="142">{
-        for param := range fc.params </span><span class="cov8" title="327">{
+        for param := range fc.params </span><span class="cov8" title="326">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="28">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14035,7 +14035,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="138">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="448">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="449">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -15893,11 +15893,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1147">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="590">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1156">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="650">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="557">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="506">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16222,11 +16222,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="104">{
+        for param := range query </span><span class="cov10" title="105">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
