@@ -223,11 +223,11 @@
 				
 				<option value="file83">github.com/PDOK/gokoala/internal/ogc/features/features.go (95.1%)</option>
 				
-				<option value="file84">github.com/PDOK/gokoala/internal/ogc/features/html.go (83.7%)</option>
+				<option value="file84">github.com/PDOK/gokoala/internal/ogc/features/html.go (84.0%)</option>
 				
 				<option value="file85">github.com/PDOK/gokoala/internal/ogc/features/json.go (96.1%)</option>
 				
-				<option value="file86">github.com/PDOK/gokoala/internal/ogc/features/main.go (90.2%)</option>
+				<option value="file86">github.com/PDOK/gokoala/internal/ogc/features/main.go (89.8%)</option>
 				
 				<option value="file87">github.com/PDOK/gokoala/internal/ogc/features/openapi.go (100.0%)</option>
 				
@@ -267,7 +267,7 @@
 				
 				<option value="file105">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file106">github.com/PDOK/gokoala/internal/ogc/setup.go (73.9%)</option>
+				<option value="file106">github.com/PDOK/gokoala/internal/ogc/setup.go (70.8%)</option>
 				
 				<option value="file107">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
 				
@@ -2865,7 +2865,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1050">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="760">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="769">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5353,7 +5353,7 @@ func hasField(structRef any, fieldName string) bool <span class="cov4" title="14
         v := reflect.ValueOf(structRef)
 
         // If it's a pointer, get the element it points to
-        if v.Kind() == reflect.Ptr </span><span class="cov1" title="3">{
+        if v.Kind() == reflect.Pointer </span><span class="cov1" title="3">{
                 v = v.Elem()
         }</span>
         <span class="cov4" title="140">if v.Kind() != reflect.Struct </span><span class="cov1" title="4">{
@@ -6400,11 +6400,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="924">{
+        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="904">{
                 if name == q.Name </span><span class="cov7" title="360">{
                         return true
                 }</span>
-                <span class="cov7" title="564">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="544">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7306,7 +7306,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="132">{
+        for _, q := range l.queryables </span><span class="cov8" title="123">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7637,7 +7637,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="74">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="112">{
+        for _, q := range l.queryables </span><span class="cov8" title="115">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="73">{
                         geomColumn = q.Name
                         break</span>
@@ -7813,7 +7813,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="13">{
+        for _, q := range l.queryables </span><span class="cov4" title="8">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -7997,9 +7997,9 @@ func PropertyFiltersToSQL(pf map[string]string, symbol string) (sql string, name
                         position++
                         namedParam := fmt.Sprintf("pf%d", position)
                         if strings.Contains(v, datasources.Wildcard) </span><span class="cov1" title="2">{
-                                sqlBuilder.WriteString(fmt.Sprintf(" and \"%s\" like %s%s", k, symbol, namedParam))
+                                fmt.Fprintf(&amp;sqlBuilder, " and \"%s\" like %s%s", k, symbol, namedParam)
                         }</span> else<span class="cov4" title="17"> {
-                                sqlBuilder.WriteString(fmt.Sprintf(" and \"%s\" = %s%s", k, symbol, namedParam))
+                                fmt.Fprintf(&amp;sqlBuilder, " and \"%s\" = %s%s", k, symbol, namedParam)
                         }</span>
                         <span class="cov4" title="19">namedParams[namedParam] = v</span>
                 }
@@ -11895,6 +11895,7 @@ const (
         WGS84CodeOGC = "CRS84"
         WGS84CrsURI  = CrsURIPrefix + "OGC/1.3/" + WGS84CodeOGC
         EPSGPrefix   = "EPSG:"
+        OGCPrefix    = "OGC:"
 )
 
 // AxisOrder the order of axis for a certain CRS.
@@ -12312,6 +12313,7 @@ func parseCQL(cqlFilter string, cqlConfig config.CQL, datasource ds.Datasource, 
 		<pre class="file" id="file84" style="display: none">package features
 
 import (
+        "encoding/json"
         "net/http"
 
         "github.com/PDOK/gokoala/config"
@@ -12335,17 +12337,34 @@ var (
 )
 
 type htmlFeatures struct {
-        engine *engine.Engine
+        engine         *engine.Engine
+        projJSONBySRID string
 }
 
-func newHTMLFeatures(e *engine.Engine) *htmlFeatures <span class="cov8" title="193">{
+func newHTMLFeatures(e *engine.Engine, projJSONBySRID map[int]string) *htmlFeatures <span class="cov8" title="193">{
         e.ParseTemplate(featuresKey)
         e.ParseTemplate(featureKey)
 
         return &amp;htmlFeatures{
-                engine: e,
+                engine:         e,
+                projJSONBySRID: convertProjJSONBySRIDtoString(projJSONBySRID),
         }
 }</span>
+
+func convertProjJSONBySRIDtoString(projJSONBySRID map[int]string) string <span class="cov8" title="193">{
+        projJSONRaw := make(map[int]json.RawMessage)
+        for key, projJSON := range projJSONBySRID </span><span class="cov9" title="368">{
+                projJSONRaw[key] = json.RawMessage(projJSON)
+        }</span>
+
+        <span class="cov8" title="193">projJSON, err := json.Marshal(projJSONRaw)
+        if err != nil </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+
+        <span class="cov8" title="193">return string(projJSON)</span>
+
+}
 
 // featureCollectionPage enriched FeatureCollection for HTML representation.
 type featureCollectionPage struct {
@@ -12366,6 +12385,9 @@ type featureCollectionPage struct {
         PropertyFilters map[string]string
         // Property filters as specified in the (YAML) config, enriched with allowed values. Does not contain user supplied values
         ConfiguredPropertyFilters map[string]domain.QueryableWithAllowedValues
+
+        // ProjJSON is used by the viewer to have dynamic CRS options
+        ProjJSON string
 }
 
 // featurePage enriched Feature for HTML representation.
@@ -12378,6 +12400,9 @@ type featurePage struct {
         MapSheetProperties *config.MapSheetDownloadProperties
         WebConfig          *config.WebConfig
         ShowViewer         bool
+
+        // ProjJSON is used by the viewer to have dynamic CRS options
+        ProjJSON string
 }
 
 func (hf *htmlFeatures) features(w http.ResponseWriter, r *http.Request,
@@ -12439,7 +12464,6 @@ func (hf *htmlFeatures) toItemsPage(collection config.FeaturesCollection, dateTi
                 }
                 <span class="cov4" title="8">configuredPropertyFilters[name] = queryable</span>
         }
-
         <span class="cov4" title="11">pageContent := &amp;featureCollectionPage{
                 FeatureCollection:         *fc,
                 CollectionID:              collection.GetID(),
@@ -12454,6 +12478,7 @@ func (hf *htmlFeatures) toItemsPage(collection config.FeaturesCollection, dateTi
                 ShowViewer:                true,
                 PropertyFilters:           propertyFilters,
                 ConfiguredPropertyFilters: configuredPropertyFilters,
+                ProjJSON:                  hf.projJSONBySRID,
         }
 
         return breadcrumbs, pageContent</span>
@@ -12506,13 +12531,14 @@ func (hf *htmlFeatures) toItemPage(collection config.FeaturesCollection, feat *d
         <span class="cov3" title="6">wc = collection.Web
 
         pageContent := &amp;featurePage{
-                *feat,
-                collection.GetID(),
-                feat.ID,
-                collection.GetMetadata(),
-                mapSheetProps,
-                wc,
-                true,
+                Feature:            *feat,
+                CollectionID:       collection.GetID(),
+                FeatureID:          feat.ID,
+                Metadata:           collection.GetMetadata(),
+                MapSheetProperties: mapSheetProps,
+                WebConfig:          wc,
+                ShowViewer:         true,
+                ProjJSON:           hf.projJSONBySRID,
         }
 
         return breadcrumbs, pageContent</span>
@@ -12904,7 +12930,8 @@ type Features struct {
 // NewFeatures Bootstraps OGC API Features logic.
 func NewFeatures(e *engine.Engine) *Features <span class="cov7" title="193">{
         datasources := CreateDatasources(config.NewFeaturesConfig(e.Config.OgcAPI.Features), e.RegisterShutdownHook)
-        axisOrderBySRID := DetermineAxisOrder(datasources)
+        projJSONBySRID := GetProjJSONBySRID(datasources)
+        axisOrderBySRID := GetAxisOrderBySRID(projJSONBySRID)
         configuredCollections := cacheConfiguredFeatureCollections(e)
         collectionTypes := determineCollectionTypes(datasources)
         schemas, queryables := schemasAndQueryablesByCollection(datasources, configuredCollections, collectionTypes)
@@ -12921,7 +12948,7 @@ func NewFeatures(e *engine.Engine) *Features <span class="cov7" title="193">{
                 collectionTypes:       collectionTypes,
                 queryables:            queryables,
                 schemas:               schemas,
-                html:                  newHTMLFeatures(e),
+                html:                  newHTMLFeatures(e, projJSONBySRID),
                 json:                  newJSONFeatures(e),
         }
 
@@ -12987,36 +13014,37 @@ func CreateDatasources(cfg config.FeaturesAndSearchConfig, shutdownHook func(fn 
         <span class="cov7" title="194">return result</span>
 }
 
-func DetermineAxisOrder(datasources map[DatasourceKey]ds.Datasource) map[int]domain.AxisOrder <span class="cov7" title="194">{
+func GetProjJSONBySRID(datasources map[DatasourceKey]ds.Datasource) map[int]string <span class="cov7" title="194">{
         log.Println("start determining axis order for all configured CRSs")
-        order := map[int]domain.AxisOrder{
-                domain.WGS84SRID: domain.AxisOrderXY, // We know CRS84 is XY, see https://spatialreference.org/ref/ogc/CRS84/
-        }
+        infoMap := make(map[int]string)
 
         var mu sync.Mutex
         var wg sync.WaitGroup
         for key := range datasources </span><span class="cov8" title="630">{
                 mu.Lock()
-                _, exists := order[key.srid]
+                _, exists := infoMap[key.srid]
                 mu.Unlock()
 
-                if !exists </span><span class="cov7" title="255">{
+                if !exists </span><span class="cov8" title="630">{
                         wg.Add(1)
 
                         // use goroutine to avoid blocking on GetAxisOrder(). The mutex is necessary
                         // to avoid race conditions on the map.
-                        go func() </span><span class="cov7" title="255">{
+                        go func() </span><span class="cov8" title="630">{
                                 defer wg.Done()
-
-                                axisOrder, err := proj.GetAxisOrder(domain.SRID(key.srid))
-                                if err != nil </span><span class="cov0" title="0">{
-                                        log.Printf("Warning: failed to determine whether EPSG:%d needs "+
-                                                "swap of X/Y axis: %v. Defaulting to XY order.", key.srid, err)
-                                        axisOrder = domain.AxisOrderXY
+                                var epsg string
+                                if key.srid == domain.WGS84SRID </span><span class="cov8" title="375">{
+                                        epsg = fmt.Sprintf("%s%s", domain.OGCPrefix, domain.WGS84CodeOGC)
+                                }</span> else<span class="cov7" title="255"> {
+                                        epsg = fmt.Sprintf("%s%d", domain.EPSGPrefix, domain.SRID(key.srid))
                                 }</span>
-
-                                <span class="cov7" title="255">mu.Lock()
-                                order[key.srid] = axisOrder
+                                <span class="cov8" title="630">projJSON, err := proj.ExecProjInfo(epsg)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        log.Printf("Warning: failed to get proj info for EPSG:%d: %v", key.srid, err)
+                                        return
+                                }</span>
+                                <span class="cov8" title="630">mu.Lock()
+                                infoMap[key.srid] = projJSON
                                 mu.Unlock()</span>
                         }()
                 }
@@ -13025,7 +13053,24 @@ func DetermineAxisOrder(datasources map[DatasourceKey]ds.Datasource) map[int]dom
 
         log.Println("done determining axis order for all configured CRSs")
 
-        return order</span>
+        return infoMap</span>
+}
+
+func GetAxisOrderBySRID(projInfoMap map[int]string) map[int]domain.AxisOrder <span class="cov7" title="194">{
+        axisOrderBySRID := make(map[int]domain.AxisOrder)
+
+        for key, projInfo := range projInfoMap </span><span class="cov8" title="372">{
+                axisOrder, err := proj.GetAxisOrder(projInfo)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("Warning: failed to determine whether EPSG:%d needs "+
+                                "swap of X/Y axis: %v. Defaulting to XY order.", key, err)
+                        axisOrder = domain.AxisOrderXY
+                }</span>
+
+                <span class="cov8" title="372">axisOrderBySRID[key] = axisOrder</span>
+        }
+
+        <span class="cov7" title="194">return axisOrderBySRID</span>
 }
 
 func determineCollectionTypes(datasources map[DatasourceKey]ds.Datasource) geospatial.CollectionTypes <span class="cov7" title="193">{
@@ -13290,7 +13335,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                         continue</span>
                 }
                 <span class="cov8" title="307">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
-                for _, queryable := range queryables </span><span class="cov9" title="708">{
+                for _, queryable := range queryables </span><span class="cov10" title="708">{
                         if queryable.IsPrimaryGeometry </span><span class="cov8" title="306">{
                                 // no need to expose geometry as a property filter (but can be used in CQL)
                                 continue</span>
@@ -13302,7 +13347,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="731">{
+                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="669">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="307">result[collectionID] = filters</span>
@@ -13343,42 +13388,38 @@ type Info struct {
 }
 
 // GetAxisOrder return XY or YX axis order for the given SRID.
-func GetAxisOrder(srid domain.SRID) (domain.AxisOrder, error) <span class="cov10" title="263">{
-        epsgCode := fmt.Sprintf("%s%d", domain.EPSGPrefix, srid)
-        info, err := execProjInfo(epsgCode)
-        if err != nil </span><span class="cov3" title="5">{
-                return -1, err
+func GetAxisOrder(projJSON string) (domain.AxisOrder, error) <span class="cov9" title="378">{
+        var projInfo Info
+        if err := json.Unmarshal([]byte(projJSON), &amp;projInfo); err != nil </span><span class="cov1" title="1">{
+                return -1, fmt.Errorf("failed to parse %s output: %w", projInfoTool, err)
         }</span>
+        <span class="cov9" title="377">if len(projInfo.CoordinateSystem.Axis) &lt; 1 </span><span class="cov1" title="2">{
+                return -1, fmt.Errorf("invalid %s output: axis not found", projInfoTool)
+        }</span>
+
         // east/north == XY, north/east == YX.
-        <span class="cov9" title="258">if info.CoordinateSystem.Axis[0].Direction == "north" </span><span class="cov8" title="91">{
+        <span class="cov9" title="375">if projInfo.CoordinateSystem.Axis[0].Direction == "north" </span><span class="cov6" title="67">{
                 return domain.AxisOrderYX, nil
         }</span>
 
-        <span class="cov9" title="167">return domain.AxisOrderXY, nil</span>
+        <span class="cov8" title="308">return domain.AxisOrderXY, nil</span>
 }
 
-func execProjInfo(epsgCode string) (*Info, error) <span class="cov10" title="263">{
+func ExecProjInfo(epsgCode string) (string, error) <span class="cov10" title="638">{
         _, err := execLookPath(projInfoTool)
         if err != nil </span><span class="cov1" title="1">{
-                return nil, fmt.Errorf("%s command not found in PATH: %w", projInfoTool, err)
+                return "", fmt.Errorf("%s command not found in PATH: %w", projInfoTool, err)
         }</span>
 
         // Run 'projinfo' and return output in PROJJSON format (https://proj.org/en/stable/specifications/projjson.html)
-        <span class="cov9" title="262">cmd := execCommand(projInfoTool, epsgCode, "-o", "projjson", "--single-line", "-q")
+        <span class="cov9" title="637">cmd := execCommand(projInfoTool, epsgCode, "-o", "projjson", "--single-line", "-q")
         output, err := cmd.Output()
         if err != nil </span><span class="cov1" title="1">{
-                return nil, fmt.Errorf("failed to execute %s command: %w", projInfoTool, err)
+                return "", fmt.Errorf("failed to execute %s command: %w", projInfoTool, err)
         }</span>
+        <span class="cov9" title="636">outputJSON := strings.TrimSpace(string(output))
 
-        <span class="cov9" title="261">var projInfo Info
-        if err := json.Unmarshal([]byte(strings.TrimSpace(string(output))), &amp;projInfo); err != nil </span><span class="cov1" title="1">{
-                return nil, fmt.Errorf("failed to parse %s output: %w", projInfoTool, err)
-        }</span>
-        <span class="cov9" title="260">if len(projInfo.CoordinateSystem.Axis) &lt; 1 </span><span class="cov2" title="2">{
-                return nil, fmt.Errorf("invalid %s output: axis not found", projInfoTool)
-        }</span>
-
-        <span class="cov9" title="258">return &amp;projInfo, nil</span>
+        return outputJSON, nil</span>
 }
 </pre>
 		
@@ -13485,7 +13526,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="79">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="904">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="967">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -15445,7 +15486,7 @@ func generateExternalFid(collectionID string, externalFid *config.ExternalFid, e
                 }</span>
                 <span class="cov9" title="231214">var stringBuilder strings.Builder
                 for _, value := range externalFidValues </span><span class="cov9" title="231214">{
-                        stringBuilder.WriteString(fmt.Sprint(value))
+                        fmt.Fprint(&amp;stringBuilder, value)
                 }</span>
                 <span class="cov9" title="231214">uuidInput += stringBuilder.String()
                 result := uuid.NewSHA1(externalFid.UUIDNamespace, []byte(uuidInput)).String()
@@ -15852,11 +15893,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1132">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="595">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1147">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="590">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="537">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="557">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16181,11 +16222,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="105">{
+        for param := range query </span><span class="cov10" title="104">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
@@ -16411,8 +16452,8 @@ func SetupBuildingBlocks(engine *engine.Engine, rewritesFile, synonymsFile strin
         <span class="cov10" title="16">if engine.Config.OgcAPI.FeaturesSearch != nil </span><span class="cov0" title="0">{
                 fs := engine.Config.OgcAPI.FeaturesSearch
                 ds := features.CreateDatasources(config.NewSearchConfig(fs), engine.RegisterShutdownHook)
-                ao := features.DetermineAxisOrder(ds)
-
+                projInfoMap := features.GetProjJSONBySRID(ds)
+                ao := features.GetAxisOrderBySRID(projInfoMap)
                 _, err := features_search.NewSearch(engine, ds, ao, rewritesFile, synonymsFile, fs.SearchSettings.MaxSynonyms)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
