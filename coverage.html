@@ -161,7 +161,7 @@
 				
 				<option value="file52">github.com/PDOK/gokoala/internal/ogc/features/cql/listener_postgres.go (93.4%)</option>
 				
-				<option value="file53">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (94.2%)</option>
+				<option value="file53">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/common.go (93.3%)</option>
 				
 				<option value="file54">github.com/PDOK/gokoala/internal/ogc/features/datasources/common/mapper.go (85.6%)</option>
 				
@@ -215,7 +215,7 @@
 				
 				<option value="file79">github.com/PDOK/gokoala/internal/ogc/features/domain/relation.go (82.8%)</option>
 				
-				<option value="file80">github.com/PDOK/gokoala/internal/ogc/features/domain/schema.go (95.4%)</option>
+				<option value="file80">github.com/PDOK/gokoala/internal/ogc/features/domain/schema.go (95.3%)</option>
 				
 				<option value="file81">github.com/PDOK/gokoala/internal/ogc/features/domain/spatialref.go (100.0%)</option>
 				
@@ -2865,7 +2865,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1044">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="758">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6400,11 +6400,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="933">{
+        <span class="cov7" title="492">for _, q := range cl.queryables </span><span class="cov8" title="865">{
                 if name == q.Name </span><span class="cov7" title="360">{
                         return true
                 }</span>
-                <span class="cov7" title="573">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="505">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7306,7 +7306,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="131">{
+        for _, q := range l.queryables </span><span class="cov8" title="113">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7637,7 +7637,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="74">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="115">{
+        for _, q := range l.queryables </span><span class="cov8" title="114">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="73">{
                         geomColumn = q.Name
                         break</span>
@@ -7813,7 +7813,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov5" title="16">{
+        for _, q := range l.queryables </span><span class="cov4" title="14">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -7929,6 +7929,8 @@ func (dc *DatasourceCommon) CollectionToTable(collection string) (*Table, error)
 type SelectGeom func(order domain.AxisOrder, table *Table) string
 
 // SelectColumns build select clause.
+//
+//nolint:cyclop
 func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrder,
         selectGeom SelectGeom, selectRelation SelectRelation,
         propConfig *config.FeatureProperties, relationsConfig []config.Relation,
@@ -7957,7 +7959,10 @@ func (dc *DatasourceCommon) SelectColumns(table *Table, axisOrder domain.AxisOrd
         case table.Schema != nil:<span class="cov6" title="122">
                 // select all columns according to the table schema
                 for _, field := range table.Schema.Fields </span><span class="cov9" title="2606">{
-                        if field.Name != table.GeometryColumnName &amp;&amp; !field.ExcludeRelationFromSelect() </span><span class="cov9" title="2486">{
+                        if field.FeatureRelation != nil &amp;&amp; field.FeatureRelation.IsDerivedFromConfig </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov9" title="2606">if field.Name != table.GeometryColumnName </span><span class="cov9" title="2486">{
                                 columns.Set(field.Name, struct{}{})
                         }</span>
                 }
@@ -11537,7 +11542,7 @@ type FeatureRelation struct {
         // The true relation can point to multiple features, false when it points to a single feature.
         IsArray bool
 
-        // True when the relation is configured in based on this application's config file, false when configured in the datasource.
+        // True when the relation is configured based on this application's config file, false when configured in the datasource.
         IsDerivedFromConfig bool
 }
 
@@ -11788,10 +11793,6 @@ type Field struct {
         IsFid                  bool
         IsExternalFid          bool
 }
-
-func (f Field) ExcludeRelationFromSelect() bool <span class="cov8" title="2486">{
-        return f.FeatureRelation != nil &amp;&amp; f.FeatureRelation.IsDerivedFromConfig
-}</span>
 
 // TypeFormat type and optional format according to JSON schema (https://json-schema.org/).
 type TypeFormat struct {
@@ -13347,7 +13348,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="707">{
+                <span class="cov8" title="307">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov9" title="689">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="307">result[collectionID] = filters</span>
@@ -13526,7 +13527,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="79">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="939">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="932">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13858,7 +13859,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="142">{
-        for param := range fc.params </span><span class="cov8" title="326">{
+        for param := range fc.params </span><span class="cov8" title="327">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="28">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -13913,7 +13914,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="27">{
-        for param := range f.params </span><span class="cov5" title="33">{
+        for param := range f.params </span><span class="cov5" title="34">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -14035,7 +14036,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="138">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="449">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="448">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -15893,11 +15894,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1068">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="552">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1102">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="547">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="516">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="555">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
