@@ -267,7 +267,7 @@
 				
 				<option value="file105">github.com/PDOK/gokoala/internal/ogc/processes/main.go (60.0%)</option>
 				
-				<option value="file106">github.com/PDOK/gokoala/internal/ogc/setup.go (70.8%)</option>
+				<option value="file106">github.com/PDOK/gokoala/internal/ogc/setup.go (73.9%)</option>
 				
 				<option value="file107">github.com/PDOK/gokoala/internal/ogc/styles/main.go (88.2%)</option>
 				
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="766">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="767">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -3851,12 +3851,12 @@ func (e *Engine) ParseTemplate(key TemplateKey) <span class="cov7" title="398">{
 // RenderTemplates renders both HTML and non-HTML templates depending on the format given in the TemplateKey.
 // This method also performs OpenAPI validation of the rendered template, therefore we also need the URL path.
 // The rendered templates are stored in the engine for future serving using ServePage.
-func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov7" title="230">{
+func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov7" title="229">{
         e.renderTemplates(urlPath, nil, breadcrumbs, true, keys...)
 }</span>
 
 // RenderTemplatesWithParams renders both HTML and non-HTML templates depending on the format given in the TemplateKey.
-func (e *Engine) RenderTemplatesWithParams(urlPath string, params any, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov8" title="1100">{
+func (e *Engine) RenderTemplatesWithParams(urlPath string, params any, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov8" title="1101">{
         e.renderTemplates(urlPath, params, breadcrumbs, true, keys...)
 }</span>
 
@@ -6403,11 +6403,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="496">for _, q := range cl.queryables </span><span class="cov8" title="916">{
+        <span class="cov7" title="496">for _, q := range cl.queryables </span><span class="cov8" title="906">{
                 if name == q.Name </span><span class="cov7" title="364">{
                         return true
                 }</span>
-                <span class="cov7" title="552">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="542">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7310,7 +7310,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="79">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="130">{
+        for _, q := range l.queryables </span><span class="cov8" title="151">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="78">{
                         geomColumn = q.Name
                         break</span>
@@ -7656,7 +7656,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="76">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="132">{
+        for _, q := range l.queryables </span><span class="cov8" title="128">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="75">{
                         geomColumn = q.Name
                         break</span>
@@ -7838,7 +7838,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov3" title="7">{
+        for _, q := range l.queryables </span><span class="cov4" title="10">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -9869,17 +9869,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="210">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="119">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="71">{
+        if !ok </span><span class="cov8" title="73">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="69">c.cache.Add(query, stmt)
+                <span class="cov8" title="71">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -12406,23 +12406,22 @@ func newHTMLFeatures(e *engine.Engine, projJSONBySRID map[int]string) *htmlFeatu
 
         return &amp;htmlFeatures{
                 engine:         e,
-                projJSONBySRID: convertProjJSONBySRIDtoString(projJSONBySRID),
+                projJSONBySRID: ConvertProjJSONBySRIDtoString(projJSONBySRID),
         }
 }</span>
 
-func convertProjJSONBySRIDtoString(projJSONBySRID map[int]string) string <span class="cov8" title="199">{
+func ConvertProjJSONBySRIDtoString(projJSONBySRID map[int]string) string <span class="cov8" title="200">{
         projJSONRaw := make(map[int]json.RawMessage)
-        for key, projJSON := range projJSONBySRID </span><span class="cov9" title="452">{
+        for key, projJSON := range projJSONBySRID </span><span class="cov9" title="456">{
                 projJSONRaw[key] = json.RawMessage(projJSON)
         }</span>
 
-        <span class="cov8" title="199">projJSON, err := json.Marshal(projJSONRaw)
+        <span class="cov8" title="200">projJSON, err := json.Marshal(projJSONRaw)
         if err != nil </span><span class="cov0" title="0">{
                 return ""
         }</span>
 
-        <span class="cov8" title="199">return string(projJSON)</span>
-
+        <span class="cov8" title="200">return string(projJSON)</span>
 }
 
 // featureCollectionPage enriched FeatureCollection for HTML representation.
@@ -13406,7 +13405,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="313">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="802">{
+                <span class="cov8" title="313">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="834">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="313">result[collectionID] = filters</span>
@@ -13585,7 +13584,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="83">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1081">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1106">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13917,7 +13916,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="149">{
-        for param := range fc.params </span><span class="cov8" title="349">{
+        for param := range fc.params </span><span class="cov8" title="350">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="28">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14100,7 +14099,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="145">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="497">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="496">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -15688,8 +15687,12 @@ type Search struct {
         json *jsonSearchResults
 }
 
+type searchPage struct {
+        ProjJSON string
+}
+
 func NewSearch(e *engine.Engine, datasources map[features.DatasourceKey]ds.Datasource,
-        axisOrderBySRID map[int]fd.AxisOrder, rewritesFile, synonymsFile string, maxSynonyms int) (*Search, error) <span class="cov1" title="1">{
+        projJSONBySRID map[int]string, rewritesFile, synonymsFile string, maxSynonyms int) (*Search, error) <span class="cov1" title="1">{
 
         if synonymsFile == "" </span><span class="cov0" title="0">{
                 return nil, errors.New("synonyms.csv file not configured, this is required for features search")
@@ -15710,13 +15713,16 @@ func NewSearch(e *engine.Engine, datasources map[features.DatasourceKey]ds.Datas
         <span class="cov1" title="1">s := &amp;Search{
                 engine:          e,
                 datasource:      searchDS,
-                axisOrderBySRID: axisOrderBySRID,
+                axisOrderBySRID: features.GetAxisOrderBySRID(projJSONBySRID),
                 json:            newJSONSearchResults(e),
                 queryExpansion:  queryExpansion,
         }
         e.Router.Get(searchPath, s.Search())
 
-        e.RenderTemplates(searchPath,
+        e.RenderTemplatesWithParams(searchPath,
+                searchPage{
+                        ProjJSON: features.ConvertProjJSONBySRIDtoString(projJSONBySRID),
+                },
                 []engine.Breadcrumb{{Name: "Search", Path: "search"}},
                 engine.NewTemplateKey(templatesDir+searchHTML))
 
@@ -15958,11 +15964,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1111">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="589">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1022">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="530">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="522">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="492">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16287,11 +16293,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="105">{
+        for param := range query </span><span class="cov10" title="104">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
@@ -16518,8 +16524,7 @@ func SetupBuildingBlocks(engine *engine.Engine, rewritesFile, synonymsFile strin
                 fs := engine.Config.OgcAPI.FeaturesSearch
                 ds := features.CreateDatasources(config.NewSearchConfig(fs), engine.RegisterShutdownHook)
                 projInfoMap := features.GetProjJSONBySRID(ds)
-                ao := features.GetAxisOrderBySRID(projInfoMap)
-                _, err := features_search.NewSearch(engine, ds, ao, rewritesFile, synonymsFile, fs.SearchSettings.MaxSynonyms)
+                _, err := features_search.NewSearch(engine, ds, projInfoMap, rewritesFile, synonymsFile, fs.SearchSettings.MaxSynonyms)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
