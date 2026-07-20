@@ -1705,7 +1705,7 @@ func validateFeatureCollections(collections []FeaturesCollection) error <span cl
                                 "field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
                 }</span>
                 <span class="cov7" title="390">if collection.Filters.Properties != nil </span><span class="cov6" title="107">{
-                        for _, pf := range collection.Filters.Properties </span><span class="cov8" title="452">{
+                        for _, pf := range collection.Filters.Properties </span><span class="cov8" title="458">{
                                 if pf.AllowedValues != nil &amp;&amp; *pf.DeriveAllowedValuesFromDatasource </span><span class="cov0" title="0">{
                                         errMessages = append(errMessages, fmt.Sprintf("validation failed for queryable '%s'; "+
                                                 "field 'AllowedValues' and field 'DeriveAllowedValuesFromDatasource' are mutually exclusive\n", pf.Name))
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="763">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5163,7 +5163,7 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
 func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="3536">{
         return combineFuncMaps(GlobalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
-                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="31852">{
+                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="31862">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
 
@@ -6409,11 +6409,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="497">for _, q := range cl.queryables </span><span class="cov8" title="929">{
+        <span class="cov7" title="497">for _, q := range cl.queryables </span><span class="cov8" title="925">{
                 if name == q.Name </span><span class="cov7" title="365">{
                         return true
                 }</span>
-                <span class="cov7" title="564">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="560">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7321,7 +7321,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="80">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="129">{
+        for _, q := range l.queryables </span><span class="cov8" title="120">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="79">{
                         geomColumn = q.Name
                         break</span>
@@ -7673,7 +7673,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="76">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="125">{
+        for _, q := range l.queryables </span><span class="cov8" title="127">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="75">{
                         geomColumn = q.Name
                         break</span>
@@ -7857,7 +7857,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="12">{
+        for _, q := range l.queryables </span><span class="cov5" title="15">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -7922,16 +7922,16 @@ type Table struct {
 }
 
 // Field returns the field with the given name from the table's schema.
-func (t *Table) Field(queryable config.Queryable) (domain.Field, error) <span class="cov7" title="540">{
+func (t *Table) Field(queryable config.Queryable) (domain.Field, error) <span class="cov7" title="545">{
         if queryable.Name == "" </span><span class="cov0" title="0">{
                 return domain.Field{}, errors.New("no column name specified")
         }</span>
-        <span class="cov7" title="540">for _, field := range t.Schema.Fields </span><span class="cov10" title="3828">{
-                if field.Name == queryable.Name </span><span class="cov7" title="540">{
-                        if field.Description == "" </span><span class="cov7" title="536">{
+        <span class="cov7" title="545">for _, field := range t.Schema.Fields </span><span class="cov10" title="3873">{
+                if field.Name == queryable.Name </span><span class="cov7" title="545">{
+                        if field.Description == "" </span><span class="cov7" title="541">{
                                 field.Description = queryable.Description
                         }</span>
-                        <span class="cov7" title="540">return field, nil</span>
+                        <span class="cov7" title="545">return field, nil</span>
                 }
         }
         <span class="cov0" title="0">return domain.Field{}, fmt.Errorf("queryable field '%s' not found in datastore schema", queryable.Name)</span>
@@ -8050,7 +8050,9 @@ func PropertyFiltersToSQL(pf map[string]string, symbol string) (sql string, name
                 for k, v := range pf </span><span class="cov4" title="19">{
                         position++
                         namedParam := fmt.Sprintf("pf%d", position)
-                        if strings.Contains(v, datasources.Wildcard) </span><span class="cov1" title="2">{
+                        if strings.Contains(v, domain.PropertyFilterWildcard) </span><span class="cov1" title="2">{
+                                // replace wildcard with %, as this is the wildcard used in SQL.
+                                v = strings.ReplaceAll(v, domain.PropertyFilterWildcard, domain.Wildcard)
                                 fmt.Fprintf(&amp;sqlBuilder, " and \"%s\" like %s%s", k, symbol, namedParam)
                         }</span> else<span class="cov4" title="17"> {
                                 fmt.Fprintf(&amp;sqlBuilder, " and \"%s\" = %s%s", k, symbol, namedParam)
@@ -8471,7 +8473,7 @@ func assertIndexesExistsForTable(defaultSpatialBtreeColumns string, collection c
         }
 
         // assert the column for each queryable is indexed.
-        <span class="cov8" title="283">for _, propertyFilter := range collection.Filters.Properties </span><span class="cov8" title="331">{
+        <span class="cov8" title="283">for _, propertyFilter := range collection.Filters.Properties </span><span class="cov8" title="336">{
                 if err := assertIndexExists(table.Name, db, propertyFilter.Name, false, true); err != nil &amp;&amp; *propertyFilter.IndexRequired </span><span class="cov0" title="0">{
                         return fmt.Errorf("%w. To disable this check set 'indexRequired' to 'false'", err)
                 }</span>
@@ -8480,7 +8482,7 @@ func assertIndexesExistsForTable(defaultSpatialBtreeColumns string, collection c
         <span class="cov8" title="283">return nil</span>
 }
 
-func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool, containsMatch bool) error <span class="cov9" title="708">{
+func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool, containsMatch bool) error <span class="cov9" title="713">{
         query := fmt.Sprintf(`
 select group_concat(info.name) as indexed_columns
 from pragma_index_list('%s') as list,
@@ -8491,8 +8493,8 @@ group by list.name`, tableName)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to read indexes from table '%s'", tableName)
         }</span>
-        <span class="cov9" title="708">exists := false
-        for rows.Next() </span><span class="cov10" title="1272">{
+        <span class="cov9" title="713">exists := false
+        for rows.Next() </span><span class="cov10" title="1282">{
                 var indexedColumns string
                 _ = rows.Scan(&amp;indexedColumns)
                 switch </span>{
@@ -8504,8 +8506,8 @@ group by list.name`, tableName)
                         exists = true</span>
                 }
         }
-        <span class="cov9" title="708">defer rows.Close()
-        if !exists </span><span class="cov7" title="259">{
+        <span class="cov9" title="713">defer rows.Close()
+        if !exists </span><span class="cov8" title="264">{
                 return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
                         columns, tableName)
         }</span>
@@ -9631,7 +9633,7 @@ func readQueryables(featTableByCollection map[string]*common.Table,
                         continue</span>
                 }
 
-                <span class="cov6" title="283">for _, queryable := range collection.Filters.Properties </span><span class="cov6" title="331">{
+                <span class="cov6" title="283">for _, queryable := range collection.Filters.Properties </span><span class="cov6" title="336">{
                         field, err := featTable.Field(queryable)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, err
@@ -9639,13 +9641,13 @@ func readQueryables(featTableByCollection map[string]*common.Table,
 
                         // the result should contain ALL configured queryables, with or without allowed values.
                         // when available, allowed values can be either static (from YAML config) or derived from the geopackage
-                        <span class="cov6" title="331">result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field}
+                        <span class="cov6" title="336">result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field}
                         if queryable.AllowedValues != nil </span><span class="cov2" title="3">{
                                 result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field, AllowedValues: queryable.AllowedValues}
 
                                 continue</span>
                         }
-                        <span class="cov6" title="328">if *queryable.DeriveAllowedValuesFromDatasource </span><span class="cov2" title="6">{
+                        <span class="cov6" title="333">if *queryable.DeriveAllowedValuesFromDatasource </span><span class="cov2" title="6">{
                                 if !*queryable.IndexRequired </span><span class="cov2" title="6">{
                                         log.Printf("Warning: index is disabled for column %s, deriving allowed values "+
                                                 "from may take a long time. Index on this column is recommended", queryable.Name)
@@ -9830,12 +9832,12 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="7">{
 }
 
 // Before callback prior to execution of the given SQL query.
-func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="2352">{
+func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="2357">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
 // After callback once execution of the given SQL query is done.
-func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="2352">{
+func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="2357">{
         start := ctx.Value(sqlContextKey).(time.Time)
         timeSpent := time.Since(start)
         if s.LogSQL </span><span class="cov1" title="1">{
@@ -9843,7 +9845,7 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.
                 log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
 
-        <span class="cov10" title="2352">return ctx, nil</span>
+        <span class="cov10" title="2357">return ctx, nil</span>
 }
 
 // replaceBindVars replaces '?' bind vars with actual values to log a complete query (best effort).
@@ -11568,13 +11570,18 @@ func (p *FeatureProperties) moveKeyBeforePrefix(key string, keyPrefix string) <s
 		
 		<pre class="file" id="file78" style="display: none">package domain
 
+const (
+        PropertyFilterWildcard = "*" // used as wildcard in OAF part 1
+        Wildcard               = "%" // used as wildcard in CQL and SQL
+)
+
 // Queryables one or more QueryableWithAllowedValues indexed by queryable name.
 type Queryables map[string]QueryableWithAllowedValues
 
 // Fields flatten queryables to a slice of fields.
 func (q Queryables) Fields() []Field <span class="cov7" title="111">{
         result := make([]Field, 0, len(q))
-        for _, v := range q </span><span class="cov10" title="781">{
+        for _, v := range q </span><span class="cov10" title="786">{
                 result = append(result, v.Field)
         }</span>
         <span class="cov7" title="111">return result</span>
@@ -11875,13 +11882,13 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="20033">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="20058">{
         normalizedType := f.normalizeType()
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov6" title="556">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="15659">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="15684">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1510">
                 return TypeFormat{Type: "integer"}</span>
@@ -11933,7 +11940,7 @@ func (f Field) IsNumeric() bool <span class="cov1" title="1">{
                 t == "float" || t == "double" || t == "doubleprecision" || t == "numeric" || t == "decimal"
 }</span>
 
-func (f Field) normalizeType() string <span class="cov9" title="20034">{
+func (f Field) normalizeType() string <span class="cov9" title="20059">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
@@ -11942,13 +11949,13 @@ func (f Field) normalizeType() string <span class="cov9" title="20034">{
         return prefixBeforeParenthesis(normalizedType)
 }</span>
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="20034">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="20059">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="20032">return s</span>
+        <span class="cov9" title="20057">return s</span>
 }
 </pre>
 		
@@ -13414,19 +13421,19 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                         continue</span>
                 }
                 <span class="cov8" title="314">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
-                for _, queryable := range queryables </span><span class="cov9" title="765">{
+                for _, queryable := range queryables </span><span class="cov9" title="770">{
                         if queryable.IsPrimaryGeometry </span><span class="cov8" title="313">{
                                 // no need to expose geometry as a property filter (but can be used in CQL)
                                 continue</span>
                         }
-                        <span class="cov9" title="452">filters = append(filters, OpenAPIPropertyFilter{
+                        <span class="cov9" title="457">filters = append(filters, OpenAPIPropertyFilter{
                                 Name:          queryable.Name,
                                 Description:   queryable.Description,
                                 DataType:      queryable.ToTypeFormat().Type,
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="314">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="827">{
+                <span class="cov8" title="314">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="873">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="314">result[collectionID] = filters</span>
@@ -13605,7 +13612,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="84">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1060">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1109">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13781,7 +13788,6 @@ import (
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
         "github.com/PDOK/gokoala/internal/engine/util"
-        "github.com/PDOK/gokoala/internal/ogc/features/datasources"
         d "github.com/PDOK/gokoala/internal/ogc/features/domain"
         "github.com/twpayne/go-geom"
 )
@@ -13802,7 +13808,6 @@ const (
         cqlJSON = "cql2-json"
 
         propertyFilterMaxLength = 512
-        propertyFilterWildcard  = "*"
 
         intervalSeparator   = "/"
         intervalHalfBounded = ".."
@@ -14120,27 +14125,25 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="146">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="507">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="508">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("property filter %s is too large, "+
                                         "value is limited to %d characters", name, propertyFilterMaxLength)
                         }</span>
-                        <span class="cov5" title="23">if strings.Contains(pf, datasources.Wildcard) </span><span class="cov1" title="1">{
+                        <span class="cov5" title="23">if strings.Contains(pf, d.Wildcard) </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("property filter %s contains a '%s' symbol, which suggest "+
                                         "you want to apply a wildcard filter. The correct wildcard symbol in OGC APIs is '%s'",
-                                        name, datasources.Wildcard, propertyFilterWildcard)
+                                        name, d.Wildcard, d.PropertyFilterWildcard)
                         }</span>
-                        <span class="cov5" title="22">if strings.Contains(pf, propertyFilterWildcard) </span><span class="cov2" title="3">{
+                        <span class="cov5" title="22">if strings.Contains(pf, d.PropertyFilterWildcard) </span><span class="cov2" title="3">{
                                 // In case CQL advanced comparison operators (LIKE operator) are enabled, wildcard filtering is allowed.
                                 // Otherwise, it's not.
                                 if !cqlConfig.IsEnabled() || !cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="1">{
                                         return nil, fmt.Errorf("property filter %s contains a wildcard (%s), "+
-                                                "wildcard filtering is not allowed", name, propertyFilterWildcard)
+                                                "wildcard filtering is not allowed", name, d.PropertyFilterWildcard)
                                 }</span>
-                                // replace wildcard with %, as this is the wildcard used in SQL.
-                                <span class="cov1" title="2">pf = strings.ReplaceAll(pf, propertyFilterWildcard, datasources.Wildcard)</span>
                         }
                         <span class="cov5" title="21">propertyFilters[name] = pf</span>
                 }
@@ -15985,11 +15988,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1163">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="617">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1119">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="607">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="546">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="512">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
