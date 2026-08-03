@@ -2865,7 +2865,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1055">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2888,7 +2888,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="772">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5163,7 +5163,7 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
 func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="3608">{
         return combineFuncMaps(GlobalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
-                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="32762">{
+                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="32750">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
 
@@ -6409,11 +6409,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="991">{
+        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="1006">{
                 if name == q.Name </span><span class="cov7" title="371">{
                         return true
                 }</span>
-                <span class="cov7" title="620">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="635">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7321,7 +7321,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="124">{
+        for _, q := range l.queryables </span><span class="cov8" title="152">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7673,7 +7673,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="136">{
+        for _, q := range l.queryables </span><span class="cov8" title="148">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -9890,17 +9890,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="220">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="122">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="74">{
+        if !ok </span><span class="cov8" title="76">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="72">c.cache.Add(query, stmt)
+                <span class="cov8" title="74">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -13437,7 +13437,7 @@ func rebuildOpenAPI(e *engine.Engine, queryablesByCollection map[string]domain.Q
         })
 }</span>
 
-func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[string][]OpenAPIPropertyFilter <span class="cov7" title="210">{
+func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[string][]OpenAPIPropertyFilter <span class="cov8" title="210">{
         result := make(map[string][]OpenAPIPropertyFilter)
         for collectionID, queryables := range queryablesByCollection </span><span class="cov8" title="336">{
                 if len(queryables) == 0 </span><span class="cov4" title="10">{
@@ -13456,13 +13456,13 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="326">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="978">{
+                <span class="cov8" title="326">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="966">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="326">result[collectionID] = filters</span>
         }
 
-        <span class="cov7" title="210">return result</span>
+        <span class="cov8" title="210">return result</span>
 }
 </pre>
 		
@@ -13635,7 +13635,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov6" title="92">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1295">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1246">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14148,7 +14148,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="154">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="559">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="560">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="24">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -16011,11 +16011,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1186">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="626">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1047">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="542">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="560">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="505">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
