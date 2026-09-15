@@ -75,7 +75,7 @@
 				
 				<option value="file9">github.com/PDOK/gokoala/config/ogcapi_features.go (78.7%)</option>
 				
-				<option value="file10">github.com/PDOK/gokoala/config/ogcapi_features_collection.go (72.7%)</option>
+				<option value="file10">github.com/PDOK/gokoala/config/ogcapi_features_collection.go (83.3%)</option>
 				
 				<option value="file11">github.com/PDOK/gokoala/config/ogcapi_features_datasources.go (83.3%)</option>
 				
@@ -233,7 +233,7 @@
 				
 				<option value="file88">github.com/PDOK/gokoala/internal/ogc/features/proj/proj.go (100.0%)</option>
 				
-				<option value="file89">github.com/PDOK/gokoala/internal/ogc/features/queryables.go (75.0%)</option>
+				<option value="file89">github.com/PDOK/gokoala/internal/ogc/features/queryables.go (81.2%)</option>
 				
 				<option value="file90">github.com/PDOK/gokoala/internal/ogc/features/schema.go (79.3%)</option>
 				
@@ -997,7 +997,7 @@ func (c *Config) UnmarshalJSON(b []byte) error <span class="cov0" title="0">{
         return yaml.Unmarshal(b, c)
 }</span>
 
-func (c *Config) CookieMaxAge() int <span class="cov10" title="1265">{
+func (c *Config) CookieMaxAge() int <span class="cov10" title="1495">{
         return CookieMaxAge
 }</span>
 
@@ -1092,7 +1092,7 @@ func setDefaults(config *Config) error <span class="cov8" title="305">{
         }</span>
 
         // custom default logic
-        <span class="cov8" title="305">if len(config.AvailableLanguages) == 0 </span><span class="cov8" title="293">{
+        <span class="cov8" title="305">if len(config.AvailableLanguages) == 0 </span><span class="cov7" title="293">{
                 config.AvailableLanguages = append(config.AvailableLanguages, Language{language.Dutch}) // default to Dutch only
         }</span>
         <span class="cov8" title="305">if config.OgcAPI.Tiles != nil </span><span class="cov6" title="62">{
@@ -1142,7 +1142,7 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="302">{
                         !isExistingLocalDir(*config.Resources.Directory) </span><span class="cov0" title="0">{
                         return errors.New("resources.directory should be an existing directory: " + *config.Resources.Directory)
                 }</span>
-        } else<span class="cov8" title="283"> if err := validateConfiguredResources(config); err != nil </span><span class="cov0" title="0">{
+        } else<span class="cov7" title="283"> if err := validateConfiguredResources(config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov8" title="302">if config.OgcAPI.Styles != nil &amp;&amp; !isExistingLocalDir(config.OgcAPI.Styles.StylesDir) </span><span class="cov0" title="0">{
@@ -1153,17 +1153,17 @@ func validateLocalPaths(config *Config) error <span class="cov8" title="302">{
 }
 
 // make sure resources dir/url is configured when config contains references to files like thumbnails or legends.
-func validateConfiguredResources(config *Config) error <span class="cov8" title="283">{
+func validateConfiguredResources(config *Config) error <span class="cov7" title="283">{
         if config.Thumbnail != nil &amp;&amp; !strings.Contains(*config.Thumbnail, "/") </span><span class="cov0" title="0">{
                 return errors.New("when resources.directory is not set the thumbnail should contain a full path or URL to an image")
         }</span>
-        <span class="cov8" title="283">for _, coll := range config.AllCollections() </span><span class="cov8" title="479">{
+        <span class="cov7" title="283">for _, coll := range config.AllCollections() </span><span class="cov8" title="479">{
                 if coll.GetMetadata() != nil &amp;&amp; coll.GetMetadata().Thumbnail != nil &amp;&amp;
                         !strings.Contains(*coll.GetMetadata().Thumbnail, "/") </span><span class="cov0" title="0">{
                         return fmt.Errorf("thumbnail for collection %s cannot be used when 'resources' isn't specified", coll.GetID())
                 }</span>
         }
-        <span class="cov8" title="283">if config.OgcAPI.Styles != nil </span><span class="cov5" title="44">{
+        <span class="cov7" title="283">if config.OgcAPI.Styles != nil </span><span class="cov5" title="44">{
                 for _, style := range config.OgcAPI.Styles.SupportedStyles </span><span class="cov5" title="44">{
                         if style.Thumbnail != nil </span><span class="cov0" title="0">{
                                 return fmt.Errorf("thumbnail for style %s option cannot be used when 'resources' isn't specified", style.ID)
@@ -1174,7 +1174,7 @@ func validateConfiguredResources(config *Config) error <span class="cov8" title=
                 }
         }
 
-        <span class="cov8" title="283">return nil</span>
+        <span class="cov7" title="283">return nil</span>
 }
 
 func isExistingLocalDir(path string) bool <span class="cov6" title="71">{
@@ -1588,19 +1588,19 @@ func (oaf *OgcAPIFeatures) CollectionSRS(collectionID string) []string <span cla
 
 // SupportsPart3 true when OGC API supports Part 3 is supported, this depends on whether any of the collections supports CQL.
 func (oaf *OgcAPIFeatures) SupportsPart3() bool <span class="cov5" title="66">{
-        for _, coll := range oaf.Collections </span><span class="cov5" title="81">{
+        for _, coll := range oaf.Collections </span><span class="cov5" title="78">{
                 cql := coll.Filters.CQL
-                if cql.IsEnabled() </span><span class="cov4" title="30">{
+                if cql.IsEnabled() </span><span class="cov4" title="33">{
                         return true
                 }</span>
         }
-        <span class="cov5" title="36">return false</span>
+        <span class="cov4" title="33">return false</span>
 }
 
 // SupportsAdvancedComparisonOperators true when advanced comparison operators are enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsAdvancedComparisonOperators() bool <span class="cov4" title="20">{
-        for _, coll := range oaf.Collections </span><span class="cov4" title="20">{
-                if coll.Filters.CQL.EnableAdvancedComparisonOperators </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsAdvancedComparisonOperators() bool <span class="cov4" title="22">{
+        for _, coll := range oaf.Collections </span><span class="cov4" title="22">{
+                if coll.Filters.CQL.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov4" title="22">{
                         return true
                 }</span>
         }
@@ -1608,9 +1608,9 @@ func (oaf *OgcAPIFeatures) SupportsAdvancedComparisonOperators() bool <span clas
 }
 
 // SupportsCaseInsensitiveComparison true when case-insensitive comparison is enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsCaseInsensitiveComparison() bool <span class="cov4" title="20">{
-        for _, coll := range oaf.Collections </span><span class="cov4" title="20">{
-                if coll.Filters.CQL.EnableCaseInsensitiveComparison </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsCaseInsensitiveComparison() bool <span class="cov4" title="22">{
+        for _, coll := range oaf.Collections </span><span class="cov4" title="22">{
+                if coll.Filters.CQL.IsCaseInsensitiveComparisonEnabled() </span><span class="cov4" title="22">{
                         return true
                 }</span>
         }
@@ -1618,9 +1618,9 @@ func (oaf *OgcAPIFeatures) SupportsCaseInsensitiveComparison() bool <span class=
 }
 
 // SupportsAccentInsensitiveComparison true when accent/diacritics-insensitive comparison is enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsAccentInsensitiveComparison() bool <span class="cov4" title="20">{
-        for _, coll := range oaf.Collections </span><span class="cov4" title="20">{
-                if coll.Filters.CQL.EnableAccentInsensitiveComparison </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsAccentInsensitiveComparison() bool <span class="cov4" title="22">{
+        for _, coll := range oaf.Collections </span><span class="cov4" title="22">{
+                if coll.Filters.CQL.IsAccentInsensitiveComparisonEnabled() </span><span class="cov4" title="22">{
                         return true
                 }</span>
         }
@@ -1628,12 +1628,12 @@ func (oaf *OgcAPIFeatures) SupportsAccentInsensitiveComparison() bool <span clas
 }
 
 // SupportsBasicSpatialFunctions true when basic spatial functions are enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctions() bool <span class="cov4" title="20">{
-        if oaf.SupportsSpatialFunctions() || oaf.SupportsBasicSpatialFunctionsPlus() </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctions() bool <span class="cov4" title="22">{
+        if oaf.SupportsSpatialFunctions() || oaf.SupportsBasicSpatialFunctionsPlus() </span><span class="cov4" title="22">{
                 return true
         }</span>
         <span class="cov0" title="0">for _, coll := range oaf.Collections </span><span class="cov0" title="0">{
-                if coll.Filters.CQL.EnableBasicSpatialFunctions </span><span class="cov0" title="0">{
+                if coll.Filters.CQL.IsBasicSpatialFunctionsEnabled() </span><span class="cov0" title="0">{
                         return true
                 }</span>
         }
@@ -1641,12 +1641,12 @@ func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctions() bool <span class="cov
 }
 
 // SupportsBasicSpatialFunctionsPlus true when basic spatial functions plus (S_INTERSECTS on all geometry types) are enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctionsPlus() bool <span class="cov4" title="20">{
-        if oaf.SupportsSpatialFunctions() </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctionsPlus() bool <span class="cov4" title="22">{
+        if oaf.SupportsSpatialFunctions() </span><span class="cov4" title="22">{
                 return true
         }</span>
         <span class="cov0" title="0">for _, coll := range oaf.Collections </span><span class="cov0" title="0">{
-                if coll.Filters.CQL.EnableBasicSpatialFunctionsPlus </span><span class="cov0" title="0">{
+                if coll.Filters.CQL.IsBasicSpatialFunctionsPlusEnabled() </span><span class="cov0" title="0">{
                         return true
                 }</span>
         }
@@ -1654,9 +1654,9 @@ func (oaf *OgcAPIFeatures) SupportsBasicSpatialFunctionsPlus() bool <span class=
 }
 
 // SupportsSpatialFunctions true when ALL spatial operators are enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsSpatialFunctions() bool <span class="cov5" title="60">{
-        for _, coll := range oaf.Collections </span><span class="cov5" title="60">{
-                if coll.Filters.CQL.EnableSpatialFunctions </span><span class="cov5" title="60">{
+func (oaf *OgcAPIFeatures) SupportsSpatialFunctions() bool <span class="cov5" title="66">{
+        for _, coll := range oaf.Collections </span><span class="cov5" title="66">{
+                if coll.Filters.CQL.IsSpatialFunctionsEnabled() </span><span class="cov5" title="66">{
                         return true
                 }</span>
         }
@@ -1664,9 +1664,9 @@ func (oaf *OgcAPIFeatures) SupportsSpatialFunctions() bool <span class="cov5" ti
 }
 
 // SupportsTemporalFunctions true when temporal operators are enabled for at least one collection.
-func (oaf *OgcAPIFeatures) SupportsTemporalFunctions() bool <span class="cov4" title="20">{
-        for _, coll := range oaf.Collections </span><span class="cov4" title="20">{
-                if coll.Filters.CQL.EnableTemporalFunctions </span><span class="cov4" title="20">{
+func (oaf *OgcAPIFeatures) SupportsTemporalFunctions() bool <span class="cov4" title="22">{
+        for _, coll := range oaf.Collections </span><span class="cov4" title="22">{
+                if coll.Filters.CQL.IsTemporalFunctionsEnabled() </span><span class="cov4" title="22">{
                         return true
                 }</span>
         }
@@ -1770,11 +1770,11 @@ type FeaturesCollection struct {
         Web *WebConfig `yaml:"web,omitempty" json:"web,omitempty"`
 }
 
-func (cf FeaturesCollection) GetID() string <span class="cov10" title="28811">{
+func (cf FeaturesCollection) GetID() string <span class="cov10" title="29100">{
         return cf.ID
 }</span>
 
-func (cf FeaturesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov9" title="13320">{
+func (cf FeaturesCollection) GetMetadata() *GeoSpatialCollectionMetadata <span class="cov9" title="14113">{
         return cf.Metadata
 }</span>
 
@@ -1792,12 +1792,12 @@ func (cf FeaturesCollection) Merge(other GeoSpatialCollection) GeoSpatialCollect
         return cf
 }</span>
 
-func (cf FeaturesCollection) HasSpecificOrder() bool <span class="cov6" title="438">{
-        if cf.FeatureProperties != nil &amp;&amp; cf.PropertiesInSpecificOrder != nil </span><span class="cov2" title="4">{
+func (cf FeaturesCollection) HasSpecificOrder() bool <span class="cov6" title="663">{
+        if cf.FeatureProperties != nil &amp;&amp; cf.PropertiesInSpecificOrder != nil </span><span class="cov2" title="8">{
                 return *cf.PropertiesInSpecificOrder
         }</span>
 
-        <span class="cov6" title="434">return false</span>
+        <span class="cov6" title="655">return false</span>
 }
 
 // +kubebuilder:object:generate=true
@@ -1958,9 +1958,9 @@ type CQL struct {
         //
         // This setting enables conformance class: http://www.opengis.net/spec/cql2/1.0/req/basic-cql2
         //
-        // +kubebuilder:default=false
+        // +kubebuilder:default=true
         // +optional
-        Enable *bool `yaml:"enable,omitempty" json:"enable,omitempty" default:"false"` // TODO: make true in future, currently serves as feature flag.
+        Enable *bool `yaml:"enable,omitempty" json:"enable,omitempty" default:"true"`
 
         // Allow filtering using advanced operators (LIKE, BETWEEN, IN, IS NULL).
         //
@@ -1968,7 +1968,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableAdvancedComparisonOperators bool `yaml:"enableAdvancedComparisonOperators,omitempty" json:"enableAdvancedComparisonOperators,omitempty" default:"true"`
+        EnableAdvancedComparisonOperators *bool `yaml:"enableAdvancedComparisonOperators,omitempty" json:"enableAdvancedComparisonOperators,omitempty" default:"true"`
 
         // Allow upper/lowercase insensitive filtering (CASEI).
         //
@@ -1976,7 +1976,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableCaseInsensitiveComparison bool `yaml:"enableCaseInsensitiveComparison,omitempty" json:"enableCaseInsensitiveComparison,omitempty" default:"true"`
+        EnableCaseInsensitiveComparison *bool `yaml:"enableCaseInsensitiveComparison,omitempty" json:"enableCaseInsensitiveComparison,omitempty" default:"true"`
 
         // Allow accent- / diacritics-insensitive filtering (ACCENTI).
         //
@@ -1984,7 +1984,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableAccentInsensitiveComparison bool `yaml:"enableAccentInsensitiveComparison,omitempty" json:"enableAccentInsensitiveComparison,omitempty" default:"true"`
+        EnableAccentInsensitiveComparison *bool `yaml:"enableAccentInsensitiveComparison,omitempty" json:"enableAccentInsensitiveComparison,omitempty" default:"true"`
 
         // Allow filtering using spatial intersection (S_INTERSECTS) on two types of geometries: POINT and BBOX.
         //
@@ -1992,7 +1992,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableBasicSpatialFunctions bool `yaml:"enableBasicSpatialFunctions,omitempty" json:"enableBasicSpatialFunctions,omitempty" default:"true"`
+        EnableBasicSpatialFunctions *bool `yaml:"enableBasicSpatialFunctions,omitempty" json:"enableBasicSpatialFunctions,omitempty" default:"true"`
 
         // Allow filtering using spatial intersection (S_INTERSECTS) on all types of geometries: POINT, BBOX, POLYGON,
         // LINESTRING, MULTIPOINT, MULTILINESTRING, MULTIPOLYGON, GEOMETRYCOLLECTION.
@@ -2001,7 +2001,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableBasicSpatialFunctionsPlus bool `yaml:"enableBasicSpatialFunctionsPlus,omitempty" json:"enableBasicSpatialFunctionsPlus,omitempty" default:"true"`
+        EnableBasicSpatialFunctionsPlus *bool `yaml:"enableBasicSpatialFunctionsPlus,omitempty" json:"enableBasicSpatialFunctionsPlus,omitempty" default:"true"`
 
         // Allow filtering using all spatial operators (S_INTERSECTS, S_CONTAINS, S_WITHIN, S_OVERLAPS, S_EQUALS, S_DISJOINT) on all
         // types of geometries: POINT, BBOX, POLYGON, LINESTRING, MULTIPOINT, MULTILINESTRING, MULTIPOLYGON, GEOMETRYCOLLECTION.
@@ -2010,7 +2010,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableSpatialFunctions bool `yaml:"enableSpatialFunctions,omitempty" json:"enableSpatialFunctions,omitempty" default:"true"`
+        EnableSpatialFunctions *bool `yaml:"enableSpatialFunctions,omitempty" json:"enableSpatialFunctions,omitempty" default:"true"`
 
         // Allow filtering using temporal operators (T_AFTER, T_BEFORE, T_DISJOINT, T_EQUALS, T_INTERSECTS, T_CONTAINS,
         // T_DURING, T_FINISHEDBY, T_FINISHES, T_MEETS, T_METBY, T_OVERLAPPEDBY, T_OVERLAPS, T_STARTEDBY, T_STARTS) on
@@ -2020,7 +2020,7 @@ type CQL struct {
         //
         // +kubebuilder:default=true
         // +optional
-        EnableTemporalFunctions bool `yaml:"enableTemporalFunctions,omitempty" json:"enableTemporalFunctions,omitempty" default:"true"`
+        EnableTemporalFunctions *bool `yaml:"enableTemporalFunctions,omitempty" json:"enableTemporalFunctions,omitempty" default:"true"`
 
         // NOTE: Concerning remaining CQL2 conformance classes:
         //
@@ -2030,8 +2030,36 @@ type CQL struct {
         // - Arithmetic expressions are not (yet) supported (no need for currently)
 }
 
-func (c *CQL) IsEnabled() bool <span class="cov7" title="2555">{
+func (c *CQL) IsEnabled() bool <span class="cov7" title="2552">{
         return c.Enable != nil &amp;&amp; *c.Enable
+}</span>
+
+func (c *CQL) IsAdvancedComparisonOperatorsEnabled() bool <span class="cov5" title="165">{
+        return c.EnableAdvancedComparisonOperators != nil &amp;&amp; *c.EnableAdvancedComparisonOperators
+}</span>
+
+func (c *CQL) IsCaseInsensitiveComparisonEnabled() bool <span class="cov4" title="84">{
+        return c.EnableCaseInsensitiveComparison != nil &amp;&amp; *c.EnableCaseInsensitiveComparison
+}</span>
+
+func (c *CQL) IsAccentInsensitiveComparisonEnabled() bool <span class="cov4" title="74">{
+        return c.EnableAccentInsensitiveComparison != nil &amp;&amp; *c.EnableAccentInsensitiveComparison
+}</span>
+
+func (c *CQL) IsBasicSpatialFunctionsEnabled() bool <span class="cov5" title="194">{
+        return c.EnableBasicSpatialFunctions != nil &amp;&amp; *c.EnableBasicSpatialFunctions
+}</span>
+
+func (c *CQL) IsBasicSpatialFunctionsPlusEnabled() bool <span class="cov5" title="190">{
+        return c.EnableBasicSpatialFunctionsPlus != nil &amp;&amp; *c.EnableBasicSpatialFunctionsPlus
+}</span>
+
+func (c *CQL) IsSpatialFunctionsEnabled() bool <span class="cov5" title="264">{
+        return c.EnableSpatialFunctions != nil &amp;&amp; *c.EnableSpatialFunctions
+}</span>
+
+func (c *CQL) IsTemporalFunctionsEnabled() bool <span class="cov5" title="192">{
+        return c.EnableTemporalFunctions != nil &amp;&amp; *c.EnableTemporalFunctions
 }</span>
 
 // +kubebuilder:object:generate=true
@@ -2865,7 +2893,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1047">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2888,7 +2916,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="770">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -3446,12 +3474,12 @@ func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http
         <span class="cov6" title="119">return requestedLanguage</span>
 }
 
-func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span class="cov10" title="2745">{
-        if key.MediaTypeOverwrite != "" </span><span class="cov7" title="467">{
+func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span class="cov10" title="3205">{
+        if key.MediaTypeOverwrite != "" </span><span class="cov8" title="697">{
                 return key.MediaTypeOverwrite
         }</span>
 
-        <span class="cov9" title="2278">return cn.mediaTypesByFormat[key.Format]</span>
+        <span class="cov9" title="2508">return cn.mediaTypesByFormat[key.Format]</span>
 }
 
 func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="283">{
@@ -3838,7 +3866,7 @@ func (e *Engine) RegisterShutdownHook(fn func()) <span class="cov7" title="300">
 // RebuildOpenAPI rebuild the full OpenAPI spec with the newly given parameters.
 // Use only once during bootstrap for specific use cases! For example: when you want to expand a
 // specific part of the OpenAPI spec with data outside the configuration file (e.g. from a database).
-func (e *Engine) RebuildOpenAPI(openAPIParams any) <span class="cov7" title="212">{
+func (e *Engine) RebuildOpenAPI(openAPIParams any) <span class="cov6" title="212">{
         e.OpenAPI = newOpenAPI(e.Config, e.OpenAPI.extraOpenAPIFiles, openAPIParams)
 }</span>
 
@@ -3856,7 +3884,7 @@ func (e *Engine) RenderTemplates(urlPath string, breadcrumbs []Breadcrumb, keys 
 }</span>
 
 // RenderTemplatesWithParams renders both HTML and non-HTML templates depending on the format given in the TemplateKey.
-func (e *Engine) RenderTemplatesWithParams(urlPath string, params any, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov8" title="1145">{
+func (e *Engine) RenderTemplatesWithParams(urlPath string, params any, breadcrumbs []Breadcrumb, keys ...TemplateKey) <span class="cov9" title="1370">{
         e.renderTemplates(urlPath, params, breadcrumbs, true, keys...)
 }</span>
 
@@ -3913,12 +3941,12 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                 validateRequest:  true,
                 validateResponse: true,
         }
-        for _, o := range opt </span><span class="cov8" title="513">{
+        for _, o := range opt </span><span class="cov7" title="513">{
                 o(s)
         }</span>
 
         // validate
-        <span class="cov7" title="228">if s.validateRequest </span><span class="cov6" title="84">{
+        <span class="cov7" title="228">if s.validateRequest </span><span class="cov5" title="84">{
                 if err = e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov2" title="3">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemBadRequest, w, err.Error())
@@ -3929,7 +3957,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
 
         // render output
         <span class="cov7" title="225">switch </span>{
-        case s.templateKey != nil:<span class="cov6" title="84">
+        case s.templateKey != nil:<span class="cov5" title="84">
                 s.output, err = e.Templates.getRenderedTemplate(*s.templateKey)
                 if err != nil </span><span class="cov1" title="2">{
                         log.Printf("%v", err.Error())
@@ -3954,7 +3982,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
         }
 
         // validate
-        <span class="cov7" title="220">if s.validateResponse </span><span class="cov7" title="217">{
+        <span class="cov6" title="220">if s.validateResponse </span><span class="cov6" title="217">{
                 if err := e.OpenAPI.ValidateResponse(s.contentType, s.output, r); err != nil </span><span class="cov0" title="0">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemServerError, w, err.Error())
@@ -3962,7 +3990,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                         return
                 }</span>
         }
-        <span class="cov7" title="220">writeResponse(w, s.contentType, s.output)</span>
+        <span class="cov6" title="220">writeResponse(w, s.contentType, s.output)</span>
 }
 
 // serve options
@@ -3982,8 +4010,8 @@ type serve struct {
 
 type ServeOption func(*serve)
 
-func ServeTemplate(templateKey TemplateKey) ServeOption <span class="cov6" title="87">{
-        return func(s *serve) </span><span class="cov6" title="87">{
+func ServeTemplate(templateKey TemplateKey) ServeOption <span class="cov5" title="87">{
+        return func(s *serve) </span><span class="cov5" title="87">{
                 s.templateKey = &amp;templateKey
         }</span>
 }
@@ -4125,15 +4153,15 @@ func (e *Engine) startServer(name string, address string, shutdownDelay int, rou
         return server.Shutdown(timeoutCtx)</span>
 }
 
-func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="1964">{
-        for _, key := range keys </span><span class="cov10" title="2888">{
+func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Breadcrumb, validate bool, keys ...TemplateKey) <span class="cov9" title="2189">{
+        for _, key := range keys </span><span class="cov10" title="3338">{
                 e.Templates.renderAndSaveTemplate(key, breadcrumbs, params)
 
-                if validate </span><span class="cov9" title="2298">{
+                if validate </span><span class="cov9" title="2748">{
                         // we already perform OpenAPI validation here during startup to catch
                         // issues early on, in addition to runtime OpenAPI response validation
                         // all templates are created in all available languages, hence all are checked
-                        for lang := range e.Templates.localizers </span><span class="cov9" title="2634">{
+                        for lang := range e.Templates.localizers </span><span class="cov9" title="3094">{
                                 key.Language = lang
                                 if err := e.validateStaticResponse(key, urlPath); err != nil </span><span class="cov0" title="0">{
                                         log.Fatal(err)
@@ -4157,7 +4185,7 @@ func removeBody(r *http.Response) <span class="cov1" title="1">{
         r.Header[HeaderContentType] = []string{}
 }</span>
 
-func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <span class="cov9" title="2634">{
+func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <span class="cov9" title="3094">{
         template, _ := e.Templates.getRenderedTemplate(key)
         serverURL := normalizeBaseURL(e.Config.BaseURL.String())
         req, err := http.NewRequest(http.MethodGet, serverURL+urlPath, nil)
@@ -4165,12 +4193,12 @@ func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <
                 return fmt.Errorf("failed to construct request to validate %s "+
                         "template against OpenAPI spec %v", key.Name, err)
         }</span>
-        <span class="cov9" title="2634">err = e.OpenAPI.ValidateResponse(e.CN.formatToMediaType(key), template, req)
+        <span class="cov9" title="3094">err = e.OpenAPI.ValidateResponse(e.CN.formatToMediaType(key), template, req)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("validation of template %s failed: %w", key.Name, err)
         }</span>
 
-        <span class="cov9" title="2634">return nil</span>
+        <span class="cov9" title="3094">return nil</span>
 }
 
 // return response output to client.
@@ -4316,23 +4344,23 @@ func init() <span class="cov3" title="14">{
 
         openapi3filter.RegisterBodyDecoder(MediaTypeHTML,
                 func(body io.Reader, _ http.Header, _ *openapi3.SchemaRef,
-                        _ openapi3filter.EncodingFn) (any, error) </span><span class="cov7" title="1209">{
+                        _ openapi3filter.EncodingFn) (any, error) </span><span class="cov7" title="1439">{
 
                         data, err := io.ReadAll(body)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, errors.New("failed to read response body")
                         }</span>
-                        <span class="cov7" title="1209">if !htmlRegex.Match(data) </span><span class="cov0" title="0">{
+                        <span class="cov7" title="1439">if !htmlRegex.Match(data) </span><span class="cov0" title="0">{
                                 return nil, errors.New("response doesn't contain HTML")
                         }</span>
 
-                        <span class="cov7" title="1209">return string(data), nil</span>
+                        <span class="cov7" title="1439">return string(data), nil</span>
                 })
 
         <span class="cov3" title="14">for _, mediaType := range MediaTypeJSONFamily </span><span class="cov4" title="70">{
                 openapi3filter.RegisterBodyDecoder(mediaType,
                         func(body io.Reader, _ http.Header, _ *openapi3.SchemaRef,
-                                _ openapi3filter.EncodingFn) (any, error) </span><span class="cov6" title="785">{
+                                _ openapi3filter.EncodingFn) (any, error) </span><span class="cov6" title="1015">{
                                 var value any
                                 dec := json.NewDecoder(body)
                                 dec.UseNumber()
@@ -4340,7 +4368,7 @@ func init() <span class="cov3" title="14">{
                                         return nil, errors.New("response doesn't contain valid JSON")
                                 }</span>
 
-                                <span class="cov6" title="785">return value, nil</span>
+                                <span class="cov6" title="1015">return value, nil</span>
                         })
         }
 }
@@ -4511,13 +4539,13 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov5" titl
         <span class="cov5" title="323">return nil</span>
 }
 
-func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov7" title="2880">{
+func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov7" title="3340">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
-        if requestValidationInput != nil </span><span class="cov7" title="2810">{
+        if requestValidationInput != nil </span><span class="cov7" title="3270">{
                 if contentType == "" </span><span class="cov0" title="0">{
                         contentType = MediaTypeJSON
                 }</span>
-                <span class="cov7" title="2810">responseHeaders := http.Header{HeaderContentType: []string{contentType}}
+                <span class="cov7" title="3270">responseHeaders := http.Header{HeaderContentType: []string{contentType}}
                 responseCode := 200
 
                 responseValidationInput := &amp;openapi3filter.ResponseValidationInput{
@@ -4532,10 +4560,10 @@ func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Requ
                 }</span>
         }
 
-        <span class="cov7" title="2880">return nil</span>
+        <span class="cov7" title="3340">return nil</span>
 }
 
-func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov7" title="3221">{
+func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov7" title="3681">{
         route, pathParams, err := o.router.FindRoute(r)
         if err != nil </span><span class="cov4" title="95">{
                 log.Printf("route not found in OpenAPI spec for url %s (host: %s), "+
@@ -4543,14 +4571,14 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
 
                 return nil, err
         }</span>
-        <span class="cov7" title="3126">opts := &amp;openapi3filter.Options{
+        <span class="cov7" title="3586">opts := &amp;openapi3filter.Options{
                 SkipSettingDefaults: true,
         }
         opts.WithCustomSchemaErrorFunc(func(err *openapi3.SchemaError) string </span><span class="cov3" title="16">{
                 return err.Reason
         }</span>)
 
-        <span class="cov7" title="3126">return &amp;openapi3filter.RequestValidationInput{
+        <span class="cov7" title="3586">return &amp;openapi3filter.RequestValidationInput{
                 Request:    r,
                 PathParams: pathParams,
                 Route:      route,
@@ -4568,7 +4596,7 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
 //   - replacing HTTPS scheme with HTTP. Since GoKoala doesn't support HTTPS we always perform
 //     OpenAPI validation against HTTP requests. Note: it's possible to offer GoKoala over HTTPS, but you'll
 //     need to take care of that in your proxy server (or loadbalancer/service mesh/etc) fronting GoKoala.
-func normalizeBaseURL(baseURL string) string <span class="cov7" title="3151">{
+func normalizeBaseURL(baseURL string) string <span class="cov7" title="3611">{
         serverURL, _ := url.Parse(baseURL)
         result := strings.Replace(baseURL, serverURL.Scheme, "http", 1)
         result = strings.Replace(result, serverURL.Path, "", 1)
@@ -4942,7 +4970,7 @@ type TemplateData struct {
 }
 
 // QueryString returns ?=foo=a&amp;bar=b style query string of the current page.
-func (td *TemplateData) QueryString(format string) string <span class="cov7" title="1294">{
+func (td *TemplateData) QueryString(format string) string <span class="cov7" title="1524">{
         if td.url != nil </span><span class="cov4" title="58">{
                 q := td.url.Query()
                 if format != "" </span><span class="cov4" title="58">{
@@ -4952,7 +4980,7 @@ func (td *TemplateData) QueryString(format string) string <span class="cov7" tit
                 <span class="cov4" title="58">return "?" + q.Encode()</span>
         }
 
-        <span class="cov7" title="1236">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
+        <span class="cov7" title="1466">return fmt.Sprintf("?%s=%s", FormatParam, format)</span>
 }
 
 type Breadcrumb struct {
@@ -4973,28 +5001,28 @@ func (e *Engine) WithNegotiatedLanguage(w http.ResponseWriter, r *http.Request) 
 }</span>
 
 // WithInstanceName sets the instance name of a TemplateKey.
-func WithInstanceName(instanceName string) TemplateKeyOption <span class="cov7" title="1738">{
-        return func(tk *TemplateKey) </span><span class="cov7" title="1738">{
+func WithInstanceName(instanceName string) TemplateKeyOption <span class="cov7" title="2188">{
+        return func(tk *TemplateKey) </span><span class="cov7" title="2188">{
                 tk.InstanceName = instanceName
         }</span>
 }
 
 // WithMediaTypeOverwrite overwrites the mediatype of the Format in a TemplateKey.
-func WithMediaTypeOverwrite(mediaType string) TemplateKeyOption <span class="cov6" title="454">{
-        return func(tk *TemplateKey) </span><span class="cov6" title="454">{
+func WithMediaTypeOverwrite(mediaType string) TemplateKeyOption <span class="cov6" title="679">{
+        return func(tk *TemplateKey) </span><span class="cov6" title="679">{
                 tk.MediaTypeOverwrite = mediaType
         }</span>
 }
 
 // WithInclude adds a path to another template file (e.g., footer.go.html) that is included in the current template.
-func WithInclude(templatePath string) TemplateKeyOption <span class="cov6" title="903">{
-        return func(tk *TemplateKey) </span><span class="cov6" title="903">{
+func WithInclude(templatePath string) TemplateKeyOption <span class="cov7" title="1353">{
+        return func(tk *TemplateKey) </span><span class="cov7" title="1353">{
                 tk.Include = templatePath
         }</span>
 }
 
 // NewTemplateKey builds a TemplateKey with the given path and options.
-func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span class="cov7" title="2940">{
+func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span class="cov7" title="3390">{
         cleanPath := filepath.Clean(path)
         tk := TemplateKey{
                 Name:      filepath.Base(cleanPath),
@@ -5003,11 +5031,11 @@ func NewTemplateKey(path string, opts ...TemplateKeyOption) TemplateKey <span cl
                 Language:  language.Dutch, // Default language
         }
 
-        for _, opt := range opts </span><span class="cov7" title="3177">{
+        for _, opt := range opts </span><span class="cov8" title="4302">{
                 opt(&amp;tk)
         }</span>
 
-        <span class="cov7" title="2940">return tk</span>
+        <span class="cov7" title="3390">return tk</span>
 }
 
 func ExpandTemplateKey(key TemplateKey, language language.Tag) TemplateKey <span class="cov6" title="463">{
@@ -5050,8 +5078,8 @@ func (t *Templates) getParsedTemplate(key TemplateKey) (any, error) <span class=
         <span class="cov0" title="0">return nil, fmt.Errorf("no parsed template with name %s", key.Name)</span>
 }
 
-func (t *Templates) getRenderedTemplate(key TemplateKey) ([]byte, error) <span class="cov7" title="2718">{
-        if RenderedTemplate, ok := t.RenderedTemplates[key]; ok </span><span class="cov7" title="2716">{
+func (t *Templates) getRenderedTemplate(key TemplateKey) ([]byte, error) <span class="cov7" title="3178">{
+        if RenderedTemplate, ok := t.RenderedTemplates[key]; ok </span><span class="cov7" title="3176">{
                 return RenderedTemplate, nil
         }</span>
 
@@ -5071,40 +5099,40 @@ func (t *Templates) parseAndSaveTemplate(key TemplateKey) <span class="cov6" tit
         }
 }
 
-func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params any) <span class="cov7" title="2888">{
-        for lang := range t.localizers </span><span class="cov7" title="3246">{
+func (t *Templates) renderAndSaveTemplate(key TemplateKey, breadcrumbs []Breadcrumb, params any) <span class="cov7" title="3338">{
+        for lang := range t.localizers </span><span class="cov8" title="3706">{
                 var result []byte
-                if key.Format == FormatHTML </span><span class="cov7" title="1236">{
+                if key.Format == FormatHTML </span><span class="cov7" title="1466">{
                         file, parsed := t.parseHTMLTemplate(key, lang)
                         result = t.renderHTMLTemplate(parsed, nil, params, breadcrumbs, file, OutputFormatDefault)
-                }</span> else<span class="cov7" title="2010"> {
+                }</span> else<span class="cov7" title="2240"> {
                         file, parsed := t.parseNonHTMLTemplate(key, lang)
                         result = t.renderNonHTMLTemplate(parsed, params, key, file)
                 }</span>
 
                 // Store rendered template per language
-                <span class="cov7" title="3246">key.Language = lang
+                <span class="cov8" title="3706">key.Language = lang
                 t.RenderedTemplates[key] = result</span>
         }
 }
 
-func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (string, *htmltemplate.Template) <span class="cov7" title="1670">{
+func (t *Templates) parseHTMLTemplate(key TemplateKey, lang language.Tag) (string, *htmltemplate.Template) <span class="cov7" title="1900">{
         templateFile := filepath.Clean(filepath.Join(key.Directory, key.Name))
         templateFuncs := t.createTemplateFuncs(lang)
 
         files := make([]string, 0, 2)
         files = append(files, templatesDir+layoutFile, templateFile)
-        if key.Include != "" </span><span class="cov6" title="670">{
+        if key.Include != "" </span><span class="cov6" title="900">{
                 files = append(files, key.Include)
         }</span>
 
-        <span class="cov7" title="1670">parsed := htmltemplate.Must(htmltemplate.New(layoutFile).
+        <span class="cov7" title="1900">parsed := htmltemplate.Must(htmltemplate.New(layoutFile).
                 Funcs(templateFuncs).ParseFiles(files...))
 
         return templateFile, parsed</span>
 }
 func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.URL,
-        params any, breadcrumbs []Breadcrumb, file string, availableFormats []OutputFormat) []byte <span class="cov7" title="1265">{
+        params any, breadcrumbs []Breadcrumb, file string, availableFormats []OutputFormat) []byte <span class="cov7" title="1495">{
 
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
@@ -5118,20 +5146,20 @@ func (t *Templates) renderHTMLTemplate(parsed *htmltemplate.Template, url *url.U
                 log.Fatalf("failed to execute HTML template %s, error: %v", file, err)
         }</span>
 
-        <span class="cov7" title="1265">return rendered.Bytes()</span>
+        <span class="cov7" title="1495">return rendered.Bytes()</span>
 }
 
-func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (string, *texttemplate.Template) <span class="cov7" title="2010">{
+func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (string, *texttemplate.Template) <span class="cov7" title="2240">{
         templateFile := filepath.Clean(filepath.Join(key.Directory, key.Name))
         templateFuncs := t.createTemplateFuncs(lang)
 
         var parsed *texttemplate.Template
-        if key.Include != "" </span><span class="cov6" title="453">{
+        if key.Include != "" </span><span class="cov6" title="683">{
                 if strings.HasSuffix(templateFile, util.GZIP) </span><span class="cov0" title="0">{
                         log.Printf("cannot parse gzipped template %s, not supported when includes are defined", templateFile)
                         return "", nil
                 }</span>
-                <span class="cov6" title="453">files := []string{templateFile, key.Include}
+                <span class="cov6" title="683">files := []string{templateFile, key.Include}
                 parsed = texttemplate.Must(texttemplate.New(filepath.Base(templateFile)).
                         Funcs(templateFuncs).ParseFiles(files...))</span>
         } else<span class="cov7" title="1557"> {
@@ -5139,10 +5167,10 @@ func (t *Templates) parseNonHTMLTemplate(key TemplateKey, lang language.Tag) (st
                         Funcs(templateFuncs).Parse(util.ReadFile(templateFile)))
         }</span>
 
-        <span class="cov7" title="2010">return templateFile, parsed</span>
+        <span class="cov7" title="2240">return templateFile, parsed</span>
 }
 
-func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params any, key TemplateKey, file string) []byte <span class="cov7" title="2010">{
+func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params any, key TemplateKey, file string) []byte <span class="cov7" title="2240">{
         var rendered bytes.Buffer
         if err := parsed.Execute(&amp;rendered, &amp;TemplateData{
                 Config: t.config,
@@ -5151,19 +5179,19 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
                 log.Fatalf("failed to execute template %s, error: %v", file, err)
         }</span>
 
-        <span class="cov7" title="2010">var result = rendered.Bytes()
-        if strings.Contains(key.Format, FormatJSON) </span><span class="cov7" title="1344">{
+        <span class="cov7" title="2240">var result = rendered.Bytes()
+        if strings.Contains(key.Format, FormatJSON) </span><span class="cov7" title="1574">{
                 // pretty print all JSON (or derivatives like TileJSON)
                 result = util.PrettyPrintJSON(result, key.Name)
         }</span>
 
-        <span class="cov7" title="2010">return result</span>
+        <span class="cov7" title="2240">return result</span>
 }
 
-func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="3680">{
+func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="4140">{
         return combineFuncMaps(GlobalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
-                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="33683">{
+                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="37970">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
 
@@ -5220,15 +5248,15 @@ func init() <span class="cov2" title="14">{
 }</span>
 
 // combine given FuncMaps.
-func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="3694">{
+func combineFuncMaps(funcMaps ...map[string]any) map[string]any <span class="cov6" title="4154">{
         result := make(map[string]any)
-        for _, funcMap := range funcMaps </span><span class="cov6" title="7388">{
-                for k, v := range funcMap </span><span class="cov10" title="657518">{
+        for _, funcMap := range funcMaps </span><span class="cov7" title="8308">{
+                for k, v := range funcMap </span><span class="cov10" title="739398">{
                         result[k] = v
                 }</span>
         }
 
-        <span class="cov6" title="3694">return result</span>
+        <span class="cov6" title="4154">return result</span>
 }
 
 // markdown turn Markdown into HTML.
@@ -5254,11 +5282,11 @@ func markdown(s *string) htmltemplate.HTML <span class="cov4" title="321">{
 }
 
 // unmarkdown remove Markdown, so we can use the given string in non-HTML (JSON) output.
-func unmarkdown(s *string) string <span class="cov6" title="2453">{
+func unmarkdown(s *string) string <span class="cov6" title="2899">{
         if s == nil </span><span class="cov3" title="56">{
                 return ""
         }</span>
-        <span class="cov6" title="2397">withoutMarkdown := stripmd.Strip(*s)
+        <span class="cov6" title="2843">withoutMarkdown := stripmd.Strip(*s)
         withoutLinebreaks := strings.ReplaceAll(withoutMarkdown, "\n", " ")
 
         return withoutLinebreaks</span>
@@ -5333,7 +5361,7 @@ func isLink(v any) bool <span class="cov4" title="318">{
                 return linkRegex.MatchString(text)
         }</span>
 
-        <span class="cov4" title="90">return false</span>
+        <span class="cov3" title="90">return false</span>
 }
 
 // isStringSlice true when given input is slice of strings, false otherwise.
@@ -5443,7 +5471,7 @@ func ToInterfaceSlice[IN any, OUT any](in []IN) []OUT <span class="cov9" title="
         <span class="cov9" title="2802">return out</span>
 }
 
-func PtrTo[T any](val T) *T <span class="cov4" title="25">{
+func PtrTo[T any](val T) *T <span class="cov5" title="56">{
         return &amp;val
 }</span>
 </pre>
@@ -5765,14 +5793,14 @@ import (
         "dario.cat/mergo"
 )
 
-func PrettyPrintJSON(content []byte, name string) []byte <span class="cov10" title="1861">{
+func PrettyPrintJSON(content []byte, name string) []byte <span class="cov10" title="2091">{
         var pretty bytes.Buffer
         if err := json.Indent(&amp;pretty, content, "", " "); err != nil </span><span class="cov0" title="0">{
                 log.Print(string(content))
                 log.Fatalf("invalid json in %s: %v, see json output above", name, err)
         }</span>
 
-        <span class="cov10" title="1861">return pretty.Bytes()</span>
+        <span class="cov10" title="2091">return pretty.Bytes()</span>
 }
 
 // MergeJSON merges the two JSON byte slices. It returns an error if x1 or x2 cannot be JSON-unmarshalled,
@@ -6184,15 +6212,15 @@ func (c *Collections) Collection() http.HandlerFunc <span class="cov8" title="29
 
 func isCQLEnabled(e *engine.Engine, coll config.GeoSpatialCollection) bool <span class="cov10" title="52">{
         if e.Config.OgcAPI.Features != nil </span><span class="cov8" title="26">{
-                for _, c := range e.Config.OgcAPI.Features.Collections </span><span class="cov9" title="41">{
+                for _, c := range e.Config.OgcAPI.Features.Collections </span><span class="cov9" title="40">{
                         if c.GetID() == coll.GetID() </span><span class="cov8" title="23">{
-                                if c.Filters.CQL.IsEnabled() </span><span class="cov4" title="5">{
+                                if c.Filters.CQL.IsEnabled() </span><span class="cov6" title="12">{
                                         return true
                                 }</span>
                         }
                 }
         }
-        <span class="cov9" title="47">return false</span>
+        <span class="cov9" title="40">return false</span>
 }
 </pre>
 		
@@ -6409,11 +6437,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="1033">{
+        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="987">{
                 if name == q.Name </span><span class="cov7" title="371">{
                         return true
                 }</span>
-                <span class="cov8" title="662">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="616">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -6568,7 +6596,7 @@ func (cl *CommonListener) ExitBooleanFactor(ctx *parser.BooleanFactorContext) <s
 
 // ExitIsNullPredicate Comparison expressions (IS NULL, IS NOT NULL)
 func (cl *CommonListener) ExitIsNullPredicate(ctx *parser.IsNullPredicateContext) <span class="cov5" title="22">{
-        if !cl.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="2">{
+        if !cl.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov1" title="2">{
                 cl.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -6584,13 +6612,13 @@ func (cl *CommonListener) ExitIsNullPredicate(ctx *parser.IsNullPredicateContext
 // ExitPatternExpression handles CASEI and ACCENTI.
 func (cl *CommonListener) ExitPatternExpression(ctx *parser.PatternExpressionContext) <span class="cov6" title="78">{
         if ctx.CASEI() != nil </span><span class="cov4" title="10">{
-                if !cl.cqlConfig.EnableCaseInsensitiveComparison </span><span class="cov0" title="0">{
+                if !cl.cqlConfig.IsCaseInsensitiveComparisonEnabled() </span><span class="cov0" title="0">{
                         cl.errorListener.Error(errCaseInsensitiveOperatorNotEnabled)
                         return
                 }</span>
                 <span class="cov4" title="10">cl.stack.Push(addCollation(cl.stack.Pop(), common.IgnoreCaseCollation))</span>
         } else<span class="cov6" title="68"> if ctx.ACCENTI() != nil </span><span class="cov1" title="2">{
-                if !cl.cqlConfig.EnableAccentInsensitiveComparison </span><span class="cov0" title="0">{
+                if !cl.cqlConfig.IsAccentInsensitiveComparisonEnabled() </span><span class="cov0" title="0">{
                         cl.errorListener.Error(errAccentInsensitiveOperatorNotEnabled)
                         return
                 }</span>
@@ -6601,13 +6629,13 @@ func (cl *CommonListener) ExitPatternExpression(ctx *parser.PatternExpressionCon
 // ExitCharacterClause handles CASEI and ACCENTI.
 func (cl *CommonListener) ExitCharacterClause(ctx *parser.CharacterClauseContext) <span class="cov8" title="266">{
         if ctx.CASEI() != nil </span><span class="cov6" title="52">{
-                if !cl.cqlConfig.EnableCaseInsensitiveComparison </span><span class="cov2" title="4">{
+                if !cl.cqlConfig.IsCaseInsensitiveComparisonEnabled() </span><span class="cov2" title="4">{
                         cl.errorListener.Error(errCaseInsensitiveOperatorNotEnabled)
                         return
                 }</span>
                 <span class="cov6" title="48">cl.stack.Push(addCollation(cl.stack.Pop(), common.IgnoreCaseCollation))</span>
         } else<span class="cov8" title="214"> if ctx.ACCENTI() != nil </span><span class="cov6" title="50">{
-                if !cl.cqlConfig.EnableAccentInsensitiveComparison </span><span class="cov3" title="8">{
+                if !cl.cqlConfig.IsAccentInsensitiveComparisonEnabled() </span><span class="cov3" title="8">{
                         cl.errorListener.Error(errAccentInsensitiveOperatorNotEnabled)
                         return
                 }</span>
@@ -6617,7 +6645,7 @@ func (cl *CommonListener) ExitCharacterClause(ctx *parser.CharacterClauseContext
 
 // ExitIsBetweenPredicate Comparison expressions (BETWEEN, NOT BETWEEN)
 func (cl *CommonListener) ExitIsBetweenPredicate(ctx *parser.IsBetweenPredicateContext) <span class="cov5" title="22">{
-        if !cl.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="2">{
+        if !cl.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov1" title="2">{
                 cl.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -6758,15 +6786,15 @@ func (cl *CommonListener) isSpatialFilterAllowed(cqlFunction string) bool <span 
                         "contain geospatial items (features), only non-geospatial items (attributes)", cqlFunction)
                 return false
         }</span>
-        <span class="cov8" title="194">if !cl.cqlConfig.EnableBasicSpatialFunctions </span><span class="cov1" title="2">{
+        <span class="cov8" title="194">if !cl.cqlConfig.IsBasicSpatialFunctionsEnabled() </span><span class="cov1" title="2">{
                 cl.errorListener.Error(errSpatialOperatorsNotEnabled)
                 return false
         }</span>
-        <span class="cov8" title="192">if !cl.cqlConfig.EnableSpatialFunctions &amp;&amp; strings.ToUpper(cqlFunction) != "S_INTERSECTS" </span><span class="cov1" title="2">{
+        <span class="cov8" title="192">if !cl.cqlConfig.IsSpatialFunctionsEnabled() &amp;&amp; strings.ToUpper(cqlFunction) != "S_INTERSECTS" </span><span class="cov1" title="2">{
                 cl.errorListener.Errorf("spatial operator '%s' is not enabled for this collection, only S_INTERSECTS is allowed", cqlFunction)
                 return false
         }</span>
-        <span class="cov8" title="190">if !cl.cqlConfig.EnableBasicSpatialFunctionsPlus &amp;&amp; !cl.cqlConfig.EnableSpatialFunctions &amp;&amp; !isBboxOrPoint() </span><span class="cov2" title="4">{
+        <span class="cov8" title="190">if !cl.cqlConfig.IsBasicSpatialFunctionsPlusEnabled() &amp;&amp; !cl.cqlConfig.IsSpatialFunctionsEnabled() &amp;&amp; !isBboxOrPoint() </span><span class="cov2" title="4">{
                 cl.errorListener.Errorf("geometry type '%s' is not allowed, only %s and %s are "+
                         "allowed with basic spatial filtering", cl.currentWktType, pointKeyword, bboxKeyword)
                 return false
@@ -6819,7 +6847,7 @@ const (
 //
 //nolint:cyclop,funlen
 func (cl *CommonListener) ExitTemporalPredicate(ctx *parser.TemporalPredicateContext) <span class="cov8" title="170">{
-        if !cl.cqlConfig.EnableTemporalFunctions </span><span class="cov2" title="2">{
+        if !cl.cqlConfig.IsTemporalFunctionsEnabled() </span><span class="cov2" title="2">{
                 cl.errorListener.Error(errTemporalOperatorsNotEnabled)
                 return
         }</span>
@@ -7265,7 +7293,7 @@ func (l *GeoPackageListener) ExitBinaryComparisonPredicate(ctx *parser.BinaryCom
 
 // ExitIsLikePredicate Comparison expressions (LIKE, NOT LIKE)
 func (l *GeoPackageListener) ExitIsLikePredicate(ctx *parser.IsLikePredicateContext) <span class="cov6" title="33">{
-        if !l.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov2" title="3">{
+        if !l.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov2" title="3">{
                 l.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -7288,7 +7316,7 @@ func (l *GeoPackageListener) ExitIsLikePredicate(ctx *parser.IsLikePredicateCont
 
 // ExitIsInListPredicate Comparison expressions (IN, NOT IN)
 func (l *GeoPackageListener) ExitIsInListPredicate(ctx *parser.IsInListPredicateContext) <span class="cov5" title="17">{
-        if !l.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="1">{
+        if !l.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov1" title="1">{
                 l.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -7321,7 +7349,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="153">{
+        for _, q := range l.queryables </span><span class="cov8" title="134">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7577,7 +7605,7 @@ func (l *PostgresListener) ExitBinaryComparisonPredicate(ctx *parser.BinaryCompa
 
 // ExitIsLikePredicate Comparison expressions (LIKE, NOT LIKE)
 func (l *PostgresListener) ExitIsLikePredicate(ctx *parser.IsLikePredicateContext) <span class="cov6" title="33">{
-        if !l.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov2" title="3">{
+        if !l.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov2" title="3">{
                 l.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -7622,7 +7650,7 @@ func (l *PostgresListener) ExitIsLikePredicate(ctx *parser.IsLikePredicateContex
 
 // ExitIsInListPredicate Comparison expressions (IN, NOT IN)
 func (l *PostgresListener) ExitIsInListPredicate(ctx *parser.IsInListPredicateContext) <span class="cov4" title="14">{
-        if !l.cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="1">{
+        if !l.cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov1" title="1">{
                 l.errorListener.Error(errAdvancedComparisonNotEnabled)
                 return
         }</span>
@@ -7673,7 +7701,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="125">{
+        for _, q := range l.queryables </span><span class="cov8" title="129">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7857,7 +7885,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov5" title="15">{
+        for _, q := range l.queryables </span><span class="cov4" title="10">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -9890,17 +9918,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="222">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="124">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="76">{
+        if !ok </span><span class="cov8" title="78">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="74">c.cache.Add(query, stmt)
+                <span class="cov8" title="76">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="48">return cachedStmt, nil</span>
+        <span class="cov7" title="46">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -11579,12 +11607,12 @@ const (
 type Queryables map[string]QueryableWithAllowedValues
 
 // Fields flatten queryables to a slice of fields.
-func (q Queryables) Fields() []Field <span class="cov7" title="127">{
+func (q Queryables) Fields() []Field <span class="cov8" title="352">{
         result := make([]Field, 0, len(q))
-        for _, v := range q </span><span class="cov10" title="898">{
+        for _, v := range q </span><span class="cov10" title="1173">{
                 result = append(result, v.Field)
         }</span>
-        <span class="cov7" title="127">return result</span>
+        <span class="cov8" title="352">return result</span>
 }
 
 // QueryableWithAllowedValues a field from the datasource that can be used as a "queryable", optionally enriched
@@ -11882,13 +11910,13 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="21102">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="21662">{
         normalizedType := f.normalizeType()
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov6" title="604">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="16404">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="16504">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="1626">
                 return TypeFormat{Type: "integer"}</span>
@@ -11911,18 +11939,18 @@ func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="21102">{
                 // From OAF Part 5: Each temporal property SHALL be a "string" literal with the appropriate format
                 // (e.g., "date-time" or "date" for instances, depending on the temporal granularity).
                 return TypeFormat{Type: "string", Format: formatDateTime}</span>
-        case geometryType, geometryCollectionType:<span class="cov5" title="166">
+        case geometryType, geometryCollectionType:<span class="cov6" title="284">
                 // From OAF Part 5: the following special value is supported: "geometry-any" as the wildcard for any geometry type
                 return TypeFormat{Type: normalizedType, Format: "geometry-any"}</span>
-        case pointType, linestringType, polygonType, multipointType, multilinestringType, multipolygonType:<span class="cov6" title="710">
+        case pointType, linestringType, polygonType, multipointType, multilinestringType, multipolygonType:<span class="cov7" title="1032">
                 // From OAF Part 5: Each spatial property SHALL include a "format" member with a string value "geometry",
                 // followed by a hyphen, followed by the name of the geometry type in lower case
                 return TypeFormat{Type: normalizedType, Format: "geometry-" + normalizedType}</span>
-        default:<span class="cov3" title="23">
+        default:<span class="cov4" title="43">
                 // handle geometry types with additional Z and/or M dimensions e.g., LineStringZ, or PointZM.
                 // OAF part 5 only supports simple 2D types, so advertise the 2D variant.
-                for _, geomType := range geometryTypes </span><span class="cov5" title="124">{
-                        if strings.HasPrefix(normalizedType, geomType) </span><span class="cov3" title="20">{
+                for _, geomType := range geometryTypes </span><span class="cov5" title="224">{
+                        if strings.HasPrefix(normalizedType, geomType) </span><span class="cov4" title="40">{
                                 return TypeFormat{Type: normalizedType, Format: "geometry-" + geomType}
                         }</span>
                 }
@@ -11940,7 +11968,7 @@ func (f Field) IsNumeric() bool <span class="cov1" title="1">{
                 t == "float" || t == "double" || t == "doubleprecision" || t == "numeric" || t == "decimal"
 }</span>
 
-func (f Field) normalizeType() string <span class="cov9" title="21103">{
+func (f Field) normalizeType() string <span class="cov9" title="21663">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
@@ -11949,13 +11977,13 @@ func (f Field) normalizeType() string <span class="cov9" title="21103">{
         return prefixBeforeParenthesis(normalizedType)
 }</span>
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="21103">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="21663">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="21101">return s</span>
+        <span class="cov9" title="21661">return s</span>
 }
 </pre>
 		
@@ -12567,7 +12595,7 @@ func (hf *htmlFeatures) toItemsPage(collection config.FeaturesCollection, dateTi
         <span class="cov5" title="23">wc = collection.Web
 
         configuredPropertyFilters := make(map[string]domain.QueryableWithAllowedValues, len(queryables))
-        for name, queryable := range queryables </span><span class="cov7" title="83">{
+        for name, queryable := range queryables </span><span class="cov6" title="83">{
                 if queryable.IsPrimaryGeometry </span><span class="cov5" title="23">{
                         // no need to expose geometry as a property filter (but can be used in CQL)
                         continue</span>
@@ -12656,21 +12684,21 @@ func (hf *htmlFeatures) toItemPage(collection config.FeaturesCollection, feat *d
         return breadcrumbs, pageContent</span>
 }
 
-func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollectionMetadata) string <span class="cov10" title="533">{
-        if metadata != nil &amp;&amp; metadata.Title != nil </span><span class="cov9" title="392">{
+func getCollectionTitle(collectionID string, metadata *config.GeoSpatialCollectionMetadata) string <span class="cov10" title="824">{
+        if metadata != nil &amp;&amp; metadata.Title != nil </span><span class="cov9" title="548">{
                 return *metadata.Title
         }</span>
 
-        <span class="cov8" title="141">return collectionID</span>
+        <span class="cov8" title="276">return collectionID</span>
 }
 
-func getCollectionTitleAndDesc(collection config.GeoSpatialCollection) (string, *string) <span class="cov9" title="504">{
+func getCollectionTitleAndDesc(collection config.GeoSpatialCollection) (string, *string) <span class="cov9" title="795">{
         var description *string
-        if collection.GetMetadata() != nil </span><span class="cov9" title="424">{
+        if collection.GetMetadata() != nil </span><span class="cov9" title="635">{
                 description = collection.GetMetadata().Description
         }</span>
 
-        <span class="cov9" title="504">return getCollectionTitle(collection.GetID(), collection.GetMetadata()), description</span>
+        <span class="cov9" title="795">return getCollectionTitle(collection.GetID(), collection.GetMetadata()), description</span>
 }
 </pre>
 		
@@ -13459,7 +13487,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="334">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="964">{
+                <span class="cov8" title="334">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="939">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="334">result[collectionID] = filters</span>
@@ -13611,11 +13639,11 @@ type queryablesTemplateData struct {
 func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain.Queryables) <span class="cov7" title="212">{
         for _, collection := range e.Config.OgcAPI.Features.Collections </span><span class="cov8" title="408">{
 
-                if !collection.Filters.CQL.IsEnabled() </span><span class="cov8" title="312">{
+                if !collection.Filters.CQL.IsEnabled() </span><span class="cov4" title="21">{
                         continue</span> // no queryables for this collection
                 }
 
-                <span class="cov6" title="96">title, description := getCollectionTitleAndDesc(collection)
+                <span class="cov8" title="387">title, description := getCollectionTitleAndDesc(collection)
 
                 breadcrumbs := collectionsBreadcrumb
                 breadcrumbs = append(breadcrumbs, []engine.Breadcrumb{
@@ -13630,21 +13658,21 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
                 }...)
 
                 queryables, ok := queryablesByCollection[collection.ID]
-                if !ok </span><span class="cov0" title="0">{
+                if !ok </span><span class="cov6" title="66">{
                         log.Printf("Queryables for collection %s not found, skipping rendering", collection.ID)
                         continue</span>
                 }
-                <span class="cov6" title="96">queryableFields := queryables.Fields()
+                <span class="cov8" title="321">queryableFields := queryables.Fields()
 
-                if !collection.HasSpecificOrder() </span><span class="cov6" title="96">{
+                if !collection.HasSpecificOrder() </span><span class="cov8" title="318">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1249">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1383">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
 
                 // pre-render the queryables, catches issues early on during start-up.
-                <span class="cov6" title="96">e.RenderTemplatesWithParams(g.CollectionsPath+"/"+collection.ID+queryablesPath,
+                <span class="cov8" title="321">e.RenderTemplatesWithParams(g.CollectionsPath+"/"+collection.ID+queryablesPath,
                         queryablesTemplateData{
                                 queryableFields,
                                 collection.ID,
@@ -14166,7 +14194,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
                         <span class="cov5" title="24">if strings.Contains(pf, d.PropertyFilterWildcard) </span><span class="cov2" title="3">{
                                 // In case CQL advanced comparison operators (LIKE operator) are enabled, wildcard filtering is allowed.
                                 // Otherwise, it's not.
-                                if !cqlConfig.IsEnabled() || !cqlConfig.EnableAdvancedComparisonOperators </span><span class="cov1" title="1">{
+                                if !cqlConfig.IsEnabled() || !cqlConfig.IsAdvancedComparisonOperatorsEnabled() </span><span class="cov1" title="1">{
                                         return nil, fmt.Errorf("property filter %s contains a wildcard (%s), "+
                                                 "wildcard filtering is not allowed", name, d.PropertyFilterWildcard)
                                 }</span>
@@ -16014,11 +16042,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1064">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="577">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1060">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="543">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="487">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="517">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16343,11 +16371,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="105">{
+        for param := range query </span><span class="cov10" title="104">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
