@@ -261,7 +261,7 @@
 				
 				<option value="file102">github.com/PDOK/gokoala/internal/ogc/features_search/query_expansion/query_expansion.go (91.5%)</option>
 				
-				<option value="file103">github.com/PDOK/gokoala/internal/ogc/features_search/url.go (94.9%)</option>
+				<option value="file103">github.com/PDOK/gokoala/internal/ogc/features_search/url.go (95.2%)</option>
 				
 				<option value="file104">github.com/PDOK/gokoala/internal/ogc/geovolumes/main.go (79.3%)</option>
 				
@@ -2893,7 +2893,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="635">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1049">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1055">{
                 if projection.Srs == srs </span><span class="cov8" title="440">{
                         return true
                 }</span>
@@ -2916,7 +2916,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="696">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="771">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="765">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6437,11 +6437,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="987">{
+        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="1009">{
                 if name == q.Name </span><span class="cov7" title="371">{
                         return true
                 }</span>
-                <span class="cov7" title="616">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="638">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7349,7 +7349,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="134">{
+        for _, q := range l.queryables </span><span class="cov8" title="159">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7701,7 +7701,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="129">{
+        for _, q := range l.queryables </span><span class="cov8" title="130">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7885,7 +7885,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="10">{
+        for _, q := range l.queryables </span><span class="cov5" title="16">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -9918,17 +9918,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="222">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="124">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="78">{
+        if !ok </span><span class="cov8" title="76">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="76">c.cache.Add(query, stmt)
+                <span class="cov8" title="74">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="46">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -13666,7 +13666,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="318">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1383">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1306">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -13996,7 +13996,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="162">{
-        for param := range fc.params </span><span class="cov8" title="374">{
+        for param := range fc.params </span><span class="cov8" title="373">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="30">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14179,7 +14179,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="158">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="571">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="572">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="26">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14348,18 +14348,18 @@ type SearchQuery struct {
         withSynonyms    map[string][]string
 }
 
-func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov8" title="71">{
+func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov8" title="76">{
         return &amp;SearchQuery{
                 words,
                 withoutSynonyms,
                 withSynonyms}
 }</span>
 
-func (q *SearchQuery) ToWildcardQuery() string <span class="cov6" title="30">{
+func (q *SearchQuery) ToWildcardQuery() string <span class="cov6" title="34">{
         return q.toString(true, true)
 }</span>
 
-func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov8" title="65">{
+func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov7" title="66">{
         return q.toString(false, useSynonyms)
 }</span>
 
@@ -14368,40 +14368,52 @@ func (q *SearchQuery) ToUntokenizedQuery() string <span class="cov6" title="24">
         return strings.Join(q.words, " ")
 }</span>
 
-func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="95">{
+func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="100">{
         wildcard := ""
-        if useWildcard </span><span class="cov6" title="30">{
+        if useWildcard </span><span class="cov6" title="34">{
                 wildcard = ":*"
         }</span>
 
-        <span class="cov8" title="95">sb := &amp;strings.Builder{}
-        for i, word := range q.words </span><span class="cov10" title="210">{
-                // remove &amp; from search input since it's an AND operator (in some datastores, like Postgres FTS).
-                word = strings.ReplaceAll(word, "&amp;", "")
-                if len(word) &gt; 0 &amp;&amp; i &gt; 0 </span><span class="cov8" title="113">{
+        <span class="cov8" title="100">sb := &amp;strings.Builder{}
+        for _, word := range q.words </span><span class="cov10" title="222">{
+                // remove &amp; from search input since it's an AND operator (in some datastores, like Postgres FTS)
+                // keep the original word for synonym lookup
+                renderedWord := strings.ReplaceAll(word, "&amp;", "")
+                if renderedWord == "" </span><span class="cov3" title="6">{
+                        continue</span>
+                }
+                // handle ' in search input since it can break Postgres to_tsquery
+                // ignore standalone apostrophes
+                <span class="cov9" title="216">if strings.Trim(renderedWord, "'") == "" </span><span class="cov1" title="1">{
+                        continue</span>
+                }
+                // quote words with embedded apostrophes; escape the apostrophes for to_tsquery
+                <span class="cov9" title="215">if strings.Contains(renderedWord, "'") </span><span class="cov2" title="3">{
+                        renderedWord = "'" + strings.ReplaceAll(renderedWord, "'", "''") + "'"
+                }</span>
+                // add AND operator only between terms that were actually rendered
+                <span class="cov9" title="215">if sb.Len() &gt; 0 </span><span class="cov8" title="118">{
                         sb.WriteString(" &amp; ")
                 }</span>
-                <span class="cov10" title="210">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov9" title="151">{
-                        sb.WriteString(word)
+                <span class="cov9" title="215">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov9" title="160">{
+                        sb.WriteString(renderedWord)
                         sb.WriteString(wildcard)
-                }</span> else<span class="cov7" title="59"> if synonyms, ok := q.withSynonyms[word]; ok </span><span class="cov7" title="54">{
+                }</span> else<span class="cov7" title="55"> if synonyms, ok := q.withSynonyms[word]; ok </span><span class="cov7" title="55">{
                         slices.Sort(synonyms)
                         sb.WriteByte('(')
-                        sb.WriteString(word)
+                        sb.WriteString(renderedWord)
                         sb.WriteString(wildcard)
-                        if useSynonyms </span><span class="cov7" title="46">{
-                                for _, synonym := range synonyms </span><span class="cov8" title="111">{
+                        if useSynonyms </span><span class="cov7" title="47">{
+                                for _, synonym := range synonyms </span><span class="cov8" title="112">{
                                         sb.WriteString(" | ")
                                         sb.WriteString(synonym)
                                         sb.WriteString(wildcard)
                                 }</span>
                         }
-                        <span class="cov7" title="54">sb.WriteByte(')')</span>
+                        <span class="cov7" title="55">sb.WriteByte(')')</span>
                 }
         }
-        // remove ' from search input since it causes issues in Postgres to_tsquery.
-        // remove at the end because otherwise the word no longer matches one contained in q.
-        <span class="cov8" title="95">return strings.ReplaceAll(sb.String(), "'", "")</span>
+        <span class="cov8" title="100">return sb.String()</span>
 }
 </pre>
 		
@@ -16042,11 +16054,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1060">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="543">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="996">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="461">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="517">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="535">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16274,6 +16286,7 @@ import (
         "net/url"
         "regexp"
         "strings"
+        "unicode/utf8"
 
         "github.com/PDOK/gokoala/config"
         "github.com/PDOK/gokoala/internal/engine"
@@ -16293,9 +16306,11 @@ const (
 var (
         deepObjectParamRegex = regexp.MustCompile(`\w+\[\w+\]`)
 
-        // matches `|` (OR), `!` (NOT), and `&lt;-&gt;` (FOLLOWED BY).
+        // matches `|` (OR), `!` (NOT), `&lt;-&gt;` (FOLLOWED BY) and `&lt;N&gt;` (FOLLOWED BY N).
         // Note: we do allow `&amp;` (AND) since it can actually be part of a streetname, but ignore it later on.
-        searchOperatorsRegex = regexp.MustCompile(`\||!|&lt;-&gt;`)
+        searchOperatorsRegex = regexp.MustCompile(`\||!|&lt;-&gt;|&lt;[0-9]+&gt;`)
+        // matches characters with special meaning in Postgres FTS, plus NUL which Postgres text values don't support.
+        searchInvalidCharactersRegex = regexp.MustCompile(`[:*&lt;&gt;\\\x00]`)
         // matches `(` (left parenthesis), and `)` (right parenthesis).
         searchDiscardCharactersRegex = regexp.MustCompile(`\(|\)`)
 
@@ -16358,24 +16373,29 @@ func parseCollections(query url.Values) (d.CollectionsWithParams, error) <span c
         <span class="cov7" title="25">return deepObjectParams, nil</span>
 }
 
-func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title="26">{
+func parseSearchTerms(query url.Values) (string, error) <span class="cov8" title="38">{
         searchTerms := searchDiscardCharactersRegex.ReplaceAllLiteralString(strings.TrimSpace(strings.ToLower(query.Get(queryParam))), " ")
         if searchTerms == "" </span><span class="cov0" title="0">{
                 return "", fmt.Errorf("no search terms provided, '%s' query parameter is required", queryParam)
         }</span>
-        <span class="cov7" title="26">if searchOperatorsRegex.MatchString(searchTerms) </span><span class="cov1" title="1">{
+        <span class="cov8" title="38">if searchOperatorsRegex.MatchString(searchTerms) </span><span class="cov4" title="5">{
                 return "", errors.New("provided search terms contain one ore more boolean operators which aren't allowed")
         }</span>
-        <span class="cov7" title="25">return searchTerms, nil</span>
+        // find other invalid characters, report first character found
+        <span class="cov7" title="33">if invalidCharacter := searchInvalidCharactersRegex.FindString(searchTerms); invalidCharacter != "" </span><span class="cov4" title="6">{
+                invalidRune, _ := utf8.DecodeRuneInString(invalidCharacter)
+                return "", fmt.Errorf("provided search terms contain invalid character %q", invalidRune)
+        }</span>
+        <span class="cov7" title="27">return searchTerms, nil</span>
 }
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="104">{
+        for param := range query </span><span class="cov10" title="105">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="58">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
