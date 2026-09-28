@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/PDOK/gokoala/config/url.go (80.6%)</option>
 				
-				<option value="file17">github.com/PDOK/gokoala/internal/engine/contentnegotiation.go (89.9%)</option>
+				<option value="file17">github.com/PDOK/gokoala/internal/engine/contentnegotiation.go (97.5%)</option>
 				
 				<option value="file18">github.com/PDOK/gokoala/internal/engine/downloader.go (81.3%)</option>
 				
@@ -2893,7 +2893,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1091">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1825">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1823">{
                 if projection.Srs == srs </span><span class="cov8" title="765">{
                         return true
                 }</span>
@@ -2916,7 +2916,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1163">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1305">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1308">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -3359,7 +3359,7 @@ var (
                 MediaTypeMapboxStyle,
                 MediaTypeOpenAPI,
                 MediaTypeHTML,
-                FormatMarkdown,
+                MediaTypeMarkdown,
                 // common web media types
                 "text/css",
                 "text/plain",
@@ -3394,7 +3394,7 @@ type ContentNegotiation struct {
         mediaTypesByFormat map[string]string
 }
 
-func newContentNegotiation(availableLanguages []config.Language) *ContentNegotiation <span class="cov7" title="323">{
+func newContentNegotiation(availableLanguages []config.Language) *ContentNegotiation <span class="cov7" title="325">{
         availableMediaTypes := []contenttype.MediaType{
                 // in order
                 contenttype.NewMediaType(MediaTypeJSON),
@@ -3426,11 +3426,11 @@ func newContentNegotiation(availableLanguages []config.Language) *ContentNegotia
         mediaTypesByFormat := util.Inverse(formatsByMediaType)
 
         languageTags := make([]language.Tag, 0, len(availableLanguages))
-        for _, availableLanguage := range availableLanguages </span><span class="cov7" title="333">{
+        for _, availableLanguage := range availableLanguages </span><span class="cov7" title="337">{
                 languageTags = append(languageTags, availableLanguage.Tag)
         }</span>
 
-        <span class="cov7" title="323">return &amp;ContentNegotiation{
+        <span class="cov7" title="325">return &amp;ContentNegotiation{
                 availableMediaTypes: availableMediaTypes,
                 availableLanguages:  languageTags,
                 formatsByMediaType:  formatsByMediaType,
@@ -3451,32 +3451,32 @@ func (cn *ContentNegotiation) GetStyleFormatExtension(format string) string <spa
 }
 
 // NegotiateFormat performs content negotiation, not idempotent (since it removes the ?f= param).
-func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span class="cov7" title="310">{
+func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span class="cov7" title="311">{
         requestedFormat := cn.getFormatFromQueryParam(req)
-        if requestedFormat == "" </span><span class="cov5" title="52">{
+        if requestedFormat == "" </span><span class="cov5" title="53">{
                 requestedFormat = cn.getFormatFromAcceptHeader(req)
         }</span>
-        <span class="cov7" title="310">if requestedFormat == "" </span><span class="cov0" title="0">{
+        <span class="cov7" title="311">if requestedFormat == "" </span><span class="cov1" title="1">{
                 requestedFormat = FormatJSON // default
         }</span>
 
-        <span class="cov7" title="310">return requestedFormat</span>
+        <span class="cov7" title="311">return requestedFormat</span>
 }
 
 // NegotiateLanguage performs language negotiation, not idempotent (since it removes the ?lang= param).
-func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="142">{
+func (cn *ContentNegotiation) NegotiateLanguage(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="146">{
         requestedLanguage := cn.getLanguageFromQueryParam(w, req)
-        if requestedLanguage == language.Und </span><span class="cov6" title="140">{
+        if requestedLanguage == language.Und </span><span class="cov6" title="144">{
                 requestedLanguage = cn.getLanguageFromCookie(req)
         }</span>
-        <span class="cov6" title="142">if requestedLanguage == language.Und </span><span class="cov6" title="139">{
+        <span class="cov6" title="146">if requestedLanguage == language.Und </span><span class="cov6" title="141">{
                 requestedLanguage = cn.getLanguageFromHeader(req)
         }</span>
-        <span class="cov6" title="142">if requestedLanguage == language.Und </span><span class="cov6" title="136">{
+        <span class="cov6" title="146">if requestedLanguage == language.Und </span><span class="cov6" title="138">{
                 requestedLanguage = language.Dutch // default
         }</span>
 
-        <span class="cov6" title="142">return requestedLanguage</span>
+        <span class="cov6" title="146">return requestedLanguage</span>
 }
 
 func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span class="cov10" title="5233">{
@@ -3487,7 +3487,7 @@ func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span cl
         <span class="cov9" title="4496">return cn.mediaTypesByFormat[key.Format]</span>
 }
 
-func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="310">{
+func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="311">{
         var requestedFormat = ""
         queryParams := req.URL.Query()
         if queryParams.Get(FormatParam) != "" </span><span class="cov6" title="258">{
@@ -3498,12 +3498,12 @@ func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string 
                 req.URL.RawQuery = queryParams.Encode()
         }</span>
 
-        <span class="cov7" title="310">return requestedFormat</span>
+        <span class="cov7" title="311">return requestedFormat</span>
 }
 
-func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) string <span class="cov5" title="52">{
+func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) string <span class="cov5" title="53">{
         accepted, _, err := contenttype.GetAcceptableMediaType(req, cn.availableMediaTypes)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 log.Printf("Failed to parse Accept header: %v. Continuing\n", err)
 
                 return ""
@@ -3512,7 +3512,7 @@ func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) strin
         <span class="cov5" title="52">return cn.formatsByMediaType[accepted.String()]</span>
 }
 
-func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="142">{
+func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="146">{
         var requestedLanguage = language.Und
         queryParams := req.URL.Query()
         if queryParams.Get(languageParam) != "" </span><span class="cov1" title="2">{
@@ -3535,7 +3535,7 @@ func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, r
                 req.URL.RawQuery = queryParams.Encode()</span>
         }
 
-        <span class="cov6" title="142">return requestedLanguage</span>
+        <span class="cov6" title="146">return requestedLanguage</span>
 }
 
 func setLanguageCookie(w http.ResponseWriter, lang string) <span class="cov1" title="2">{
@@ -3550,29 +3550,29 @@ func setLanguageCookie(w http.ResponseWriter, lang string) <span class="cov1" ti
         http.SetCookie(w, cookie)
 }</span>
 
-func (cn *ContentNegotiation) getLanguageFromCookie(req *http.Request) language.Tag <span class="cov6" title="140">{
+func (cn *ContentNegotiation) getLanguageFromCookie(req *http.Request) language.Tag <span class="cov6" title="144">{
         var requestedLanguage = language.Und
         cookie, err := req.Cookie(languageParam)
-        if err != nil </span><span class="cov6" title="139">{
+        if err != nil </span><span class="cov6" title="140">{
                 return requestedLanguage
         }</span>
-        <span class="cov1" title="1">lang := cookie.Value
+        <span class="cov2" title="4">lang := cookie.Value
         accepted, _, err := language.ParseAcceptLanguage(lang)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov1" title="1">{
                 return requestedLanguage
         }</span>
-        <span class="cov1" title="1">m := language.NewMatcher(cn.availableLanguages)
+        <span class="cov2" title="3">m := language.NewMatcher(cn.availableLanguages)
         _, langIndex, _ := m.Match(accepted...)
         requestedLanguage = cn.availableLanguages[langIndex]
 
         return requestedLanguage</span>
 }
 
-func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.Tag <span class="cov6" title="139">{
+func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.Tag <span class="cov6" title="141">{
         var requestedLanguage = language.Und
-        if req.Header.Get(HeaderAcceptLanguage) != "" </span><span class="cov2" title="3">{
+        if req.Header.Get(HeaderAcceptLanguage) != "" </span><span class="cov2" title="4">{
                 accepted, _, err := language.ParseAcceptLanguage(req.Header.Get(HeaderAcceptLanguage))
-                if err != nil </span><span class="cov0" title="0">{
+                if err != nil </span><span class="cov1" title="1">{
                         log.Printf("Failed to parse Accept-Language header: %v. Continuing\n", err)
 
                         return requestedLanguage
@@ -3582,7 +3582,7 @@ func (cn *ContentNegotiation) getLanguageFromHeader(req *http.Request) language.
                 requestedLanguage = cn.availableLanguages[langIndex]</span>
         }
 
-        <span class="cov6" title="139">return requestedLanguage</span>
+        <span class="cov6" title="140">return requestedLanguage</span>
 }
 </pre>
 		
@@ -5909,13 +5909,13 @@ func Keys[M ~map[K]V, K comparable, V any](input M) []K <span class="cov9" title
 }
 
 // Inverse switches the values to keys and the keys to values.
-func Inverse(input map[string]string) map[string]string <span class="cov6" title="323">{
+func Inverse(input map[string]string) map[string]string <span class="cov6" title="325">{
         output := make(map[string]string)
-        for k, v := range input </span><span class="cov9" title="3230">{
+        for k, v := range input </span><span class="cov9" title="3250">{
                 output[v] = k
         }</span>
 
-        <span class="cov6" title="323">return output</span>
+        <span class="cov6" title="325">return output</span>
 }
 
 // Cast turns a map[K]V to a map[K]any, so values will downcast to 'any' type.
@@ -6483,11 +6483,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="982">{
+        <span class="cov7" title="505">for _, q := range cl.queryables </span><span class="cov8" title="983">{
                 if name == q.Name </span><span class="cov7" title="371">{
                         return true
                 }</span>
-                <span class="cov7" title="611">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov7" title="612">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7395,7 +7395,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="149">{
+        for _, q := range l.queryables </span><span class="cov8" title="136">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7747,7 +7747,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="122">{
+        for _, q := range l.queryables </span><span class="cov8" title="124">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -13532,7 +13532,7 @@ func rebuildOpenAPI(e *engine.Engine, queryablesByCollection map[string]domain.Q
 func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[string][]OpenAPIPropertyFilter <span class="cov8" title="223">{
         result := make(map[string][]OpenAPIPropertyFilter)
         for collectionID, queryables := range queryablesByCollection </span><span class="cov8" title="362">{
-                if len(queryables) == 0 </span><span class="cov3" title="10">{
+                if len(queryables) == 0 </span><span class="cov4" title="10">{
                         continue</span>
                 }
                 <span class="cov8" title="352">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
@@ -13548,7 +13548,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 AllowedValues: queryable.AllowedValues,
                         })</span>
                 }
-                <span class="cov8" title="352">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1003">{
+                <span class="cov8" title="352">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="977">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="352">result[collectionID] = filters</span>
@@ -13733,7 +13733,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="336">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1426">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1388">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14078,7 +14078,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="164">{
-        for param := range fc.params </span><span class="cov8" title="378">{
+        for param := range fc.params </span><span class="cov8" title="377">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="30">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov2" title="4">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -16158,11 +16158,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1077">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="531">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1118">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="585">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="546">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="533">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
