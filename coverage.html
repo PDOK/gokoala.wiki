@@ -1705,7 +1705,7 @@ func validateFeatureCollections(collections []FeaturesCollection) error <span cl
                                 "field 'Extent.Interval' is required with field 'TemporalProperties'\n", collection.ID))
                 }</span>
                 <span class="cov7" title="454">if collection.Filters.Properties != nil </span><span class="cov6" title="136">{
-                        for _, pf := range collection.Filters.Properties </span><span class="cov8" title="595">{
+                        for _, pf := range collection.Filters.Properties </span><span class="cov8" title="602">{
                                 if pf.AllowedValues != nil &amp;&amp; *pf.DeriveAllowedValuesFromDatasource </span><span class="cov0" title="0">{
                                         errMessages = append(errMessages, fmt.Sprintf("validation failed for queryable '%s'; "+
                                                 "field 'AllowedValues' and field 'DeriveAllowedValuesFromDatasource' are mutually exclusive\n", pf.Name))
@@ -2893,7 +2893,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1959">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1957">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2916,7 +2916,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1401">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1397">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5224,7 +5224,7 @@ func (t *Templates) renderNonHTMLTemplate(parsed *texttemplate.Template, params 
 func (t *Templates) createTemplateFuncs(lang language.Tag) map[string]any <span class="cov8" title="7441">{
         return combineFuncMaps(GlobalTemplateFuncs, texttemplate.FuncMap{
                 // create func just-in-time based on TemplateKey
-                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="61785">{
+                "i18n": func(messageID string) htmltemplate.HTML </span><span class="cov10" title="61845">{
                         localizer := t.localizers[lang]
                         translated := localizer.MustLocalize(&amp;i18n.LocalizeConfig{MessageID: messageID})
 
@@ -6483,11 +6483,11 @@ func (cl *CommonListener) isQueryable(name string) bool <span class="cov8" title
         if cl.isAllQueryablesAllowed() </span><span class="cov7" title="336">{
                 return true
         }</span>
-        <span class="cov7" title="513">for _, q := range cl.queryables </span><span class="cov8" title="1000">{
+        <span class="cov7" title="513">for _, q := range cl.queryables </span><span class="cov8" title="1026">{
                 if name == q.Name </span><span class="cov7" title="379">{
                         return true
                 }</span>
-                <span class="cov7" title="621">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="647">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return true
                 }</span>
         }
@@ -7396,7 +7396,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="141">{
+        for _, q := range l.queryables </span><span class="cov8" title="154">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7748,7 +7748,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="131">{
+        for _, q := range l.queryables </span><span class="cov8" title="143">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7932,7 +7932,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="9">{
+        for _, q := range l.queryables </span><span class="cov4" title="8">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -7997,16 +7997,16 @@ type Table struct {
 }
 
 // Field returns the field with the given name from the table's schema.
-func (t *Table) Field(queryable config.Queryable) (domain.Field, error) <span class="cov7" title="682">{
+func (t *Table) Field(queryable config.Queryable) (domain.Field, error) <span class="cov7" title="688">{
         if queryable.Name == "" </span><span class="cov0" title="0">{
                 return domain.Field{}, errors.New("no column name specified")
         }</span>
-        <span class="cov7" title="682">for _, field := range t.Schema.Fields </span><span class="cov10" title="4816">{
-                if field.Name == queryable.Name </span><span class="cov7" title="682">{
-                        if field.Description == "" </span><span class="cov7" title="678">{
+        <span class="cov7" title="688">for _, field := range t.Schema.Fields </span><span class="cov10" title="5074">{
+                if field.Name == queryable.Name </span><span class="cov7" title="688">{
+                        if field.Description == "" </span><span class="cov7" title="684">{
                                 field.Description = queryable.Description
                         }</span>
-                        <span class="cov7" title="682">return field, nil</span>
+                        <span class="cov7" title="688">return field, nil</span>
                 }
         }
         <span class="cov0" title="0">return domain.Field{}, fmt.Errorf("queryable field '%s' not found in datastore schema", queryable.Name)</span>
@@ -8119,7 +8119,7 @@ func PropertyFiltersToSQL(pf map[string]string, symbol string) (sql string, name
         var sqlBuilder strings.Builder
         sqlBuilder.WriteString(sql)
 
-        if len(pf) &gt; 0 </span><span class="cov4" title="17">{
+        if len(pf) &gt; 0 </span><span class="cov3" title="17">{
                 position := 0
 
                 for k, v := range pf </span><span class="cov4" title="21">{
@@ -8548,7 +8548,7 @@ func assertIndexesExistsForTable(defaultSpatialBtreeColumns string, collection c
         }
 
         // assert the column for each queryable is indexed.
-        <span class="cov8" title="307">for _, propertyFilter := range collection.Filters.Properties </span><span class="cov8" title="406">{
+        <span class="cov8" title="307">for _, propertyFilter := range collection.Filters.Properties </span><span class="cov8" title="412">{
                 if err := assertIndexExists(table.Name, db, propertyFilter.Name, false, true); err != nil &amp;&amp; *propertyFilter.IndexRequired </span><span class="cov0" title="0">{
                         return fmt.Errorf("%w. To disable this check set 'indexRequired' to 'false'", err)
                 }</span>
@@ -8557,7 +8557,7 @@ func assertIndexesExistsForTable(defaultSpatialBtreeColumns string, collection c
         <span class="cov8" title="307">return nil</span>
 }
 
-func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool, containsMatch bool) error <span class="cov9" title="808">{
+func assertIndexExists(tableName string, db *sqlx.DB, columns string, prefixMatch bool, containsMatch bool) error <span class="cov9" title="814">{
         query := fmt.Sprintf(`
 select group_concat(info.name) as indexed_columns
 from pragma_index_list('%s') as list,
@@ -8568,8 +8568,8 @@ group by list.name`, tableName)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to read indexes from table '%s'", tableName)
         }</span>
-        <span class="cov9" title="808">exists := false
-        for rows.Next() </span><span class="cov10" title="1447">{
+        <span class="cov9" title="814">exists := false
+        for rows.Next() </span><span class="cov10" title="1459">{
                 var indexedColumns string
                 _ = rows.Scan(&amp;indexedColumns)
                 switch </span>{
@@ -8581,8 +8581,8 @@ group by list.name`, tableName)
                         exists = true</span>
                 }
         }
-        <span class="cov9" title="808">defer rows.Close()
-        if !exists </span><span class="cov8" title="318">{
+        <span class="cov9" title="814">defer rows.Close()
+        if !exists </span><span class="cov8" title="324">{
                 return fmt.Errorf("missing required index: no index exists on column(s) '%s' in table '%s'",
                         columns, tableName)
         }</span>
@@ -9708,7 +9708,7 @@ func readQueryables(featTableByCollection map[string]*common.Table,
                         continue</span>
                 }
 
-                <span class="cov6" title="307">for _, queryable := range collection.Filters.Properties </span><span class="cov6" title="406">{
+                <span class="cov6" title="307">for _, queryable := range collection.Filters.Properties </span><span class="cov6" title="412">{
                         field, err := featTable.Field(queryable)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, err
@@ -9716,13 +9716,13 @@ func readQueryables(featTableByCollection map[string]*common.Table,
 
                         // the result should contain ALL configured queryables, with or without allowed values.
                         // when available, allowed values can be either static (from YAML config) or derived from the geopackage
-                        <span class="cov6" title="406">result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field}
+                        <span class="cov6" title="412">result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field}
                         if queryable.AllowedValues != nil </span><span class="cov2" title="3">{
                                 result[collection.ID][queryable.Name] = d.QueryableWithAllowedValues{Field: field, AllowedValues: queryable.AllowedValues}
 
                                 continue</span>
                         }
-                        <span class="cov6" title="403">if *queryable.DeriveAllowedValuesFromDatasource </span><span class="cov2" title="6">{
+                        <span class="cov6" title="409">if *queryable.DeriveAllowedValuesFromDatasource </span><span class="cov2" title="6">{
                                 if !*queryable.IndexRequired </span><span class="cov2" title="6">{
                                         log.Printf("Warning: index is disabled for column %s, deriving allowed values "+
                                                 "from may take a long time. Index on this column is recommended", queryable.Name)
@@ -9907,12 +9907,12 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov3" title="7">{
 }
 
 // Before callback prior to execution of the given SQL query.
-func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="2570">{
+func (s *SQLLog) Before(ctx context.Context, _ string, _ ...any) (context.Context, error) <span class="cov10" title="2576">{
         return context.WithValue(ctx, sqlContextKey, time.Now()), nil
 }</span>
 
 // After callback once execution of the given SQL query is done.
-func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="2570">{
+func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.Context, error) <span class="cov10" title="2576">{
         start := ctx.Value(sqlContextKey).(time.Time)
         timeSpent := time.Since(start)
         if s.LogSQL </span><span class="cov1" title="1">{
@@ -9920,7 +9920,7 @@ func (s *SQLLog) After(ctx context.Context, query string, args ...any) (context.
                 log.Printf("\n--- SQL:\n%s\n--- SQL query took: %s\n", query, timeSpent)
         }</span>
 
-        <span class="cov10" title="2570">return ctx, nil</span>
+        <span class="cov10" title="2576">return ctx, nil</span>
 }
 
 // replaceBindVars replaces '?' bind vars with actual values to log a complete query (best effort).
@@ -11656,7 +11656,7 @@ type Queryables map[string]QueryableWithAllowedValues
 // Fields flatten queryables to a slice of fields.
 func (q Queryables) Fields() []Field <span class="cov8" title="386">{
         result := make([]Field, 0, len(q))
-        for _, v := range q </span><span class="cov10" title="1350">{
+        for _, v := range q </span><span class="cov10" title="1356">{
                 result = append(result, v.Field)
         }</span>
         <span class="cov8" title="386">return result</span>
@@ -11957,13 +11957,13 @@ type TypeFormat struct {
 
 // ToTypeFormat converts the Field's data type (from SQLite or Postgres) to a valid JSON data type
 // and optional format as specified in OAF Part 5.
-func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="31720">{
+func (f Field) ToTypeFormat() TypeFormat <span class="cov9" title="31750">{
         normalizedType := f.normalizeType()
 
         switch normalizedType </span>{
         case "boolean", "bool":<span class="cov6" title="918">
                 return TypeFormat{Type: "boolean"}</span>
-        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="23723">
+        case "text", "char", "character", "charactervarying", "varchar", "nvarchar", "clob":<span class="cov9" title="23753">
                 return TypeFormat{Type: "string"}</span>
         case "int", "integer", "tinyint", "smallint", "mediumint", "bigint", "int2", "int4", "int8":<span class="cov7" title="2643">
                 return TypeFormat{Type: "integer"}</span>
@@ -12015,7 +12015,7 @@ func (f Field) IsNumeric() bool <span class="cov1" title="1">{
                 t == "float" || t == "double" || t == "doubleprecision" || t == "numeric" || t == "decimal"
 }</span>
 
-func (f Field) normalizeType() string <span class="cov9" title="31721">{
+func (f Field) normalizeType() string <span class="cov9" title="31751">{
         // lowercase, no spaces
         normalizedType := strings.ReplaceAll(strings.ToLower(f.Type), " ", "")
 
@@ -12024,13 +12024,13 @@ func (f Field) normalizeType() string <span class="cov9" title="31721">{
         return prefixBeforeParenthesis(normalizedType)
 }</span>
 
-func prefixBeforeParenthesis(s string) string <span class="cov9" title="31721">{
+func prefixBeforeParenthesis(s string) string <span class="cov9" title="31751">{
         idx := strings.Index(s, "(")
         if idx != -1 </span><span class="cov1" title="2">{
                 return s[:idx]
         }</span>
 
-        <span class="cov9" title="31719">return s</span>
+        <span class="cov9" title="31749">return s</span>
 }
 </pre>
 		
@@ -13513,10 +13513,11 @@ type openAPIParams struct {
 }
 
 type OpenAPIPropertyFilter struct {
-        Name          string
-        Description   string
-        DataType      string
-        AllowedValues []string
+        Name               string
+        Description        string
+        DataType           string
+        AllowedValues      []string
+        IsFidOrExternalFid bool
 }
 
 // rebuildOpenAPI Rebuild OpenAPI spec for features with additional info from given parameters.
@@ -13537,19 +13538,20 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                         continue</span>
                 }
                 <span class="cov8" title="360">filters := make([]OpenAPIPropertyFilter, 0, len(queryables))
-                for _, queryable := range queryables </span><span class="cov9" title="953">{
+                for _, queryable := range queryables </span><span class="cov9" title="959">{
                         if queryable.IsPrimaryGeometry </span><span class="cov8" title="359">{
                                 // no need to expose geometry as a property filter (but can be used in CQL)
                                 continue</span>
                         }
-                        <span class="cov9" title="594">filters = append(filters, OpenAPIPropertyFilter{
-                                Name:          queryable.Name,
-                                Description:   queryable.Description,
-                                DataType:      queryable.ToTypeFormat().Type,
-                                AllowedValues: queryable.AllowedValues,
+                        <span class="cov9" title="600">filters = append(filters, OpenAPIPropertyFilter{
+                                Name:               queryable.Name,
+                                Description:        queryable.Description,
+                                DataType:           queryable.ToTypeFormat().Type,
+                                AllowedValues:      queryable.AllowedValues,
+                                IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="360">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1133">{
+                <span class="cov8" title="360">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1150">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="360">result[collectionID] = filters</span>
@@ -13734,7 +13736,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="344">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1507">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1604">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -16159,11 +16161,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1121">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="547">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1011">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="522">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="574">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="489">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16496,11 +16498,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov8" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="104">{
+        for param := range query </span><span class="cov10" title="103">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
                         continue</span>
                 }
-                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov8" title="56">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
