@@ -249,9 +249,9 @@
 				
 				<option value="file96">github.com/PDOK/gokoala/internal/ogc/features_search/etl/extract/geopackage.go (80.0%)</option>
 				
-				<option value="file97">github.com/PDOK/gokoala/internal/ogc/features_search/etl/load/postgres.go (69.6%)</option>
+				<option value="file97">github.com/PDOK/gokoala/internal/ogc/features_search/etl/load/postgres.go (69.9%)</option>
 				
-				<option value="file98">github.com/PDOK/gokoala/internal/ogc/features_search/etl/load/postgres_ddl.go (75.8%)</option>
+				<option value="file98">github.com/PDOK/gokoala/internal/ogc/features_search/etl/load/postgres_ddl.go (73.5%)</option>
 				
 				<option value="file99">github.com/PDOK/gokoala/internal/ogc/features_search/etl/transform/transform.go (82.1%)</option>
 				
@@ -2900,7 +2900,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1959">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1957">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2923,7 +2923,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1393">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1405">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6495,14 +6495,14 @@ func (cl *CommonListener) isQueryable(name string) (string, bool) <span class="c
                         }</span>
                 }
         }
-        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1706">{
+        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1705">{
                 if name == q.Name </span><span class="cov7" title="396">{
                         if q.IsFid || q.IsExternalFid </span><span class="cov1" title="1">{
                                 return name, false
                         }</span>
                         <span class="cov7" title="395">return name, true</span>
                 }
-                <span class="cov8" title="1310">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="1309">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return name, true
                 }</span>
         }
@@ -7414,7 +7414,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="141">{
+        for _, q := range l.queryables </span><span class="cov8" title="146">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7767,7 +7767,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="132">{
+        for _, q := range l.queryables </span><span class="cov8" title="136">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7952,7 +7952,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="8">{
+        for _, q := range l.queryables </span><span class="cov5" title="15">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -13636,7 +13636,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1201">{
+                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1300">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="388">result[collectionID] = filters</span>
@@ -13821,7 +13821,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="372">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1651">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1599">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14166,7 +14166,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="184">{
-        for param := range fc.params </span><span class="cov8" title="428">{
+        for param := range fc.params </span><span class="cov8" title="427">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="36">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov3" title="6">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14349,7 +14349,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="178">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="673">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="674">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="30">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14613,26 +14613,26 @@ type Config struct {
 }
 
 // NewConfig read YAML config file
-func NewConfig(configFile string) (*Config, error) <span class="cov10" title="8">{
+func NewConfig(configFile string) (*Config, error) <span class="cov10" title="9">{
         yamlData, err := os.ReadFile(configFile)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to read config file %w", err)
         }</span>
 
         // expand environment variables
-        <span class="cov10" title="8">yamlData = []byte(os.ExpandEnv(string(yamlData)))
+        <span class="cov10" title="9">yamlData = []byte(os.ExpandEnv(string(yamlData)))
 
         var config *Config
         err = yaml.Unmarshal(yamlData, &amp;config)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("failed to unmarshal config file, error: %w", err)
         }</span>
-        <span class="cov10" title="8">return config, nil</span>
+        <span class="cov10" title="9">return config, nil</span>
 }
 
-func (c *Config) CollectionByID(id string) *Collection <span class="cov9" title="7">{
-        for _, coll := range c.Collections </span><span class="cov10" title="8">{
-                if coll.ID == id </span><span class="cov9" title="7">{
+func (c *Config) CollectionByID(id string) *Collection <span class="cov9" title="8">{
+        for _, coll := range c.Collections </span><span class="cov10" title="9">{
+                if coll.ID == id </span><span class="cov9" title="8">{
                         return &amp;coll
                 }</span>
         }
@@ -14640,31 +14640,31 @@ func (c *Config) CollectionByID(id string) *Collection <span class="cov9" title=
 }
 
 // UnmarshalYAML hooks into unmarshalling to set defaults and validate config
-func (c *Config) UnmarshalYAML(unmarshal func(any) error) error <span class="cov10" title="8">{
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error <span class="cov10" title="9">{
         type cfg Config
         if err := unmarshal((*cfg)(c)); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         // init config
-        <span class="cov10" title="8">if err := setDefaults(c); err != nil </span><span class="cov0" title="0">{
+        <span class="cov10" title="9">if err := setDefaults(c); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov10" title="8">if err := validate(c); err != nil </span><span class="cov0" title="0">{
+        <span class="cov10" title="9">if err := validate(c); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov10" title="8">return nil</span>
+        <span class="cov10" title="9">return nil</span>
 }
 
-func setDefaults(config *Config) error <span class="cov10" title="8">{
+func setDefaults(config *Config) error <span class="cov10" title="9">{
         // process 'default' tags
         if err := defaults.Set(config); err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed to set default configuration: %w", err)
         }</span>
-        <span class="cov10" title="8">return nil</span>
+        <span class="cov10" title="9">return nil</span>
 }
 
-func validate(config *Config) error <span class="cov10" title="8">{
+func validate(config *Config) error <span class="cov10" title="9">{
         // process 'validate' tags
         v := validator.New()
         err := v.Struct(config)
@@ -14682,7 +14682,7 @@ func validate(config *Config) error <span class="cov10" title="8">{
                 }
                 <span class="cov0" title="0">return fmt.Errorf("invalid config provided:\n%v", errMessages)</span>
         }
-        <span class="cov10" title="8">return nil</span>
+        <span class="cov10" title="9">return nil</span>
 }
 
 type Collection struct {
@@ -14796,12 +14796,12 @@ type Load interface {
 }
 
 // CreateSearchIndex creates an empty search index in the target database
-func CreateSearchIndex(dbConn string, searchIndex string, srid int, lang language.Tag) error <span class="cov4" title="11">{
+func CreateSearchIndex(dbConn string, searchIndex string, srid int, lang language.Tag) error <span class="cov4" title="13">{
         db, err := newTargetToLoad(dbConn)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov4" title="11">defer db.Close()
+        <span class="cov4" title="13">defer db.Close()
         return db.Init(searchIndex, srid, lang)</span>
 }
 
@@ -14819,18 +14819,18 @@ func GetRevision(dbConn string, collectionID string, searchIndex string) (string
 //
 //nolint:funlen
 func ImportFile(collection config.Collection, searchIndex string, revision string, filePath string,
-        pageSize int, skipOptimize bool, dbConn string) error <span class="cov4" title="10">{
+        pageSize int, skipOptimize bool, dbConn string) error <span class="cov4" title="12">{
 
         source, err := newSourceToExtract(filePath)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov4" title="10">defer source.Close()
+        <span class="cov4" title="12">defer source.Close()
         target, err := newTargetToLoad(dbConn)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov4" title="10">defer target.Close()
+        <span class="cov4" title="12">defer target.Close()
         transformer := t.NewTransformer()
 
         // pre-load
@@ -14839,74 +14839,74 @@ func ImportFile(collection config.Collection, searchIndex string, revision strin
         }</span>
 
         // import each feature table
-        <span class="cov4" title="10">for _, table := range collection.Tables </span><span class="cov4" title="10">{
+        <span class="cov4" title="12">for _, table := range collection.Tables </span><span class="cov4" title="12">{
                 details := fmt.Sprintf("file %s (feature table '%s', collection '%s') into search index %s", filePath, table.Table, collection.ID, searchIndex)
                 log.Printf("start import of %s", details)
 
                 // import records in batches depending on page size
                 offset := 0
-                for </span><span class="cov10" title="251">{
+                for </span><span class="cov10" title="321">{
                         log.Println("---")
                         log.Printf("extracting source records from offset %d", offset)
                         var externalFidFields []string
-                        if collection.ExternalFid != nil </span><span class="cov9" title="249">{
+                        if collection.ExternalFid != nil </span><span class="cov9" title="319">{
                                 externalFidFields = collection.ExternalFid.Fields
                         }</span>
 
                         // Extract
-                        <span class="cov10" title="251">sourceRecords, err := source.Extract(table, collection.Fields, externalFidFields, collection.Filter, pageSize, offset)
+                        <span class="cov10" title="321">sourceRecords, err := source.Extract(table, collection.Fields, externalFidFields, collection.Filter, pageSize, offset)
                         if err != nil </span><span class="cov0" title="0">{
                                 return fmt.Errorf("failed extracting source records: %w", err)
                         }</span>
-                        <span class="cov10" title="251">sourceRecordCount := len(sourceRecords)
-                        if sourceRecordCount == 0 </span><span class="cov4" title="10">{
+                        <span class="cov10" title="321">sourceRecordCount := len(sourceRecords)
+                        if sourceRecordCount == 0 </span><span class="cov4" title="12">{
                                 break</span> // no more batches of records to extract
                         }
 
                         // Transform
-                        <span class="cov9" title="241">log.Printf("extracted %d source records, starting transform", sourceRecordCount)
+                        <span class="cov9" title="309">log.Printf("extracted %d source records, starting transform", sourceRecordCount)
                         targetRecords, err := transformer.Transform(sourceRecords, collection)
                         if err != nil </span><span class="cov0" title="0">{
                                 return fmt.Errorf("failed to transform raw records to search index records: %w", err)
                         }</span>
-                        <span class="cov9" title="241">log.Printf("transform completed, %d source records transformed into %d target records", sourceRecordCount, len(targetRecords))
+                        <span class="cov9" title="309">log.Printf("transform completed, %d source records transformed into %d target records", sourceRecordCount, len(targetRecords))
 
                         // Load
                         loaded, err := target.Load(targetRecords)
                         if err != nil </span><span class="cov0" title="0">{
                                 return fmt.Errorf("failed loading records into target: %w", err)
                         }</span>
-                        <span class="cov9" title="241">log.Printf("loaded %d records into target search index: '%s'", loaded, searchIndex)
+                        <span class="cov9" title="309">log.Printf("loaded %d records into target search index: '%s'", loaded, searchIndex)
                         offset += pageSize</span>
                 }
-                <span class="cov4" title="10">log.Printf("completed import of %s", details)</span>
+                <span class="cov4" title="12">log.Printf("completed import of %s", details)</span>
         }
 
         // post-load
-        <span class="cov4" title="10">if err = target.PostLoad(collection.ID, searchIndex, revision); err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="12">if err = target.PostLoad(collection.ID, searchIndex, revision); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov4" title="10">if !skipOptimize </span><span class="cov2" title="2">{
+        <span class="cov4" title="12">if !skipOptimize </span><span class="cov3" title="4">{
                 log.Println("start optimizing")
                 if err = target.Optimize(searchIndex); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov2" title="2">log.Println("completed optimizing")</span>
+                <span class="cov3" title="4">log.Println("completed optimizing")</span>
         }
-        <span class="cov4" title="10">return nil</span>
+        <span class="cov4" title="12">return nil</span>
 }
 
-func newSourceToExtract(filePath string) (Extract, error) <span class="cov4" title="10">{
-        if strings.HasSuffix(filePath, ".gpkg") </span><span class="cov4" title="10">{
+func newSourceToExtract(filePath string) (Extract, error) <span class="cov4" title="12">{
+        if strings.HasSuffix(filePath, ".gpkg") </span><span class="cov4" title="12">{
                 return extract.NewGeoPackage(filePath)
         }</span>
         // add new sources here (csv, zip, parquet, etc)
         <span class="cov0" title="0">return nil, fmt.Errorf("unsupported source file type: %s", filePath)</span>
 }
 
-func newTargetToLoad(dbConn string) (Load, error) <span class="cov6" title="25">{
-        if strings.HasPrefix(dbConn, "postgres:") </span><span class="cov6" title="25">{
+func newTargetToLoad(dbConn string) (Load, error) <span class="cov6" title="29">{
+        if strings.HasPrefix(dbConn, "postgres:") </span><span class="cov6" title="29">{
                 return load.NewPostgres(dbConn)
         }</span>
         // add new targets here (elasticsearch, solr, etc)
@@ -14946,7 +14946,7 @@ var once sync.Once
 //
 // Extensions are by default expected in /usr/lib. For spatialite you can
 // alternatively/optionally set SPATIALITE_LIBRARY_PATH.
-func loadDriver() <span class="cov2" title="10">{
+func loadDriver() <span class="cov2" title="12">{
         once.Do(func() </span><span class="cov1" title="2">{
                 spatialite := path.Join(os.Getenv("SPATIALITE_LIBRARY_PATH"), "mod_spatialite")
                 driver := &amp;sqlite3.SQLiteDriver{Extensions: []string{spatialite}}
@@ -14958,7 +14958,7 @@ type GeoPackage struct {
         db *sqlx.DB
 }
 
-func NewGeoPackage(path string) (*GeoPackage, error) <span class="cov2" title="10">{
+func NewGeoPackage(path string) (*GeoPackage, error) <span class="cov2" title="12">{
         loadDriver()
 
         conn := fmt.Sprintf("file:%s?immutable=1", path)
@@ -14966,23 +14966,23 @@ func NewGeoPackage(path string) (*GeoPackage, error) <span class="cov2" title="1
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov2" title="10">return &amp;GeoPackage{db}, nil</span>
+        <span class="cov2" title="12">return &amp;GeoPackage{db}, nil</span>
 }
 
-func (g *GeoPackage) Close() <span class="cov2" title="10">{
+func (g *GeoPackage) Close() <span class="cov2" title="12">{
         _ = g.db.Close()
 }</span>
 
-func (g *GeoPackage) Extract(table config.FeatureTable, fields []string, externalFidFields []string, where string, limit int, offset int) ([]t.RawRecord, error) <span class="cov5" title="251">{
+func (g *GeoPackage) Extract(table config.FeatureTable, fields []string, externalFidFields []string, where string, limit int, offset int) ([]t.RawRecord, error) <span class="cov5" title="321">{
         if len(fields) == 0 </span><span class="cov0" title="0">{
                 return nil, errors.New("no fields provided to read from GeoPackage")
         }</span>
-        <span class="cov5" title="251">if where != "" </span><span class="cov1" title="2">{
+        <span class="cov5" title="321">if where != "" </span><span class="cov1" title="2">{
                 where = "where " + where
         }</span>
 
         // combine field and externalFidFields
-        <span class="cov5" title="251">extraFields := fields
+        <span class="cov5" title="321">extraFields := fields
         extraFields = append(extraFields, externalFidFields...)
 
         query := fmt.Sprintf(`
@@ -15003,42 +15003,42 @@ func (g *GeoPackage) Extract(table config.FeatureTable, fields []string, externa
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="251">defer rows.Close()
+        <span class="cov5" title="321">defer rows.Close()
 
         var result []t.RawRecord
-        for rows.Next() </span><span class="cov10" title="232104">{
+        for rows.Next() </span><span class="cov10" title="298164">{
                 var row []any
                 if row, err = rows.SliceScan(); err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov10" title="232104">if len(row) != len(fields)+len(externalFidFields)+nrOfStandardFieldsInQuery </span><span class="cov0" title="0">{
+                <span class="cov10" title="298164">if len(row) != len(fields)+len(externalFidFields)+nrOfStandardFieldsInQuery </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("unexpected row length (%v)", len(row))
                 }</span>
-                <span class="cov10" title="232104">record, err := mapRowToRawRecord(row, fields, externalFidFields, table.Table)
+                <span class="cov10" title="298164">record, err := mapRowToRawRecord(row, fields, externalFidFields, table.Table)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov10" title="232104">result = append(result, record)</span>
+                <span class="cov10" title="298164">result = append(result, record)</span>
         }
-        <span class="cov5" title="251">return result, nil</span>
+        <span class="cov5" title="321">return result, nil</span>
 }
 
-func mapRowToRawRecord(row []any, fields []string, externalFidFields []string, tableName string) (t.RawRecord, error) <span class="cov10" title="232104">{
+func mapRowToRawRecord(row []any, fields []string, externalFidFields []string, tableName string) (t.RawRecord, error) <span class="cov10" title="298164">{
         bbox := row[1:5]
 
         fid := row[0].(int64)
         if fid &lt; 0 </span><span class="cov0" title="0">{
                 return t.RawRecord{}, errors.New("encountered negative fid")
         }</span>
-        <span class="cov10" title="232104">geomType := row[5].(string)
+        <span class="cov10" title="298164">geomType := row[5].(string)
         if geomType == "" </span><span class="cov0" title="0">{
                 return t.RawRecord{}, fmt.Errorf("encountered empty geometry type for fid %d", fid)
         }</span>
-        <span class="cov10" title="232104">geometry, err := wkt.Unmarshal(row[6].(string))
+        <span class="cov10" title="298164">geometry, err := wkt.Unmarshal(row[6].(string))
         if err != nil </span><span class="cov0" title="0">{
                 return t.RawRecord{}, err
         }</span>
-        <span class="cov10" title="232104">return t.RawRecord{
+        <span class="cov10" title="298164">return t.RawRecord{
                 FeatureID: fid,
                 Bbox: geom.NewBounds(geom.XY).Set(
                         bbox[0].(float64),
@@ -15084,83 +15084,83 @@ type Postgres struct {
         partitionToDetach string
 }
 
-func NewPostgres(dbConn string) (*Postgres, error) <span class="cov3" title="25">{
+func NewPostgres(dbConn string) (*Postgres, error) <span class="cov3" title="29">{
         ctx := context.Background()
         db, err := pgx.Connect(ctx, dbConn)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("unable to connect to database: %w", err)
         }</span>
-        <span class="cov3" title="25">err = createExtensions(ctx, db)
+        <span class="cov3" title="29">err = createExtensions(ctx, db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         // add support for Go &lt;-&gt; PostGIS conversions
-        <span class="cov3" title="25">if err := pgxgeom.Register(ctx, db); err != nil </span><span class="cov0" title="0">{
+        <span class="cov3" title="29">if err := pgxgeom.Register(ctx, db); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov3" title="25">return &amp;Postgres{db: db}, nil</span>
+        <span class="cov3" title="29">return &amp;Postgres{db: db}, nil</span>
 }
 
-func (p *Postgres) Close() <span class="cov3" title="25">{
+func (p *Postgres) Close() <span class="cov3" title="29">{
         _ = p.db.Close(context.Background())
 }</span>
 
-func (p *Postgres) PreLoad(collectionID string, index string) error <span class="cov2" title="10">{
+func (p *Postgres) PreLoad(collectionID string, index string) error <span class="cov2" title="12">{
         tablePrefix := index + "_" + collectionID
         tables := []string{tablePrefix + alphaPartition, tablePrefix + betaPartition}
 
-        for _, table := range tables </span><span class="cov3" title="20">{
+        for _, table := range tables </span><span class="cov3" title="24">{
                 tableIsPartition, err := p.isPartition(table, index)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error querying partition status for collection: %s Error: %w", collectionID, err)
                 }</span>
-                <span class="cov3" title="20">if tableIsPartition </span><span class="cov1" title="3">{
+                <span class="cov3" title="24">if tableIsPartition </span><span class="cov1" title="3">{
                         p.partitionToDetach = table
-                }</span> else<span class="cov2" title="17"> if p.partitionToLoad == "" </span><span class="cov2" title="10">{
+                }</span> else<span class="cov3" title="21"> if p.partitionToLoad == "" </span><span class="cov2" title="12">{
                         p.partitionToLoad = table
                 }</span>
         }
 
-        <span class="cov2" title="10">if p.partitionToLoad != "" </span><span class="cov2" title="10">{
+        <span class="cov2" title="12">if p.partitionToLoad != "" </span><span class="cov2" title="12">{
                 var srid int
                 if err := p.db.QueryRow(context.Background(), `select find_srid('public', $1, 'geometry')`, index).Scan(&amp;srid); err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error finding SRID of search index: %w", err)
                 }</span>
-                <span class="cov2" title="10">_, err := p.db.Exec(context.Background(), fmt.Sprintf(tableDefinition, p.partitionToLoad, srid, ""))
+                <span class="cov2" title="12">_, err := p.db.Exec(context.Background(), fmt.Sprintf(tableDefinition, p.partitionToLoad, srid, ""))
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error creating table (which will later be attached as a partition): %w", err)
                 }</span>
-                <span class="cov2" title="10">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`truncate table %[1]s restart identity;`, p.partitionToLoad))
+                <span class="cov2" title="12">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`truncate table %[1]s restart identity;`, p.partitionToLoad))
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error truncating table: %w", err)
                 }</span>
-                <span class="cov2" title="10">if err = p.createCheck(collectionID); err != nil </span><span class="cov0" title="0">{
+                <span class="cov2" title="12">if err = p.createCheck(collectionID); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov2" title="10">if err = p.createIndexes(p.partitionToLoad, true); err != nil </span><span class="cov0" title="0">{
+                <span class="cov2" title="12">if err = p.createIndexes(p.partitionToLoad); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         }
-        <span class="cov2" title="10">return nil</span>
+        <span class="cov2" title="12">return nil</span>
 }
 
-func (p *Postgres) Load(records []t.SearchIndexRecord) (int64, error) <span class="cov4" title="241">{
+func (p *Postgres) Load(records []t.SearchIndexRecord) (int64, error) <span class="cov4" title="309">{
         loaded, err := p.db.CopyFrom(
                 context.Background(),
                 pgx.Identifier{p.partitionToLoad},
                 []string{"feature_id", "external_fid", "collection_id", "collection_version", "display_name", "suggest", "geometry_type", "bbox", "geometry"},
-                pgx.CopyFromSlice(len(records), func(i int) ([]any, error) </span><span class="cov10" title="465990">{
+                pgx.CopyFromSlice(len(records), func(i int) ([]any, error) </span><span class="cov10" title="598110">{
                         r := records[i]
                         return []any{r.FeatureID, r.ExternalFid, r.CollectionID, r.CollectionVersion, r.DisplayName, r.Suggest, r.GeometryType, r.Bbox, r.Geometry}, nil
                 }</span>),
         )
-        <span class="cov4" title="241">if err != nil </span><span class="cov0" title="0">{
+        <span class="cov4" title="309">if err != nil </span><span class="cov0" title="0">{
                 return -1, fmt.Errorf("unable to copy records: %w", err)
         }</span>
-        <span class="cov4" title="241">return loaded, nil</span>
+        <span class="cov4" title="309">return loaded, nil</span>
 }
 
-func (p *Postgres) PostLoad(collectionID string, index string, revision string) error <span class="cov2" title="10">{
+func (p *Postgres) PostLoad(collectionID string, index string, revision string) error <span class="cov2" title="12">{
         if p.partitionToDetach != "" </span><span class="cov1" title="3">{
         </span>RETRY:
                 <span class="cov1" title="3">detach := fmt.Sprintf(`alter table %[1]s detach partition %[2]s concurrently;`, index, p.partitionToDetach)
@@ -15176,21 +15176,22 @@ func (p *Postgres) PostLoad(collectionID string, index string, revision string) 
                 }
         }
 
-        <span class="cov2" title="10">attach := fmt.Sprintf(`alter table %[1]s attach partition %[2]s for values in ('%[3]s');`, index, p.partitionToLoad, collectionID)
+        <span class="cov2" title="12">attach := fmt.Sprintf(`alter table %[1]s attach partition %[2]s for values in ('%[3]s');`, index, p.partitionToLoad, collectionID)
         _, err := p.db.Exec(context.Background(), attach)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error attaching table %s as partition of index %s. Error: %w", p.partitionToLoad, index, err)
         }</span>
 
-        <span class="cov2" title="10">for _, indexName := range indexNames </span><span class="cov3" title="30">{
-                attachIndex := fmt.Sprintf(`alter index %[2]s attach partition %[1]s_%[2]s;`, p.partitionToLoad, indexName)
+        <span class="cov2" title="12">for _, indexName := range indexNames </span><span class="cov3" title="36">{
+                parentIndex := prefixedIndexName(index, indexName)
+                attachIndex := fmt.Sprintf(`alter index %[1]s attach partition %[2]s;`, parentIndex, prefixedIndexName(p.partitionToLoad, indexName))
                 _, err = p.db.Exec(context.Background(), attachIndex)
                 if err != nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("error attaching partition index to parent index: %s: %w", indexName, err)
+                        return fmt.Errorf("error attaching partition index to parent index: %s: %w", parentIndex, err)
                 }</span>
         }
 
-        <span class="cov2" title="10">metadata := fmt.Sprintf(`
+        <span class="cov2" title="12">metadata := fmt.Sprintf(`
         insert into %[1]s_metadata (collection_id, revision)
         values ('%[2]s', '%[3]s')
         on conflict (collection_id)
@@ -15199,27 +15200,28 @@ func (p *Postgres) PostLoad(collectionID string, index string, revision string) 
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error updating metadata table of index %s. Error: %w", index, err)
         }</span>
-        <span class="cov2" title="10">return nil</span>
+        <span class="cov2" title="12">return nil</span>
 }
 
-func (p *Postgres) Optimize(index string) error <span class="cov1" title="2">{
+func (p *Postgres) Optimize(index string) error <span class="cov1" title="4">{
         log.Println("perform targeted VACUUM + ANALYZE on loaded partition")
         _, err := p.db.Exec(context.Background(), fmt.Sprintf(`vacuum analyze %s;`, p.partitionToLoad))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed optimizing: error performing vacuum analyze on loaded partition: %w", err)
         }</span>
-        <span class="cov1" title="2">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`analyze %s;`, index))
+        <span class="cov1" title="4">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`analyze %s;`, index))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed optimizing: error performing analyze on search index: %w", err)
         }</span>
 
         // Execute pg_prewarm on all partitions and important indexes (forcing these into Postgres shared_buffers memory)
-        <span class="cov1" title="2">log.Println("prewarming partitions")
-        _, err = p.db.Exec(context.Background(), `select gokoala_prewarm_partitions()`)
+        <span class="cov1" title="4">log.Println("prewarming partitions")
+        // pass search index explicitly, the function default only refers to the most recently created search index
+        _, err = p.db.Exec(context.Background(), `select gokoala_prewarm_partitions(search_idx_table := $1::regclass)`, index)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("failed optimizing: prewarm function failed: %w", err)
         }</span>
-        <span class="cov1" title="2">return nil</span>
+        <span class="cov1" title="4">return nil</span>
 }
 
 // GetRevision get the revision of a collection in the search index
@@ -15243,7 +15245,7 @@ func (p *Postgres) GetRevision(collectionID string, index string) (string, error
         <span class="cov1" title="4">return currentRevision, nil</span>
 }
 
-func (p *Postgres) isPartition(collectionID string, index string) (bool, error) <span class="cov3" title="20">{
+func (p *Postgres) isPartition(collectionID string, index string) (bool, error) <span class="cov3" title="24">{
         result := false
         err := p.db.QueryRow(context.Background(), `select exists (
                 select 1
@@ -15308,31 +15310,31 @@ var (
 //
 // Since not all DDL in Postgres support the "if not exists" syntax we use a bit
 // of pl/pgsql to make it idempotent.
-func (p *Postgres) Init(index string, srid int, lang language.Tag) error <span class="cov5" title="11">{
+func (p *Postgres) Init(index string, srid int, lang language.Tag) error <span class="cov5" title="13">{
         log.Printf("initializing search index %s", index)
 
         if err := p.createGeomType(); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">if err := p.createTextConfig(); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="13">if err := p.createTextConfig(); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">if err := p.createTables(index, srid); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="13">if err := p.createTables(index, srid); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">if err := p.createCollation(lang); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="13">if err := p.createCollation(lang); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">if err := p.createIndexes(index, false); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="13">if err := p.createIndexes(index); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">if err := p.createFunctions(index); err != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="13">if err := p.createFunctions(index); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 
-func (p *Postgres) createGeomType() error <span class="cov5" title="11">{
+func (p *Postgres) createGeomType() error <span class="cov5" title="13">{
         geometryType := `
                 do $$ 
                 begin
@@ -15344,10 +15346,10 @@ func (p *Postgres) createGeomType() error <span class="cov5" title="11">{
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating geometry type: %w", err)
         }</span>
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 
-func (p *Postgres) createTextConfig() error <span class="cov5" title="11">{
+func (p *Postgres) createTextConfig() error <span class="cov5" title="13">{
         textSearchConfig := `
                 do $$ 
                 begin
@@ -15361,7 +15363,7 @@ func (p *Postgres) createTextConfig() error <span class="cov5" title="11">{
         }</span>
 
         // This adds the 'unaccent' extension to allow searching with/without diacritics. Must happen in separate transaction.
-        <span class="cov5" title="11">alterTextSearchConfig := `
+        <span class="cov5" title="13">alterTextSearchConfig := `
                 do $$ 
                 begin
                         alter text search configuration custom_dict
@@ -15374,10 +15376,10 @@ func (p *Postgres) createTextConfig() error <span class="cov5" title="11">{
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error altering text search configuration: %w", err)
         }</span>
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 
-func (p *Postgres) createTables(index string, srid int) error <span class="cov5" title="11">{
+func (p *Postgres) createTables(index string, srid int) error <span class="cov5" title="13">{
         // create search index table
         _, err := p.db.Exec(context.Background(), fmt.Sprintf(tableDefinition, index, srid, "partition by list(collection_id)"))
         if err != nil </span><span class="cov0" title="0">{
@@ -15385,7 +15387,7 @@ func (p *Postgres) createTables(index string, srid int) error <span class="cov5"
         }</span>
 
         // create primary key when it doesn't exist yet
-        <span class="cov5" title="11">primaryKey := fmt.Sprintf(`
+        <span class="cov5" title="13">primaryKey := fmt.Sprintf(`
                 do $$
                 begin
                     if not exists (
@@ -15406,13 +15408,13 @@ func (p *Postgres) createTables(index string, srid int) error <span class="cov5"
         }</span>
 
         // create search index metadata table
-        <span class="cov5" title="11">_, err = p.db.Exec(context.Background(), fmt.Sprintf(metadataTableDefinition, index))
+        <span class="cov5" title="13">_, err = p.db.Exec(context.Background(), fmt.Sprintf(metadataTableDefinition, index))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating search index metadata table: %w", err)
         }</span>
 
         // create metadata primary key when it doesn't exist yet
-        <span class="cov5" title="11">metadataPrimaryKey := fmt.Sprintf(`
+        <span class="cov5" title="13">metadataPrimaryKey := fmt.Sprintf(`
                 do $$
                 begin
                     if not exists (
@@ -15431,87 +15433,84 @@ func (p *Postgres) createTables(index string, srid int) error <span class="cov5"
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating metadata primary key: %w", err)
         }</span>
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 
 // create custom collation to correctly handle "numbers in strings" when sorting results
 // see https://www.postgresql.org/docs/12/collation.html#id-1.6.10.4.5.7.5
-func (p *Postgres) createCollation(lang language.Tag) error <span class="cov5" title="11">{
+func (p *Postgres) createCollation(lang language.Tag) error <span class="cov5" title="13">{
         collation := fmt.Sprintf(`create collation if not exists custom_numeric (provider = icu, locale = '%s-u-kn-true');`, lang.String())
         _, err := p.db.Exec(context.Background(), collation)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating numeric collation: %w", err)
         }</span>
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 
-func createExtensions(ctx context.Context, db *pgx.Conn) error <span class="cov7" title="25">{
-        for _, ext := range postgresExtensions </span><span class="cov10" title="100">{
+func createExtensions(ctx context.Context, db *pgx.Conn) error <span class="cov7" title="29">{
+        for _, ext := range postgresExtensions </span><span class="cov9" title="116">{
                 _, err := db.Exec(ctx, `create extension if not exists `+ext+`;`)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error creating %s extension: %w", ext, err)
                 }</span>
         }
-        <span class="cov7" title="25">return nil</span>
+        <span class="cov7" title="29">return nil</span>
 }
 
-func (p *Postgres) createIndexes(table string, usePrefix bool) error <span class="cov6" title="21">{
+// prefixedIndexName returns the index name prefixed with the table name, since index names
+// must be unique within a schema (which may contain multiple search indexes and their partitions).
+func prefixedIndexName(table string, indexName string) string <span class="cov10" title="147">{
+        return fmt.Sprintf("%s_%s", table, indexName)
+}</span>
+
+func (p *Postgres) createIndexes(table string) error <span class="cov6" title="25">{
         // GIN indexes are best for text search
-        indexName := indexNameFullText
-        if usePrefix </span><span class="cov5" title="10">{
-                indexName = fmt.Sprintf("%s_%s", table, indexNameFullText)
-        }</span>
-        <span class="cov6" title="21">_, err := p.db.Exec(context.Background(), fmt.Sprintf(`create index if not exists %[2]s on only %[1]s using gin(ts);`, table, indexName))
+        _, err := p.db.Exec(context.Background(), fmt.Sprintf(`create index if not exists %[2]s on only %[1]s using gin(ts);`,
+                table, prefixedIndexName(table, indexNameFullText)))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating GIN index: %w", err)
         }</span>
 
         // GIST indexes for geometry column to support search within a bounding box
-        <span class="cov6" title="21">indexName = indexNameGeometry
-        if usePrefix </span><span class="cov5" title="10">{
-                indexName = fmt.Sprintf("%s_%s", table, indexNameGeometry)
-        }</span>
-        <span class="cov6" title="21">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`create index if not exists %[2]s on only %[1]s using gist(geometry);`, table, indexName))
+        <span class="cov6" title="25">_, err = p.db.Exec(context.Background(), fmt.Sprintf(`create index if not exists %[2]s on only %[1]s using gist(geometry);`,
+                table, prefixedIndexName(table, indexNameGeometry)))
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating geometry GIST index: %w", err)
         }</span>
 
         // index used to pre-rank results when generic search terms are used
-        <span class="cov6" title="21">indexName = indexNamePreRank
-        if usePrefix </span><span class="cov5" title="10">{
-                indexName = fmt.Sprintf("%s_%s", table, indexNamePreRank)
-        }</span>
-        <span class="cov6" title="21">preRankIndex := fmt.Sprintf(`create index if not exists %[2]s on only %[1]s
-                (array_length(string_to_array(suggest, ' '), 1) asc, display_name collate "custom_numeric" asc);`, table, indexName)
+        <span class="cov6" title="25">preRankIndex := fmt.Sprintf(`create index if not exists %[2]s on only %[1]s
+                (array_length(string_to_array(suggest, ' '), 1) asc, display_name collate "custom_numeric" asc);`,
+                table, prefixedIndexName(table, indexNamePreRank))
         _, err = p.db.Exec(context.Background(), preRankIndex)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating pre-rank index: %w", err)
         }</span>
-        <span class="cov6" title="21">return nil</span>
+        <span class="cov6" title="25">return nil</span>
 }
 
 // CHECK constraint is to avoid ACCESS EXCLUSIVE lock on partition as mentioned on
 // https://www.postgresql.org/docs/current/ddl-partitioning.html#DDL-PARTITIONING-DECLARATIVE-MAINTENANCE
-func (p *Postgres) createCheck(collectionID string) error <span class="cov5" title="10">{
+func (p *Postgres) createCheck(collectionID string) error <span class="cov5" title="12">{
         dropCheck := fmt.Sprintf(`alter table %[1]s drop constraint if exists %[1]s_col_chk;`, p.partitionToLoad)
         _, err := p.db.Exec(context.Background(), dropCheck)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error dropping CHECK constraint: %w", err)
         }</span>
 
-        <span class="cov5" title="10">addCheck := fmt.Sprintf(`alter table if exists %[1]s add constraint %[1]s_col_chk check (collection_id = '%[2]s');`,
+        <span class="cov5" title="12">addCheck := fmt.Sprintf(`alter table if exists %[1]s add constraint %[1]s_col_chk check (collection_id = '%[2]s');`,
                 p.partitionToLoad, collectionID)
         _, err = p.db.Exec(context.Background(), addCheck)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error creating CHECK constraint: %w", err)
         }</span>
-        <span class="cov5" title="10">return nil</span>
+        <span class="cov5" title="12">return nil</span>
 }
 
 // create (utility) pl/pgsql functions
 //
 //nolint:funlen
-func (p *Postgres) createFunctions(index string) error <span class="cov5" title="11">{
+func (p *Postgres) createFunctions(index string) error <span class="cov5" title="13">{
         preWarmFunc := fmt.Sprintf(`
 -- function to prewarm all partitions of a table into the shared_buffers, including the given indexes
 create or replace function gokoala_prewarm_partitions(
@@ -15564,7 +15563,7 @@ $func$;
                 return fmt.Errorf("error creating pre-warm function: %w", err)
         }</span>
 
-        <span class="cov5" title="11">checkBufferCacheFunc := fmt.Sprintf(`
+        <span class="cov5" title="13">checkBufferCacheFunc := fmt.Sprintf(`
 -- function to check shared_buffer cache, which is critical for performance
 create or replace function gokoala_inspect_buffercache(
     search_idx_table regclass default '%s'::regclass
@@ -15650,7 +15649,7 @@ $$;
                 return fmt.Errorf("error creating inspect buffercache function: %w", err)
         }</span>
 
-        <span class="cov5" title="11">return nil</span>
+        <span class="cov5" title="13">return nil</span>
 }
 </pre>
 		
@@ -15699,43 +15698,43 @@ type Transformer struct {
         parsedTemplates map[string]*template.Template
 }
 
-func NewTransformer() *Transformer <span class="cov2" title="10">{
+func NewTransformer() *Transformer <span class="cov2" title="12">{
         return &amp;Transformer{
                 parsedTemplates: make(map[string]*template.Template),
         }
 }</span>
 
-func (t Transformer) Transform(records []RawRecord, collection config.Collection) ([]SearchIndexRecord, error) <span class="cov4" title="241">{
+func (t Transformer) Transform(records []RawRecord, collection config.Collection) ([]SearchIndexRecord, error) <span class="cov4" title="309">{
         result := make([]SearchIndexRecord, 0, len(records))
-        for _, r := range records </span><span class="cov9" title="232104">{
+        for _, r := range records </span><span class="cov9" title="298164">{
                 fieldValuesByName, err := slicesToStringMap(collection.Fields, r.FieldValues)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov9" title="232104">displayName, err := t.renderTemplate(collection.DisplayNameTemplate, fieldValuesByName)
+                <span class="cov9" title="298164">displayName, err := t.renderTemplate(collection.DisplayNameTemplate, fieldValuesByName)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
-                <span class="cov9" title="232104">suggestions := make([]string, 0, len(collection.SuggestTemplates))
-                for _, suggestTemplate := range collection.SuggestTemplates </span><span class="cov9" title="697202">{
+                <span class="cov9" title="298164">suggestions := make([]string, 0, len(collection.SuggestTemplates))
+                for _, suggestTemplate := range collection.SuggestTemplates </span><span class="cov9" title="895382">{
                         suggestion, err := t.renderTemplate(suggestTemplate, fieldValuesByName)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, err
                         }</span>
-                        <span class="cov9" title="697202">suggestions = append(suggestions, suggestion)</span>
+                        <span class="cov9" title="895382">suggestions = append(suggestions, suggestion)</span>
                 }
-                <span class="cov9" title="232104">suggestions = slices.Compact(suggestions)
+                <span class="cov9" title="298164">suggestions = slices.Compact(suggestions)
                 if len(suggestions) &gt; 4 </span><span class="cov0" title="0">{
                         log.Printf("WARNING: more than 4 suggestions for displayName '%s', "+
                                 "too many suggestions may cause performance issues (index bloat)", displayName)
                 }</span>
 
-                <span class="cov9" title="232104">bbox, err := r.transformBbox()
+                <span class="cov9" title="298164">bbox, err := r.transformBbox()
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
 
-                <span class="cov9" title="232104">geometry := r.Geometry
+                <span class="cov9" title="298164">geometry := r.Geometry
 
                 externalFid, err := generateExternalFid(r.ExternalFidBase, collection.ExternalFid, r.ExternalFidValues)
                 if err != nil </span><span class="cov0" title="0">{
@@ -15743,7 +15742,7 @@ func (t Transformer) Transform(records []RawRecord, collection config.Collection
                 }</span>
 
                 // create target record(s)
-                <span class="cov9" title="232104">for _, suggestion := range suggestions </span><span class="cov9" title="465990">{
+                <span class="cov9" title="298164">for _, suggestion := range suggestions </span><span class="cov9" title="598110">{
                         resultRecord := SearchIndexRecord{
                                 FeatureID:         strconv.FormatInt(r.FeatureID, 10),
                                 ExternalFid:       externalFid,
@@ -15758,12 +15757,12 @@ func (t Transformer) Transform(records []RawRecord, collection config.Collection
                         result = append(result, resultRecord)
                 }</span>
         }
-        <span class="cov4" title="241">return result, nil</span>
+        <span class="cov4" title="309">return result, nil</span>
 }
 
-func (t Transformer) renderTemplate(templateFromConfig string, fieldValuesByName map[string]string) (string, error) <span class="cov10" title="929306">{
+func (t Transformer) renderTemplate(templateFromConfig string, fieldValuesByName map[string]string) (string, error) <span class="cov10" title="1193546">{
         parsedTemplate, ok := t.parsedTemplates[templateFromConfig]
-        if !ok </span><span class="cov3" title="31">{
+        if !ok </span><span class="cov3" title="37">{
                 newTemplate, err := template.New("").
                         Funcs(engine.GlobalTemplateFuncs).
                         Option("missingkey=zero").
@@ -15771,18 +15770,18 @@ func (t Transformer) renderTemplate(templateFromConfig string, fieldValuesByName
                 if err != nil </span><span class="cov0" title="0">{
                         return "", err
                 }</span>
-                <span class="cov3" title="31">t.parsedTemplates[templateFromConfig] = newTemplate
+                <span class="cov3" title="37">t.parsedTemplates[templateFromConfig] = newTemplate
                 parsedTemplate = newTemplate</span>
         }
-        <span class="cov10" title="929306">var b bytes.Buffer
+        <span class="cov10" title="1193546">var b bytes.Buffer
         if err := parsedTemplate.Execute(&amp;b, fieldValuesByName); err != nil </span><span class="cov0" title="0">{
                 return "", err
         }</span>
-        <span class="cov10" title="929306">return strings.TrimSpace(b.String()), nil</span>
+        <span class="cov10" title="1193546">return strings.TrimSpace(b.String()), nil</span>
 }
 
-func (r RawRecord) transformBbox() (*geom.Polygon, error) <span class="cov9" title="232104">{
-        if strings.EqualFold(r.GeometryType, "POINT") </span><span class="cov9" title="232102">{
+func (r RawRecord) transformBbox() (*geom.Polygon, error) <span class="cov9" title="298164">{
+        if strings.EqualFold(r.GeometryType, "POINT") </span><span class="cov9" title="298162">{
                 return nil, nil // No bbox for point geometries
         }</span>
         <span class="cov1" title="2">if strings.EqualFold(r.GeometryType, "LINESTRING") || strings.EqualFold(r.GeometryType, "MULTILINESTRING") </span><span class="cov0" title="0">{
@@ -15794,32 +15793,32 @@ func (r RawRecord) transformBbox() (*geom.Polygon, error) <span class="cov9" tit
         <span class="cov1" title="2">return r.Bbox.Polygon(), nil</span>
 }
 
-func slicesToStringMap(keys []string, values []any) (map[string]string, error) <span class="cov9" title="232104">{
+func slicesToStringMap(keys []string, values []any) (map[string]string, error) <span class="cov9" title="298164">{
         if len(keys) != len(values) </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("slices must be of the same length, got %d keys and %d values", len(keys), len(values))
         }</span>
-        <span class="cov9" title="232104">result := make(map[string]string, len(keys))
-        for i := range keys </span><span class="cov9" title="696310">{
+        <span class="cov9" title="298164">result := make(map[string]string, len(keys))
+        for i := range keys </span><span class="cov9" title="894490">{
                 value := values[i]
-                if value != nil </span><span class="cov9" title="696310">{
+                if value != nil </span><span class="cov9" title="894490">{
                         stringValue := fmt.Sprintf("%v", value)
                         result[keys[i]] = stringValue
                 }</span>
         }
-        <span class="cov9" title="232104">return result, nil</span>
+        <span class="cov9" title="298164">return result, nil</span>
 }
 
-func generateExternalFid(collectionID string, externalFid *config.ExternalFid, externalFidValues []any) (*string, error) <span class="cov9" title="232104">{
-        if externalFid != nil </span><span class="cov9" title="231214">{
+func generateExternalFid(collectionID string, externalFid *config.ExternalFid, externalFidValues []any) (*string, error) <span class="cov9" title="298164">{
+        if externalFid != nil </span><span class="cov9" title="297274">{
                 uuidInput := collectionID
                 if len(externalFid.Fields) != len(externalFidValues) </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("slices must be of the same length, got %d keys and %d values", len(externalFid.Fields), len(externalFidValues))
                 }</span>
-                <span class="cov9" title="231214">var stringBuilder strings.Builder
-                for _, value := range externalFidValues </span><span class="cov9" title="231214">{
+                <span class="cov9" title="297274">var stringBuilder strings.Builder
+                for _, value := range externalFidValues </span><span class="cov9" title="297274">{
                         fmt.Fprint(&amp;stringBuilder, value)
                 }</span>
-                <span class="cov9" title="231214">uuidInput += stringBuilder.String()
+                <span class="cov9" title="297274">uuidInput += stringBuilder.String()
                 result := uuid.NewSHA1(externalFid.UUIDNamespace, []byte(uuidInput)).String()
                 return &amp;result, nil</span>
         }
@@ -16248,11 +16247,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1131">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="671">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1025">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="555">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="460">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="470">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="248">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16585,11 +16584,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="32">{
-        for param := range query </span><span class="cov10" title="128">{
+        for param := range query </span><span class="cov10" title="129">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="51">{
                         continue</span>
                 }
-                <span class="cov9" title="77">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov9" title="78">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
