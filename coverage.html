@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/PDOK/gokoala/config/ogcapi_features_relations.go (87.5%)</option>
 				
-				<option value="file13">github.com/PDOK/gokoala/config/ogcapi_features_search.go (85.0%)</option>
+				<option value="file13">github.com/PDOK/gokoala/config/ogcapi_features_search.go (85.7%)</option>
 				
 				<option value="file14">github.com/PDOK/gokoala/config/ogcapi_tiles.go (91.8%)</option>
 				
@@ -191,9 +191,9 @@
 				
 				<option value="file67">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/driver.go (75.8%)</option>
 				
-				<option value="file68">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/metadata.go (84.0%)</option>
+				<option value="file68">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/metadata.go (83.8%)</option>
 				
-				<option value="file69">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/postgres.go (83.2%)</option>
+				<option value="file69">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/postgres.go (82.6%)</option>
 				
 				<option value="file70">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/rows.go (80.0%)</option>
 				
@@ -2572,7 +2572,7 @@ type FeaturesSearchCollection struct {
         CollectionRefs []RelatedOGCAPIFeaturesCollection `yaml:"collectionRefs,omitempty" json:"collectionRefs,omitempty"`
 }
 
-func (cfs FeaturesSearchCollection) GetID() string <span class="cov9" title="799">{
+func (cfs FeaturesSearchCollection) GetID() string <span class="cov9" title="855">{
         return cfs.ID
 }</span>
 
@@ -2665,15 +2665,15 @@ type RelatedOGCAPIFeaturesCollection struct {
         CollectionID string `yaml:"collection" json:"collection" validate:"required,lowercase_id"`
 }
 
-func (rel *RelatedOGCAPIFeaturesCollection) CollectionURL(baseURL URL) string <span class="cov7" title="174">{
-        if rel.APIBaseURL.URL != nil &amp;&amp; rel.APIBaseURL.String() != "" </span><span class="cov7" title="174">{
+func (rel *RelatedOGCAPIFeaturesCollection) CollectionURL(baseURL URL) string <span class="cov8" title="230">{
+        if rel.APIBaseURL.URL != nil &amp;&amp; rel.APIBaseURL.String() != "" </span><span class="cov8" title="230">{
                 baseURL = rel.APIBaseURL
         }</span>
-        <span class="cov7" title="174">result, err := url.JoinPath(baseURL.String(), "collections", rel.CollectionID, "items")
+        <span class="cov8" title="230">result, err := url.JoinPath(baseURL.String(), "collections", rel.CollectionID, "items")
         if err != nil </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov7" title="174">return result</span>
+        <span class="cov8" title="230">return result</span>
 }
 
 // FeaturesAndSearchConfig Convince wrapper for OGC API Features and/or Features Search
@@ -2711,6 +2711,13 @@ func (fas FeaturesAndSearchConfig) FeatureCollections() FeaturesCollections <spa
                 return fas.features.Collections
         }</span>
         <span class="cov1" title="2">return nil</span>
+}
+
+func (fas FeaturesAndSearchConfig) SearchIndexName() string <span class="cov6" title="99">{
+        if fas.search != nil </span><span class="cov1" title="1">{
+                return fas.search.SearchSettings.IndexName
+        }</span>
+        <span class="cov6" title="98">return ""</span>
 }
 
 func (fas FeaturesAndSearchConfig) MaxDecimals() int <span class="cov8" title="323">{
@@ -2893,7 +2900,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1950">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1959">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2916,7 +2923,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1400">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1393">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -3451,16 +3458,16 @@ func (cn *ContentNegotiation) GetStyleFormatExtension(format string) string <spa
 }
 
 // NegotiateFormat performs content negotiation, not idempotent (since it removes the ?f= param).
-func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span class="cov7" title="340">{
+func (cn *ContentNegotiation) NegotiateFormat(req *http.Request) string <span class="cov7" title="344">{
         requestedFormat := cn.getFormatFromQueryParam(req)
         if requestedFormat == "" </span><span class="cov5" title="54">{
                 requestedFormat = cn.getFormatFromAcceptHeader(req)
         }</span>
-        <span class="cov7" title="340">if requestedFormat == "" </span><span class="cov1" title="1">{
+        <span class="cov7" title="344">if requestedFormat == "" </span><span class="cov1" title="1">{
                 requestedFormat = FormatJSON // default
         }</span>
 
-        <span class="cov7" title="340">return requestedFormat</span>
+        <span class="cov7" title="344">return requestedFormat</span>
 }
 
 // NegotiateLanguage performs language negotiation, not idempotent (since it removes the ?lang= param).
@@ -3487,10 +3494,10 @@ func (cn *ContentNegotiation) formatToMediaType(key TemplateKey) string <span cl
         <span class="cov9" title="4968">return cn.mediaTypesByFormat[key.Format]</span>
 }
 
-func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="340">{
+func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string <span class="cov7" title="344">{
         var requestedFormat = ""
         queryParams := req.URL.Query()
-        if queryParams.Get(FormatParam) != "" </span><span class="cov6" title="286">{
+        if queryParams.Get(FormatParam) != "" </span><span class="cov6" title="290">{
                 requestedFormat = queryParams.Get(FormatParam)
 
                 // remove ?f= parameter to prepare for rewrite
@@ -3498,7 +3505,7 @@ func (cn *ContentNegotiation) getFormatFromQueryParam(req *http.Request) string 
                 req.URL.RawQuery = queryParams.Encode()
         }</span>
 
-        <span class="cov7" title="340">return requestedFormat</span>
+        <span class="cov7" title="344">return requestedFormat</span>
 }
 
 func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) string <span class="cov5" title="54">{
@@ -3939,19 +3946,19 @@ func (e *Engine) RenderAndServe(w http.ResponseWriter, r *http.Request, key Temp
 
 // Serve serves a response (which is either a pre-rendered template based on TemplateKey or a slice of arbitrary bytes)
 // while also validating against the OpenAPI spec.
-func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOption) <span class="cov6" title="275">{
+func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOption) <span class="cov6" title="279">{
         var err error
 
         s := &amp;serve{
                 validateRequest:  true,
                 validateResponse: true,
         }
-        for _, o := range opt </span><span class="cov7" title="594">{
+        for _, o := range opt </span><span class="cov7" title="606">{
                 o(s)
         }</span>
 
         // validate
-        <span class="cov6" title="275">if s.validateRequest </span><span class="cov5" title="113">{
+        <span class="cov6" title="279">if s.validateRequest </span><span class="cov5" title="113">{
                 if err = e.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov2" title="3">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemBadRequest, w, err.Error())
@@ -3961,7 +3968,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
         }
 
         // render output
-        <span class="cov6" title="272">switch </span>{
+        <span class="cov6" title="276">switch </span>{
         case s.templateKey != nil:<span class="cov5" title="115">
                 s.output, err = e.Templates.getRenderedTemplate(*s.templateKey)
                 if err != nil </span><span class="cov1" title="2">{
@@ -3973,7 +3980,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                 <span class="cov5" title="113">if s.contentType == "" </span><span class="cov5" title="113">{
                         s.contentType = e.CN.formatToMediaType(*s.templateKey)
                 }</span>
-        case s.json != nil:<span class="cov6" title="154">
+        case s.json != nil:<span class="cov6" title="158">
                 if !s.validateResponse </span><span class="cov2" title="3">{
                         // shortcut for max performance: serve JSON *WITHOUT* OpenAPI validation
                         // by writing directly to the response output stream
@@ -3981,13 +3988,13 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                         e.encodeJSON(w, s.json, w)
                         return
                 }</span>
-                <span class="cov6" title="151">outputBuf := &amp;bytes.Buffer{}
+                <span class="cov6" title="155">outputBuf := &amp;bytes.Buffer{}
                 e.encodeJSON(w, s.json, outputBuf)
                 s.output = outputBuf.Bytes()</span>
         }
 
         // validate
-        <span class="cov6" title="267">if s.validateResponse </span><span class="cov6" title="263">{
+        <span class="cov6" title="271">if s.validateResponse </span><span class="cov6" title="267">{
                 if err := e.OpenAPI.ValidateResponse(s.contentType, s.output, r); err != nil </span><span class="cov0" title="0">{
                         log.Printf("%v", err.Error())
                         RenderProblem(ProblemServerError, w, err.Error())
@@ -3995,7 +4002,7 @@ func (e *Engine) Serve(w http.ResponseWriter, r *http.Request, opt ...ServeOptio
                         return
                 }</span>
         }
-        <span class="cov6" title="267">writeResponse(w, s.contentType, s.output)</span>
+        <span class="cov6" title="271">writeResponse(w, s.contentType, s.output)</span>
 }
 
 // serve options
@@ -4021,8 +4028,8 @@ func ServeTemplate(templateKey TemplateKey) ServeOption <span class="cov5" title
         }</span>
 }
 
-func ServeJSON(json any) ServeOption <span class="cov6" title="154">{
-        return func(s *serve) </span><span class="cov6" title="154">{
+func ServeJSON(json any) ServeOption <span class="cov6" title="158">{
+        return func(s *serve) </span><span class="cov6" title="158">{
                 s.json = &amp;json
         }</span>
 }
@@ -4033,15 +4040,15 @@ func ServePreRenderedOutput(output []byte) ServeOption <span class="cov2" title=
         }</span>
 }
 
-func ServeValidation(validateRequest bool, validateResponse bool) ServeOption <span class="cov6" title="162">{
-        return func(s *serve) </span><span class="cov6" title="162">{
+func ServeValidation(validateRequest bool, validateResponse bool) ServeOption <span class="cov6" title="166">{
+        return func(s *serve) </span><span class="cov6" title="166">{
                 s.validateRequest = validateRequest
                 s.validateResponse = validateResponse
         }</span>
 }
 
-func ServeContentType(contentType string) ServeOption <span class="cov6" title="157">{
-        return func(s *serve) </span><span class="cov6" title="157">{
+func ServeContentType(contentType string) ServeOption <span class="cov6" title="161">{
+        return func(s *serve) </span><span class="cov6" title="161">{
                 s.contentType = contentType
         }</span>
 }
@@ -4176,7 +4183,7 @@ func (e *Engine) renderTemplates(urlPath string, params any, breadcrumbs []Bread
         }
 }
 
-func (e *Engine) encodeJSON(w http.ResponseWriter, input any, output io.Writer) <span class="cov6" title="154">{
+func (e *Engine) encodeJSON(w http.ResponseWriter, input any, output io.Writer) <span class="cov6" title="158">{
         if err := util.GetJSONEncoder(output).Encode(input); err != nil </span><span class="cov0" title="0">{
                 log.Printf("JSON encoding failed: %v", err)
                 RenderProblem(ProblemServerError, w, "Failed to write JSON response")
@@ -4207,15 +4214,15 @@ func (e *Engine) validateStaticResponse(key TemplateKey, urlPath string) error <
 }
 
 // return response output to client.
-func writeResponse(w http.ResponseWriter, contentType string, output []byte) <span class="cov6" title="300">{
-        if contentType != "" </span><span class="cov6" title="299">{
+func writeResponse(w http.ResponseWriter, contentType string, output []byte) <span class="cov6" title="304">{
+        if contentType != "" </span><span class="cov6" title="303">{
                 w.Header().Set(HeaderContentType, contentType)
         }</span>
-        <span class="cov6" title="300">SafeWrite(w.Write, output)</span>
+        <span class="cov6" title="304">SafeWrite(w.Write, output)</span>
 }
 
 // SafeWrite executes the given http.ResponseWriter.Write while logging errors.
-func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov6" title="317">{
+func SafeWrite(write func([]byte) (int, error), body []byte) <span class="cov6" title="321">{
         _, err := write(body)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("failed to write response: %v", err)
@@ -4386,7 +4393,7 @@ func init() <span class="cov3" title="14">{
         <span class="cov3" title="14">for _, mediaType := range MediaTypeJSONFamily </span><span class="cov4" title="70">{
                 openapi3filter.RegisterBodyDecoder(mediaType,
                         func(body io.Reader, _ http.Header, _ *openapi3.SchemaRef,
-                                _ openapi3filter.EncodingFn) (any, error) </span><span class="cov6" title="1218">{
+                                _ openapi3filter.EncodingFn) (any, error) </span><span class="cov6" title="1222">{
                                 var value any
                                 dec := json.NewDecoder(body)
                                 dec.UseNumber()
@@ -4394,7 +4401,7 @@ func init() <span class="cov3" title="14">{
                                         return nil, errors.New("response doesn't contain valid JSON")
                                 }</span>
 
-                                <span class="cov6" title="1218">return value, nil</span>
+                                <span class="cov6" title="1222">return value, nil</span>
                         })
         }
 }
@@ -4545,9 +4552,9 @@ func renderOpenAPITemplate(config *gokoalaconfig.Config, fileName string, params
         <span class="cov7" title="2362">return rendered.Bytes()</span>
 }
 
-func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov6" title="408">{
+func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov6" title="412">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
-        if requestValidationInput != nil </span><span class="cov5" title="374">{
+        if requestValidationInput != nil </span><span class="cov5" title="378">{
                 err := openapi3filter.ValidateRequest(context.Background(), requestValidationInput)
                 if err != nil </span><span class="cov3" title="18">{
                         var schemaErr *openapi3.SchemaError
@@ -4562,16 +4569,16 @@ func (o *OpenAPI) ValidateRequest(r *http.Request) error <span class="cov6" titl
                 }
         }
 
-        <span class="cov6" title="390">return nil</span>
+        <span class="cov6" title="394">return nil</span>
 }
 
-func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov8" title="5933">{
+func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Request) error <span class="cov8" title="5937">{
         requestValidationInput, _ := o.getRequestValidationInput(r)
-        if requestValidationInput != nil </span><span class="cov8" title="5833">{
+        if requestValidationInput != nil </span><span class="cov8" title="5837">{
                 if contentType == "" </span><span class="cov0" title="0">{
                         contentType = MediaTypeJSON
                 }</span>
-                <span class="cov8" title="5833">responseHeaders := http.Header{HeaderContentType: []string{contentType}}
+                <span class="cov8" title="5837">responseHeaders := http.Header{HeaderContentType: []string{contentType}}
                 responseCode := 200
 
                 responseValidationInput := &amp;openapi3filter.ResponseValidationInput{
@@ -4586,10 +4593,10 @@ func (o *OpenAPI) ValidateResponse(contentType string, body []byte, r *http.Requ
                 }</span>
         }
 
-        <span class="cov8" title="5933">return nil</span>
+        <span class="cov8" title="5937">return nil</span>
 }
 
-func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov8" title="6341">{
+func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.RequestValidationInput, error) <span class="cov8" title="6349">{
         route, pathParams, err := o.router.FindRoute(r)
         if err != nil </span><span class="cov5" title="134">{
                 log.Printf("route not found in OpenAPI spec for url %s (host: %s), "+
@@ -4597,14 +4604,14 @@ func (o *OpenAPI) getRequestValidationInput(r *http.Request) (*openapi3filter.Re
 
                 return nil, err
         }</span>
-        <span class="cov8" title="6207">opts := &amp;openapi3filter.Options{
+        <span class="cov8" title="6215">opts := &amp;openapi3filter.Options{
                 SkipSettingDefaults: true,
         }
         opts.WithCustomSchemaErrorFunc(func(err *openapi3.SchemaError) string </span><span class="cov3" title="16">{
                 return err.Reason
         }</span>)
 
-        <span class="cov8" title="6207">return &amp;openapi3filter.RequestValidationInput{
+        <span class="cov8" title="6215">return &amp;openapi3filter.RequestValidationInput{
                 Request:    r,
                 PathParams: pathParams,
                 Route:      route,
@@ -5582,7 +5589,7 @@ func IsNumeric(v any) bool <span class="cov10" title="247">{
 }
 
 // IsFloat return true when float has decimals, false otherwise.
-func IsFloat(f float64) bool <span class="cov9" title="156">{
+func IsFloat(f float64) bool <span class="cov9" title="212">{
         return f != float64(int64(f))
 }</span>
 
@@ -5682,7 +5689,7 @@ import (
         "github.com/twpayne/go-geom"
 )
 
-func SurfaceArea(bbox *geom.Bounds) float64 <span class="cov10" title="39">{
+func SurfaceArea(bbox *geom.Bounds) float64 <span class="cov10" title="43">{
         // Use the same logic as bbox.Area() in https://github.com/go-spatial/geom to calculate surface area.
         // The bounds.Area() in github.com/twpayne/go-geom behaves differently and is not what we're looking for.
         return math.Abs((bbox.Max(1) - bbox.Min(1)) * (bbox.Max(0) - bbox.Min(0)))
@@ -5882,7 +5889,7 @@ type JSONEncoder interface {
 
 // GetJSONEncoder Create JSON encoder. Note escaping of '&lt;', '&gt;' and '&amp;' is disabled (HTMLEscape is false).
 // Especially the '&amp;' is important since we use this character in, for example, next/prev links.
-func GetJSONEncoder(w io.Writer) JSONEncoder <span class="cov10" title="161">{
+func GetJSONEncoder(w io.Writer) JSONEncoder <span class="cov10" title="165">{
         if disableJSONPerfOptimization </span><span class="cov4" title="6">{
                 // use Go stdlib JSON encoder
                 encoder := stdjson.NewEncoder(w)
@@ -5890,7 +5897,7 @@ func GetJSONEncoder(w io.Writer) JSONEncoder <span class="cov10" title="161">{
                 return encoder
         }</span>
         // use ~7% overall faster 3rd party JSON encoder (in case of issues, switch back to stdlib using env variable)
-        <span class="cov9" title="155">encoder := perfjson.NewEncoder(w)
+        <span class="cov9" title="159">encoder := perfjson.NewEncoder(w)
         encoder.SetEscapeHTML(false)
         return encoder</span>
 }
@@ -6482,20 +6489,20 @@ func (cl *CommonListener) isAllQueryablesAllowed() bool <span class="cov7" title
 // For the feature ID property, it returns the corresponding datasource field name if available.
 func (cl *CommonListener) isQueryable(name string) (string, bool) <span class="cov8" title="858">{
         if name == domain.FeatureIDPropertyName </span><span class="cov3" title="8">{
-                for _, q := range cl.queryables </span><span class="cov3" title="12">{
+                for _, q := range cl.queryables </span><span class="cov3" title="11">{
                         if q.IsExternalFid || q.IsFid </span><span class="cov2" title="6">{
                                 return q.Name, true
                         }</span>
                 }
         }
-        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1711">{
+        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1706">{
                 if name == q.Name </span><span class="cov7" title="396">{
                         if q.IsFid || q.IsExternalFid </span><span class="cov1" title="1">{
                                 return name, false
                         }</span>
                         <span class="cov7" title="395">return name, true</span>
                 }
-                <span class="cov8" title="1315">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="1310">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return name, true
                 }</span>
         }
@@ -7407,7 +7414,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="144">{
+        for _, q := range l.queryables </span><span class="cov8" title="141">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7760,7 +7767,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="125">{
+        for _, q := range l.queryables </span><span class="cov8" title="132">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7945,7 +7952,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov5" title="16">{
+        for _, q := range l.queryables </span><span class="cov4" title="8">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -8004,6 +8011,7 @@ type Table struct {
         Name               string
         Type               geospatial.CollectionType
         GeometryColumnName string
+        GeometryColumnSRID domain.SRID
         GeometryType       string
 
         Schema *domain.Schema // required
@@ -8323,7 +8331,7 @@ type FormatOpts struct {
 func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
         fidColumn string, externalFidColumn string, geomColumn string,
         propConfig *config.FeatureProperties, schema *domain.Schema,
-        mapGeom MapGeom, mapRel MapRelation, formatOpts FormatOpts) ([]*domain.Feature, *domain.PrevNextFID, error) <span class="cov5" title="190">{
+        mapGeom MapGeom, mapRel MapRelation, formatOpts FormatOpts) ([]*domain.Feature, *domain.PrevNextFID, error) <span class="cov5" title="194">{
 
         result := make([]*domain.Feature, 0)
         columns, err := rows.Columns()
@@ -8331,57 +8339,57 @@ func MapRowsToFeatures(ctx context.Context, rows DatasourceRows,
                 return result, nil, err
         }</span>
 
-        <span class="cov5" title="190">propertiesOrder := propConfig != nil &amp;&amp; propConfig.PropertiesInSpecificOrder != nil &amp;&amp; *propConfig.PropertiesInSpecificOrder
+        <span class="cov5" title="194">propertiesOrder := propConfig != nil &amp;&amp; propConfig.PropertiesInSpecificOrder != nil &amp;&amp; *propConfig.PropertiesInSpecificOrder
         firstRow := true
         var prevNextID *domain.PrevNextFID
-        for rows.Next() </span><span class="cov7" title="704">{
+        for rows.Next() </span><span class="cov7" title="760">{
                 var values []any
                 if values, err = rows.SliceScan(); err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
                 }</span>
-                <span class="cov7" title="704">feature := &amp;domain.Feature{Properties: domain.NewFeatureProperties(propertiesOrder)}
+                <span class="cov7" title="760">feature := &amp;domain.Feature{Properties: domain.NewFeatureProperties(propertiesOrder)}
                 np, err := mapColumnsToFeature(ctx, firstRow, feature, columns, values, fidColumn,
                         externalFidColumn, geomColumn, schema, mapGeom, mapRel, formatOpts)
                 if err != nil </span><span class="cov0" title="0">{
                         return result, nil, err
-                }</span> else<span class="cov7" title="704"> if firstRow </span><span class="cov5" title="184">{
+                }</span> else<span class="cov7" title="760"> if firstRow </span><span class="cov5" title="188">{
                         prevNextID = np
                         firstRow = false
                 }</span>
-                <span class="cov7" title="704">result = append(result, feature)</span>
+                <span class="cov7" title="760">result = append(result, feature)</span>
         }
 
-        <span class="cov5" title="190">return result, prevNextID, ctx.Err()</span>
+        <span class="cov5" title="194">return result, prevNextID, ctx.Err()</span>
 }
 
 //nolint:cyclop,funlen
 func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Feature, columns []string, values []any,
         fidColumn string, externalFidColumn string, geomColumn string, schema *domain.Schema, mapGeom MapGeom, mapRel MapRelation,
-        formatOpts FormatOpts) (*domain.PrevNextFID, error) <span class="cov7" title="713">{
+        formatOpts FormatOpts) (*domain.PrevNextFID, error) <span class="cov7" title="769">{
 
         prevNextID := domain.PrevNextFID{}
-        for i, columnName := range columns </span><span class="cov10" title="16223">{
+        for i, columnName := range columns </span><span class="cov10" title="16783">{
                 columnValue := values[i]
 
                 switch columnName </span>{
-                case fidColumn:<span class="cov7" title="707">
+                case fidColumn:<span class="cov7" title="763">
                         feature.ID = fmt.Sprint(columnValue)</span>
 
-                case geomColumn:<span class="cov7" title="695">
+                case geomColumn:<span class="cov7" title="751">
                         if columnValue == nil </span><span class="cov2" title="3">{
                                 feature.Properties.Set(columnName, nil)
                                 continue</span>
                         }
-                        <span class="cov7" title="692">mappedGeom, err := mapGeom(columnValue)
+                        <span class="cov7" title="748">mappedGeom, err := mapGeom(columnValue)
                         if err != nil </span><span class="cov1" title="1">{
                                 return nil, fmt.Errorf("failed to map/decode geometry from datasource, error: %w", err)
                         }</span>
-                        <span class="cov7" title="691">if err = feature.SetGeom(mappedGeom, formatOpts.MaxDecimals); err != nil </span><span class="cov0" title="0">{
+                        <span class="cov7" title="747">if err = feature.SetGeom(mappedGeom, formatOpts.MaxDecimals); err != nil </span><span class="cov0" title="0">{
                                 return nil, fmt.Errorf("failed to map/encode geometry to JSON, error: %w", err)
                         }</span>
 
-                case "bbox":<span class="cov5" title="150">
-                        if columnValue == nil </span><span class="cov5" title="147">{
+                case "bbox":<span class="cov5" title="206">
+                        if columnValue == nil </span><span class="cov5" title="203">{
                                 continue</span>
                         }
                         <span class="cov2" title="3">mappedBbox, err := mapGeom(columnValue)
@@ -8416,39 +8424,39 @@ func mapColumnsToFeature(ctx context.Context, firstRow bool, feature *domain.Fea
                                 <span class="cov4" title="56">prevNextID.Next = val</span>
                         }
 
-                default:<span class="cov9" title="13649">
-                        if columnValue == nil </span><span class="cov8" title="1911">{
+                default:<span class="cov9" title="14041">
+                        if columnValue == nil </span><span class="cov8" title="1967">{
                                 feature.Properties.Set(columnName, nil)
                                 continue</span>
                         }
                         // map any non-nil, non-id, non-bounding box and non-geometry column as a feature property
-                        <span class="cov9" title="11738">if err := mapColumnValueToFeature(columnValue, feature, columnName, formatOpts, schema); err != nil </span><span class="cov1" title="1">{
+                        <span class="cov9" title="12074">if err := mapColumnValueToFeature(columnValue, feature, columnName, formatOpts, schema); err != nil </span><span class="cov1" title="1">{
                                 return nil, err
                         }</span>
                 }
         }
 
-        <span class="cov7" title="711">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
+        <span class="cov7" title="767">mapExternalFid(columns, values, externalFidColumn, feature, mapRel)
 
         return &amp;prevNextID, ctx.Err()</span>
 }
 
 func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnName string,
-        formatOpts FormatOpts, schema *domain.Schema) error <span class="cov9" title="11738">{
+        formatOpts FormatOpts, schema *domain.Schema) error <span class="cov9" title="12074">{
 
         switch v := columnValue.(type) </span>{
         case []byte:<span class="cov0" title="0">
                 asBytes := make([]byte, len(v))
                 copy(asBytes, v)
                 feature.Properties.Set(columnName, string(asBytes))</span>
-        case int32, int64:<span class="cov7" title="660">
+        case int32, int64:<span class="cov7" title="716">
                 feature.Properties.Set(columnName, v)</span>
-        case float64:<span class="cov5" title="152">
+        case float64:<span class="cov5" title="208">
                 // Check to determine whether the content of the columnValue is truly a floating point value.
                 // (Because of non-strict tables in SQLite)
                 if !types.IsFloat(v) </span><span class="cov1" title="1">{
                         feature.Properties.Set(columnName, int64(v))
-                }</span> else<span class="cov5" title="151"> {
+                }</span> else<span class="cov5" title="207"> {
                         feature.Properties.Set(columnName, v)
                 }</span>
         case time.Time:<span class="cov6" title="358">
@@ -8462,7 +8470,7 @@ func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnNam
                 }</span> else<span class="cov6" title="297"> {
                         feature.Properties.Set(columnName, timeVal)
                 }</span>
-        case string:<span class="cov9" title="10263">
+        case string:<span class="cov9" title="10487">
                 feature.Properties.Set(columnName, v)</span>
         case bool:<span class="cov6" title="304">
                 feature.Properties.Set(columnName, v)</span>
@@ -8472,19 +8480,19 @@ func mapColumnValueToFeature(columnValue any, feature *domain.Feature, columnNam
                 return fmt.Errorf("column %s has unexpected type: %T for value %v", columnName, v, columnValue)</span>
         }
 
-        <span class="cov9" title="11737">return nil</span>
+        <span class="cov9" title="12073">return nil</span>
 }
 
 // mapExternalFid run a second pass over columns to map external feature ID, including relations to other features.
-func mapExternalFid(columns []string, values []any, externalFidColumn string, feature *domain.Feature, mapRel MapRelation) <span class="cov7" title="711">{
-        for i, columnName := range columns </span><span class="cov9" title="16219">{
+func mapExternalFid(columns []string, values []any, externalFidColumn string, feature *domain.Feature, mapRel MapRelation) <span class="cov7" title="767">{
+        for i, columnName := range columns </span><span class="cov9" title="16779">{
                 columnValue := values[i]
 
                 switch </span>{
                 case externalFidColumn == "":<span class="cov8" title="4202">
                         continue</span>
-                case columnName == externalFidColumn:<span class="cov6" title="388">
-                        if columnValue == nil </span><span class="cov5" title="147">{
+                case columnName == externalFidColumn:<span class="cov6" title="444">
+                        if columnValue == nil </span><span class="cov5" title="203">{
                                 // external_fid is configured but not available, keep feature ID as-is.
                                 feature.Properties.Delete(externalFidColumn)
                                 continue</span>
@@ -9348,7 +9356,7 @@ func (g *GeoPackage) GetFeature(ctx context.Context, collection string, featureI
         <span class="cov5" title="16">return features[0], queryCtx.Err()</span>
 }
 
-func (g *GeoPackage) SearchFeaturesAcrossCollections(_ context.Context, _ ds.FeaturesSearchCriteria, _ d.AxisOrder, _ search.CollectionsWithParams) (*d.FeatureCollection, error) <span class="cov0" title="0">{
+func (g *GeoPackage) SearchFeaturesAcrossCollections(_ context.Context, _ ds.FeaturesSearchCriteria, _ search.CollectionsWithParams) (*d.FeatureCollection, error) <span class="cov0" title="0">{
         return &amp;d.FeatureCollection{}, errors.New("searching features is currently NOT IMPLEMENTED for GeoPackages, only for Postgres")
 }</span>
 
@@ -10341,7 +10349,7 @@ func readFeatureTables(collections config.FeaturesCollections, db *pgxpool.Pool,
 
         query := `
 select
-        f_table_name::text, '%s', f_geometry_column::text, type::text
+        f_table_name::text, '%s', f_geometry_column::text, type::text, srid
 from
         geometry_columns
 where
@@ -10360,7 +10368,7 @@ where
         result := make(map[string]*common.Table, 10)
         for rows.Next() </span><span class="cov6" title="198">{
                 table := common.Table{}
-                if err = rows.Scan(&amp;table.Name, &amp;table.Type, &amp;table.GeometryColumnName, &amp;table.GeometryType); err != nil </span><span class="cov0" title="0">{
+                if err = rows.Scan(&amp;table.Name, &amp;table.Type, &amp;table.GeometryColumnName, &amp;table.GeometryType, &amp;table.GeometryColumnSRID); err != nil </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("failed to read geometry_columns record, error: %w", err)
                 }</span>
                 <span class="cov6" title="198">if table.Name == "" </span><span class="cov0" title="0">{
@@ -10394,6 +10402,23 @@ where
         <span class="cov6" title="98">common.ValidateUniqueness(result)
 
         return result, nil</span>
+}
+
+// Read search index (used for features search) from "geometry_columns" view.
+func readSearchIndex(db *pgxpool.Pool, indexName, schemaName string) (*common.Table, error) <span class="cov1" title="1">{
+        table := common.Table{Name: indexName, GeometryColumnName: searchGeomColumn}
+        err := db.QueryRow(context.Background(), `
+select
+        srid
+from
+        geometry_columns
+where
+        f_table_schema = $1 and f_table_name = $2 and f_geometry_column = $3`,
+                schemaName, indexName, searchGeomColumn).Scan(&amp;table.GeometryColumnSRID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to read search index '%s' from geometry_columns, error: %w", indexName, err)
+        }</span>
+        <span class="cov1" title="1">return &amp;table, nil</span>
 }
 
 func readQueryables(featTableByCollection map[string]*common.Table,
@@ -10553,11 +10578,12 @@ const (
 type Postgres struct {
         common.DatasourceCommon
 
-        db         *pgxpool.Pool
-        schemaName string
+        db          *pgxpool.Pool
+        schemaName  string
+        searchIndex *common.Table // only available when features search is configured
 }
 
-func NewPostgres(collections config.FeaturesCollections, pgConfig config.Postgres,
+func NewPostgres(collections config.FeaturesCollections, searchIndexName string, pgConfig config.Postgres,
         transformOnTheFly bool, maxDecimals int, forceUTC bool) (*Postgres, error) <span class="cov7" title="99">{
 
         if !transformOnTheFly </span><span class="cov0" title="0">{
@@ -10595,7 +10621,13 @@ func NewPostgres(collections config.FeaturesCollections, pgConfig config.Postgre
         pg.TableByCollectionID, pg.QueryablesByCollectionID = readMetadata(
                 db, collections, pg.FidColumn, pg.ExternalFidColumn, pg.schemaName)
 
-        if err = assertIndexesExist(collections, pg.TableByCollectionID, db, *pgConfig.SpatialIndexRequired); err != nil </span><span class="cov0" title="0">{
+        if searchIndexName != "" </span><span class="cov1" title="1">{
+                if pg.searchIndex, err = readSearchIndex(db, searchIndexName, pg.schemaName); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov7" title="99">if err = assertIndexesExist(collections, pg.TableByCollectionID, db, *pgConfig.SpatialIndexRequired); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -10730,24 +10762,27 @@ func (pg *Postgres) GetFeature(ctx context.Context, collection string, featureID
 }
 
 func (pg *Postgres) SearchFeaturesAcrossCollections(ctx context.Context, criteria ds.FeaturesSearchCriteria,
-        axisOrder d.AxisOrder, collections search.CollectionsWithParams) (*d.FeatureCollection, error) <span class="cov5" title="24">{
+        collections search.CollectionsWithParams) (*d.FeatureCollection, error) <span class="cov5" title="28">{
 
-        queryCtx, cancel := context.WithTimeout(ctx, pg.QueryTimeout) // https://go.dev/doc/database/cancel-operations
+        if pg.searchIndex == nil </span><span class="cov0" title="0">{
+                return nil, errors.New("search index not configured")
+        }</span>
+        <span class="cov5" title="28">queryCtx, cancel := context.WithTimeout(ctx, pg.QueryTimeout) // https://go.dev/doc/database/cancel-operations
         defer cancel()
 
         // TODO: find better place for this srid logic
-        if criteria.InputSRID == d.UndefinedSRID || criteria.InputSRID == d.WGS84SRID </span><span class="cov5" title="24">{
+        if criteria.InputSRID == d.UndefinedSRID || criteria.InputSRID == d.WGS84SRID </span><span class="cov5" title="25">{
                 criteria.InputSRID = d.WGS84SRIDPostgis
         }</span>
-        <span class="cov5" title="24">if criteria.OutputSRID == d.UndefinedSRID || criteria.OutputSRID == d.WGS84SRID </span><span class="cov5" title="21">{
+        <span class="cov5" title="28">if criteria.OutputSRID == d.UndefinedSRID || criteria.OutputSRID == d.WGS84SRID </span><span class="cov5" title="22">{
                 criteria.OutputSRID = d.WGS84SRIDPostgis
         }</span>
 
-        <span class="cov5" title="24">bboxFilter, bboxQueryArgs, err := bboxToSQL(criteria.Bbox, criteria.InputSRID, "r."+searchGeomColumn, axisOrder)
+        <span class="cov5" title="28">bboxFilter, bboxQueryArgs, err := bboxToSQL(criteria.Bbox, criteria.InputSRID, pg.searchIndex, criteria.InputAxisOrder)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="24">sql := makeSearchQuery(criteria.Settings.IndexName, bboxFilter, axisOrder)
+        <span class="cov5" title="28">sql := makeSearchQuery(criteria.Settings.IndexName, bboxFilter, criteria.OutputAxisOrder)
         wildcardQuery := criteria.SearchQuery.ToWildcardQuery()
         exactMatchQuery := criteria.SearchQuery.ToExactMatchQuery(criteria.Settings.SynonymsExactMatch)
         untokenizedQuery := criteria.SearchQuery.ToUntokenizedQuery()
@@ -10778,7 +10813,7 @@ func (pg *Postgres) SearchFeaturesAcrossCollections(ctx context.Context, criteri
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("query '%s' failed: %w", sql, err)
         }</span>
-        <span class="cov5" title="24">defer rows.Close()
+        <span class="cov5" title="28">defer rows.Close()
 
         fc := d.FeatureCollection{}
         fc.Features, _, err = common.MapRowsToFeatures(queryCtx, FromPgxRows(rows),
@@ -10788,10 +10823,10 @@ func (pg *Postgres) SearchFeaturesAcrossCollections(ctx context.Context, criteri
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="24">if rows.Err() != nil </span><span class="cov0" title="0">{
+        <span class="cov5" title="28">if rows.Err() != nil </span><span class="cov0" title="0">{
                 return nil, rows.Err()
         }</span>
-        <span class="cov5" title="24">fc.NumberReturned = len(fc.Features)
+        <span class="cov5" title="28">fc.NumberReturned = len(fc.Features)
 
         return &amp;fc, queryCtx.Err()</span>
 }
@@ -10809,10 +10844,10 @@ func (pg *Postgres) makeFeaturesQuery(propConfig *config.FeatureProperties, rela
         }</span>
 
         // TODO: find better place for this srid logic
-        <span class="cov7" title="61">if criteria.InputSRID == d.UndefinedSRID || criteria.InputSRID == d.WGS84SRID </span><span class="cov7" title="53">{
+        <span class="cov7" title="61">if criteria.InputSRID == d.UndefinedSRID || criteria.InputSRID == d.WGS84SRID </span><span class="cov6" title="53">{
                 criteria.InputSRID = d.WGS84SRIDPostgis
         }</span>
-        <span class="cov7" title="61">if criteria.OutputSRID == d.UndefinedSRID || criteria.OutputSRID == d.WGS84SRID </span><span class="cov7" title="55">{
+        <span class="cov7" title="61">if criteria.OutputSRID == d.UndefinedSRID || criteria.OutputSRID == d.WGS84SRID </span><span class="cov6" title="55">{
                 criteria.OutputSRID = d.WGS84SRIDPostgis
         }</span>
 
@@ -10823,7 +10858,7 @@ func (pg *Postgres) makeFeaturesQuery(propConfig *config.FeatureProperties, rela
         var bboxNamedParams map[string]any
         if criteria.Bbox != nil </span><span class="cov4" title="11">{
                 var err error
-                bboxClause, bboxNamedParams, err = bboxToSQL(criteria.Bbox, criteria.InputSRID, table.GeometryColumnName, criteria.InputAxisOrder)
+                bboxClause, bboxNamedParams, err = bboxToSQL(criteria.Bbox, criteria.InputSRID, table, criteria.InputAxisOrder)
                 if err != nil </span><span class="cov0" title="0">{
                         return "", nil, err
                 }</span>
@@ -10855,7 +10890,7 @@ select %[5]s from nextprevfeat where "%[2]s" &gt;= @fid %[3]s %[4]s %[9]s %[8]s 
 }
 
 //nolint:funlen
-func makeSearchQuery(index string, bboxFilter string, axisOrder d.AxisOrder) string <span class="cov5" title="24">{
+func makeSearchQuery(index string, bboxFilter string, axisOrder d.AxisOrder) string <span class="cov5" title="28">{
         selectGeom := selectPostGISGeometry(axisOrder, &amp;common.Table{GeometryColumnName: searchGeomColumn})
         selectBbox := selectPostGISGeometry(axisOrder, &amp;common.Table{GeometryColumnName: searchBboxColumn})
 
@@ -10998,51 +11033,52 @@ func makeSearchQuery(index string, bboxFilter string, axisOrder d.AxisOrder) str
         LIMIT (@lm::int)`, index, selectGeom, selectBbox, bboxFilter) // don't add user input here, use named params for user input!
 }</span>
 
-func bboxToSQL(bbox *geom.Bounds, bboxSRID d.SRID, geomColumn string, axisOrder d.AxisOrder) (string, map[string]any, error) <span class="cov6" title="35">{
+// bboxToSQL transforms the bbox to the SRID of the geometry column,
+// so the bbox is constant during the query and the spatial index can be used.
+func bboxToSQL(bbox *geom.Bounds, bboxSRID d.SRID, table *common.Table, axisOrder d.AxisOrder) (string, map[string]any, error) <span class="cov6" title="39">{
         var bboxFilter, bboxWkt string
         var bboxNamedParams map[string]any
         var err error
-        if bbox != nil </span><span class="cov4" title="11">{
-                bboxFilter = fmt.Sprintf(`and
-                                st_intersects(st_transform(%[1]s, @bboxSrid::int), st_geomfromtext(@bboxWkt::text, @bboxSrid::int))
-                        `, geomColumn)
-
+        if bbox != nil </span><span class="cov5" title="15">{
+                bboxGeom := "st_geomfromtext(@bboxWkt::text, @bboxSrid::int)"
                 if axisOrder == d.AxisOrderYX </span><span class="cov1" title="1">{
-                        bboxFilter = fmt.Sprintf(`and
-                                st_intersects(st_transform(%[1]s, @bboxSrid::int), st_flipcoordinates(st_geomfromtext(@bboxWkt::text, @bboxSrid::int)))
-                        `, geomColumn)
+                        bboxGeom = fmt.Sprintf("st_flipcoordinates(%s)", bboxGeom)
                 }</span>
+                <span class="cov5" title="15">bboxFilter = fmt.Sprintf(`and
+                                st_intersects("%[1]s", st_transform(%[2]s, @geomSrid::int))
+                        `, table.GeometryColumnName, bboxGeom)
 
-                <span class="cov4" title="11">bboxWkt, err = wkt.Marshal(bbox.Polygon())
+                bboxWkt, err = wkt.Marshal(bbox.Polygon())
                 if err != nil </span><span class="cov0" title="0">{
                         return "", nil, err
                 }</span>
-                <span class="cov4" title="11">bboxNamedParams = map[string]any{
+                <span class="cov5" title="15">bboxNamedParams = map[string]any{
                         "bboxWkt":  bboxWkt,
                         "bboxSrid": bboxSRID.GetOrDefault(),
+                        "geomSrid": table.GeometryColumnSRID,
                 }</span>
         }
 
-        <span class="cov6" title="35">return bboxFilter, bboxNamedParams, err</span>
+        <span class="cov6" title="39">return bboxFilter, bboxNamedParams, err</span>
 }
 
 // mapPostGISGeometry Postgres/PostGIS specific way to read geometries into a geom.T.
 // since we use 'pgx-geom' it's just a simple cast since conversion happens automatically.
-func mapPostGISGeometry(columnValue any) (geom.T, error) <span class="cov10" title="377">{
+func mapPostGISGeometry(columnValue any) (geom.T, error) <span class="cov10" title="433">{
         geometry, ok := columnValue.(geom.T)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errors.New("failed to convert column value to geometry")
         }</span>
-        <span class="cov10" title="377">return geometry, nil</span>
+        <span class="cov10" title="433">return geometry, nil</span>
 }
 
 // selectPostGISGeometry Postgres/PostGIS specific way to select geometry
 // and take domain.AxisOrder into account.
-func selectPostGISGeometry(axisOrder d.AxisOrder, table *common.Table) string <span class="cov8" title="117">{
-        if axisOrder == d.AxisOrderYX </span><span class="cov3" title="4">{
+func selectPostGISGeometry(axisOrder d.AxisOrder, table *common.Table) string <span class="cov8" title="125">{
+        if axisOrder == d.AxisOrderYX </span><span class="cov3" title="6">{
                 return fmt.Sprintf(", st_flipcoordinates(st_transform(\"%[1]s\", @outputSrid::int)) as \"%[1]s\"", table.GeometryColumnName)
         }</span>
-        <span class="cov8" title="113">return fmt.Sprintf(", st_transform(\"%[1]s\", @outputSrid::int) as \"%[1]s\"", table.GeometryColumnName)</span>
+        <span class="cov8" title="119">return fmt.Sprintf(", st_transform(\"%[1]s\", @outputSrid::int) as \"%[1]s\"", table.GeometryColumnName)</span>
 }
 
 // selectPostgresRelation Assemble a Postgres specific query to select related features using a many-to-many table e.g.:
@@ -11072,27 +11108,27 @@ type PgxRowsAdapter struct {
         rows pgx.Rows
 }
 
-func FromPgxRows(rows pgx.Rows) *PgxRowsAdapter <span class="cov6" title="93">{
+func FromPgxRows(rows pgx.Rows) *PgxRowsAdapter <span class="cov6" title="97">{
         return &amp;PgxRowsAdapter{rows: rows}
 }</span>
 
-func (p *PgxRowsAdapter) Columns() ([]string, error) <span class="cov6" title="93">{
+func (p *PgxRowsAdapter) Columns() ([]string, error) <span class="cov6" title="97">{
         // pgx.Rows does not have a Columns() method like sqlx.Rows,
         // we need to get the field descriptions and extract names.
         fields := p.rows.FieldDescriptions()
         cols := make([]string, len(fields))
-        for i, fd := range fields </span><span class="cov10" title="1750">{
+        for i, fd := range fields </span><span class="cov10" title="1790">{
                 cols[i] = fd.Name
         }</span>
 
-        <span class="cov6" title="93">return cols, nil</span>
+        <span class="cov6" title="97">return cols, nil</span>
 }
 
-func (p *PgxRowsAdapter) SliceScan() ([]any, error) <span class="cov8" title="374">{
+func (p *PgxRowsAdapter) SliceScan() ([]any, error) <span class="cov8" title="430">{
         return p.rows.Values()
 }</span>
 
-func (p *PgxRowsAdapter) Next() bool <span class="cov8" title="467">{
+func (p *PgxRowsAdapter) Next() bool <span class="cov8" title="527">{
         return p.rows.Next()
 }</span>
 
@@ -11281,14 +11317,14 @@ import (
 // featureCollectionType allows the GeoJSON type to be automatically set during json marshalling.
 type featureCollectionType struct{}
 
-func (fc *featureCollectionType) MarshalJSON() ([]byte, error) <span class="cov7" title="138">{
+func (fc *featureCollectionType) MarshalJSON() ([]byte, error) <span class="cov7" title="142">{
         return []byte(`"FeatureCollection"`), nil
 }</span>
 
 // featureType allows the type for Feature to be automatically set during json Marshalling.
 type featureType struct{}
 
-func (ft *featureType) MarshalJSON() ([]byte, error) <span class="cov9" title="577">{
+func (ft *featureType) MarshalJSON() ([]byte, error) <span class="cov9" title="633">{
         return []byte(`"Feature"`), nil
 }</span>
 
@@ -11324,17 +11360,17 @@ func (f *Feature) Keys() []string <span class="cov7" title="117">{
 
 // SetGeom sets the geometry of the Feature by encoding the provided geom.T with
 // optional maximum decimal precision to GeoJSON.
-func (f *Feature) SetGeom(geometry geom.T, maxDecimals int) (err error) <span class="cov10" title="691">{
+func (f *Feature) SetGeom(geometry geom.T, maxDecimals int) (err error) <span class="cov10" title="747">{
         if geometry == nil </span><span class="cov2" title="3">{
                 f.Geometry = nil
                 return
         }</span>
 
-        <span class="cov9" title="688">var opts []geojson.EncodeGeometryOption
-        if maxDecimals &gt; 0 </span><span class="cov9" title="671">{
+        <span class="cov9" title="744">var opts []geojson.EncodeGeometryOption
+        if maxDecimals &gt; 0 </span><span class="cov9" title="727">{
                 opts = []geojson.EncodeGeometryOption{geojson.EncodeGeometryWithMaxDecimalDigits(maxDecimals)}
         }</span>
-        <span class="cov9" title="688">f.Geometry, err = geojson.Encode(geometry, opts...)
+        <span class="cov9" title="744">f.Geometry, err = geojson.Encode(geometry, opts...)
         return</span>
 }
 
@@ -11569,11 +11605,11 @@ type FeatureProperties struct {
         ordered   orderedmap.OrderedMap[string, any]
 }
 
-func NewFeatureProperties(order bool) FeatureProperties <span class="cov7" title="714">{
+func NewFeatureProperties(order bool) FeatureProperties <span class="cov7" title="770">{
         return NewFeaturePropertiesWithData(order, make(map[string]any))
 }</span>
 
-func NewFeaturePropertiesWithData(order bool, data map[string]any) FeatureProperties <span class="cov7" title="744">{
+func NewFeaturePropertiesWithData(order bool, data map[string]any) FeatureProperties <span class="cov7" title="800">{
         if order </span><span class="cov4" title="37">{
                 // properties are allowed to contain anything, including for example XML/GML
                 ordered := *orderedmap.New[string, any](orderedmap.WithDisableHTMLEscape[string, any]())
@@ -11584,12 +11620,12 @@ func NewFeaturePropertiesWithData(order bool, data map[string]any) FeatureProper
                 <span class="cov4" title="37">return FeatureProperties{ordered: ordered}</span>
         }
 
-        <span class="cov7" title="707">return FeatureProperties{unordered: data}</span>
+        <span class="cov7" title="763">return FeatureProperties{unordered: data}</span>
 }
 
 // MarshalJSON returns the JSON representation of either the ordered or unordered properties.
-func (p *FeatureProperties) MarshalJSON() ([]byte, error) <span class="cov7" title="579">{
-        if p.unordered != nil </span><span class="cov6" title="558">{
+func (p *FeatureProperties) MarshalJSON() ([]byte, error) <span class="cov7" title="635">{
+        if p.unordered != nil </span><span class="cov7" title="614">{
                 // properties are allowed to contain anything, including for example XML/GML.
                 return perfjson.MarshalWithOption(p.unordered, perfjson.DisableHTMLEscape())
         }</span>
@@ -11597,24 +11633,24 @@ func (p *FeatureProperties) MarshalJSON() ([]byte, error) <span class="cov7" tit
         <span class="cov3" title="21">return p.ordered.MarshalJSON()</span>
 }
 
-func (p *FeatureProperties) Value(key string) any <span class="cov8" title="2306">{
-        if p.unordered != nil </span><span class="cov8" title="1902">{
+func (p *FeatureProperties) Value(key string) any <span class="cov8" title="2418">{
+        if p.unordered != nil </span><span class="cov8" title="2014">{
                 return p.unordered[key]
         }</span>
 
         <span class="cov6" title="404">return p.ordered.Value(key)</span>
 }
 
-func (p *FeatureProperties) Delete(key string) <span class="cov6" title="403">{
-        if p.unordered != nil </span><span class="cov6" title="381">{
+func (p *FeatureProperties) Delete(key string) <span class="cov6" title="459">{
+        if p.unordered != nil </span><span class="cov6" title="437">{
                 delete(p.unordered, key)
         }</span> else<span class="cov3" title="22"> {
                 p.ordered.Delete(key)
         }</span>
 }
 
-func (p *FeatureProperties) Set(key string, value any) <span class="cov10" title="13817">{
-        if p.unordered != nil </span><span class="cov9" title="12885">{
+func (p *FeatureProperties) Set(key string, value any) <span class="cov10" title="14265">{
+        if p.unordered != nil </span><span class="cov9" title="13333">{
                 p.unordered[key] = value
         }</span> else<span class="cov7" title="932"> {
                 p.ordered.Set(key, value)
@@ -11776,11 +11812,11 @@ func newFeatureRelationName(name string, externalFidColumn string) string <span 
 //
 // Meaning data sources should be pre-populated with a 'foobar_external_fid' field containing UUIDs of other features.
 // Creating these fields in the data source is beyond the scope of this application.
-func IsFeatureRelation(columnName string, externalFidColumn string) bool <span class="cov10" title="24242">{
+func IsFeatureRelation(columnName string, externalFidColumn string) bool <span class="cov10" title="24746">{
         if externalFidColumn == "" || columnName == externalFidColumn </span><span class="cov8" title="5604">{
                 return false
         }</span>
-        <span class="cov9" title="18638">return strings.Contains(columnName, externalFidColumn)</span>
+        <span class="cov9" title="19142">return strings.Contains(columnName, externalFidColumn)</span>
 }
 
 func findReferencedCollection(collectionNames []string, name string) string <span class="cov4" title="44">{
@@ -12090,13 +12126,13 @@ const (
 // For example '28992' in https://www.opengis.net/def/crs/EPSG/0/28992
 type SRID int
 
-func (s SRID) GetOrDefault() int <span class="cov10" title="1348">{
+func (s SRID) GetOrDefault() int <span class="cov10" title="1388">{
         val := int(s)
-        if val &lt;= 0 </span><span class="cov9" title="675">{
+        if val &lt;= 0 </span><span class="cov9" title="699">{
                 return WGS84SRID
         }</span>
 
-        <span class="cov9" title="673">return val</span>
+        <span class="cov9" title="689">return val</span>
 }
 
 func EpsgToSrid(srs string) (SRID, error) <span class="cov8" title="398">{
@@ -12116,11 +12152,11 @@ func EpsgToSrid(srs string) (SRID, error) <span class="cov8" title="398">{
 type ContentCrs string
 
 // ToLink returns link target conforming to RFC 8288.
-func (c ContentCrs) ToLink() string <span class="cov7" title="197">{
+func (c ContentCrs) ToLink() string <span class="cov7" title="201">{
         return fmt.Sprintf("&lt;%s&gt;", c)
 }</span>
 
-func (c ContentCrs) IsWGS84() bool <span class="cov7" title="255">{
+func (c ContentCrs) IsWGS84() bool <span class="cov8" title="311">{
         return string(c) == WGS84CrsURI
 }</span>
 </pre>
@@ -13519,7 +13555,7 @@ func newDatasource(shutdownHook func(fn func()), cfg config.FeaturesAndSearchCon
         case dsConfig.GeoPackage != nil:<span class="cov7" title="224">
                 datasource, err = geopackage.NewGeoPackage(cfg.FeatureCollections(), *dsConfig.GeoPackage, transformOnTheFly, maxDecimals, forceUTC)</span>
         case dsConfig.Postgres != nil:<span class="cov6" title="99">
-                datasource, err = postgres.NewPostgres(cfg.FeatureCollections(), *dsConfig.Postgres, transformOnTheFly, maxDecimals, forceUTC)</span>
+                datasource, err = postgres.NewPostgres(cfg.FeatureCollections(), cfg.SearchIndexName(), *dsConfig.Postgres, transformOnTheFly, maxDecimals, forceUTC)</span>
         default:<span class="cov0" title="0">
                 log.Fatal("got unknown datasource type")</span>
         }
@@ -13600,7 +13636,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1203">{
+                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1201">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="388">result[collectionID] = filters</span>
@@ -13785,7 +13821,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="372">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1710">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1651">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14185,7 +14221,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="29">{
-        for param := range f.params </span><span class="cov5" title="34">{
+        for param := range f.params </span><span class="cov5" title="36">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -14221,91 +14257,91 @@ func consolidateSRIDs(bboxSRID d.SRID, filterSRID d.SRID) (d.SRID, error) <span 
         <span class="cov7" title="148">return d.UndefinedSRID, nil</span>
 }
 
-func ParseLimit(params url.Values, limitCfg config.Limit) (int, error) <span class="cov7" title="204">{
+func ParseLimit(params url.Values, limitCfg config.Limit) (int, error) <span class="cov7" title="208">{
         limit := limitCfg.Default
         var err error
-        if params.Get(LimitParam) != "" </span><span class="cov6" title="99">{
+        if params.Get(LimitParam) != "" </span><span class="cov6" title="103">{
                 limit, err = strconv.Atoi(params.Get(LimitParam))
                 if err != nil </span><span class="cov0" title="0">{
                         err = errors.New("limit must be numeric")
                 }</span>
                 // "If the value of the limit parameter is larger than the maximum value, this SHALL NOT result
                 //  in an error (instead use the maximum as the parameter value)."
-                <span class="cov6" title="99">if limit &gt; limitCfg.Max </span><span class="cov3" title="6">{
+                <span class="cov6" title="103">if limit &gt; limitCfg.Max </span><span class="cov3" title="6">{
                         limit = limitCfg.Max
                 }</span>
         }
-        <span class="cov7" title="204">if limit &lt; 0 </span><span class="cov1" title="1">{
+        <span class="cov7" title="208">if limit &lt; 0 </span><span class="cov1" title="1">{
                 err = errors.New("limit can't be negative")
         }</span>
 
-        <span class="cov7" title="204">return limit, err</span>
+        <span class="cov7" title="208">return limit, err</span>
 }
 
-func ParseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov7" title="204">{
+func ParseBbox(params url.Values) (*geom.Bounds, d.SRID, error) <span class="cov7" title="208">{
         bboxSRID, err := ParseCrsToSRID(params, BboxCrsParam)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, d.UndefinedSRID, err
         }</span>
 
-        <span class="cov7" title="204">if params.Get(BboxParam) == "" </span><span class="cov7" title="168">{
+        <span class="cov7" title="208">if params.Get(BboxParam) == "" </span><span class="cov7" title="168">{
                 return nil, bboxSRID, nil
         }</span>
-        <span class="cov5" title="36">bboxValues := strings.Split(params.Get(BboxParam), ",")
+        <span class="cov5" title="40">bboxValues := strings.Split(params.Get(BboxParam), ",")
         if len(bboxValues) != 4 </span><span class="cov1" title="1">{
                 return nil, bboxSRID, errors.New("bbox should contain exactly 4 values " +
                         "separated by commas: minx,miny,maxx,maxy")
         }</span>
 
-        <span class="cov5" title="35">bboxFloats := make([]float64, len(bboxValues))
-        for i, v := range bboxValues </span><span class="cov7" title="140">{
+        <span class="cov5" title="39">bboxFloats := make([]float64, len(bboxValues))
+        for i, v := range bboxValues </span><span class="cov7" title="156">{
                 bboxFloats[i], err = strconv.ParseFloat(v, 64)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, bboxSRID, fmt.Errorf("failed to parse value %s in bbox, error: %w", v, err)
                 }</span>
         }
 
-        <span class="cov5" title="35">bbox := geom.NewBounds(geom.XY).Set(bboxFloats...)
+        <span class="cov5" title="39">bbox := geom.NewBounds(geom.XY).Set(bboxFloats...)
         if util.SurfaceArea(bbox) &lt;= 0 </span><span class="cov2" title="3">{
                 return nil, bboxSRID, errors.New("bbox has no surface area")
         }</span>
 
-        <span class="cov5" title="32">return bbox, bboxSRID, nil</span>
+        <span class="cov5" title="36">return bbox, bboxSRID, nil</span>
 }
 
-func ParseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov7" title="231">{
+func ParseCrsToContentCrs(params url.Values) d.ContentCrs <span class="cov7" title="235">{
         param := params.Get(CrsParam)
         if param == "" </span><span class="cov7" title="203">{
                 return d.WGS84CrsURI
         }</span>
 
-        <span class="cov5" title="28">return d.ContentCrs(param)</span>
+        <span class="cov5" title="32">return d.ContentCrs(param)</span>
 }
 
-func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span class="cov9" title="613">{
+func ParseCrsToSRID(params url.Values, paramName string) (d.SRID, error) <span class="cov9" title="621">{
         param := params.Get(paramName)
         if param == "" </span><span class="cov9" title="553">{
                 return d.UndefinedSRID, nil
         }</span>
-        <span class="cov6" title="60">param = strings.TrimSpace(param)
+        <span class="cov6" title="68">param = strings.TrimSpace(param)
         if !strings.HasPrefix(param, d.CrsURIPrefix) </span><span class="cov1" title="1">{
                 return d.UndefinedSRID, fmt.Errorf("%s param should start with %s, got: %s", paramName, d.CrsURIPrefix, param)
         }</span>
-        <span class="cov6" title="59">var srid d.SRID
+        <span class="cov6" title="67">var srid d.SRID
         lastIndex := strings.LastIndex(param, "/")
-        if lastIndex != -1 </span><span class="cov6" title="59">{
+        if lastIndex != -1 </span><span class="cov6" title="67">{
                 crsCode := param[lastIndex+1:]
-                if crsCode == d.WGS84CodeOGC </span><span class="cov4" title="11">{
+                if crsCode == d.WGS84CodeOGC </span><span class="cov4" title="13">{
                         return d.WGS84SRID, nil // CRS84 is WGS84, just like EPSG:4326 (only axis order differs but SRID is the same)
                 }</span>
-                <span class="cov5" title="48">val, err := strconv.Atoi(crsCode)
+                <span class="cov6" title="54">val, err := strconv.Atoi(crsCode)
                 if err != nil </span><span class="cov0" title="0">{
                         return 0, fmt.Errorf("expected numerical CRS code, received: %s", crsCode)
                 }</span>
-                <span class="cov5" title="48">srid = d.SRID(val)</span>
+                <span class="cov6" title="54">srid = d.SRID(val)</span>
         }
 
-        <span class="cov5" title="48">return srid, nil</span>
+        <span class="cov6" title="54">return srid, nil</span>
 }
 
 // Support simple filtering on properties: https://docs.ogc.org/is/17-069r4/17-069r4.html#_parameters_for_filtering_on_feature_properties
@@ -14313,7 +14349,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="178">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="674">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="673">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="30">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -14438,18 +14474,18 @@ type CollectionsWithParams map[string]CollectionParams
 // CollectionParams parameter key with associated value
 type CollectionParams map[string]string
 
-func (cp CollectionsWithParams) NamesAndVersionsAndRelevance() (names []string, versions []int, relevance []float64) <span class="cov9" title="29">{
-        for name := range cp </span><span class="cov10" title="36">{
+func (cp CollectionsWithParams) NamesAndVersionsAndRelevance() (names []string, versions []int, relevance []float64) <span class="cov9" title="33">{
+        for name := range cp </span><span class="cov10" title="40">{
                 version, ok := cp[name][VersionParam]
                 if !ok </span><span class="cov1" title="1">{
                         continue</span>
                 }
-                <span class="cov9" title="35">versionNr, err := strconv.Atoi(version)
+                <span class="cov9" title="39">versionNr, err := strconv.Atoi(version)
                 if err != nil </span><span class="cov1" title="1">{
                         continue</span>
                 }
 
-                <span class="cov9" title="34">relevanceRaw, ok := cp[name][RelevanceParam]
+                <span class="cov9" title="38">relevanceRaw, ok := cp[name][RelevanceParam]
                 if ok </span><span class="cov9" title="27">{
                         relevanceFloat, err := strconv.ParseFloat(relevanceRaw, 64)
                         if err == nil &amp;&amp; relevanceFloat &gt;= 0 &amp;&amp; relevanceFloat &lt;= 1 </span><span class="cov8" title="24">{
@@ -14457,14 +14493,14 @@ func (cp CollectionsWithParams) NamesAndVersionsAndRelevance() (names []string, 
                         }</span> else<span class="cov3" title="3"> {
                                 relevance = append(relevance, DefaultRelevance)
                         }</span>
-                } else<span class="cov5" title="7"> {
+                } else<span class="cov6" title="11"> {
                         relevance = append(relevance, DefaultRelevance)
                 }</span>
 
-                <span class="cov9" title="34">versions = append(versions, versionNr)
+                <span class="cov9" title="38">versions = append(versions, versionNr)
                 names = append(names, name)</span>
         }
-        <span class="cov9" title="29">return names, versions, relevance</span>
+        <span class="cov9" title="33">return names, versions, relevance</span>
 }
 </pre>
 		
@@ -14482,44 +14518,44 @@ type SearchQuery struct {
         withSynonyms    map[string][]string
 }
 
-func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov7" title="80">{
+func NewSearchQuery(words []string, withoutSynonyms map[string]struct{}, withSynonyms map[string][]string) *SearchQuery <span class="cov7" title="84">{
         return &amp;SearchQuery{
                 words,
                 withoutSynonyms,
                 withSynonyms}
 }</span>
 
-func (q *SearchQuery) ToWildcardQuery() string <span class="cov6" title="36">{
+func (q *SearchQuery) ToWildcardQuery() string <span class="cov6" title="40">{
         return q.toString(true, true)
 }</span>
 
-func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov7" title="68">{
+func (q *SearchQuery) ToExactMatchQuery(useSynonyms bool) string <span class="cov7" title="72">{
         return q.toString(false, useSynonyms)
 }</span>
 
 // returns the full search term with SQL wildcard at the end
-func (q *SearchQuery) ToUntokenizedQuery() string <span class="cov5" title="24">{
+func (q *SearchQuery) ToUntokenizedQuery() string <span class="cov6" title="28">{
         return strings.Join(q.words, " ")
 }</span>
 
-func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="104">{
+func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span class="cov8" title="112">{
         wildcard := ""
-        if useWildcard </span><span class="cov6" title="36">{
+        if useWildcard </span><span class="cov6" title="40">{
                 wildcard = ":*"
         }</span>
 
-        <span class="cov8" title="104">sb := &amp;strings.Builder{}
-        for _, word := range q.words </span><span class="cov9" title="228">{
+        <span class="cov8" title="112">sb := &amp;strings.Builder{}
+        for _, word := range q.words </span><span class="cov9" title="236">{
                 // renderWord formats the word for FTS query; the original word is used for synonym lookup
                 renderedWord := renderWord(word)
                 if renderedWord == "" </span><span class="cov3" title="7">{
                         continue</span>
                 }
                 // add AND operator only between terms that were actually rendered
-                <span class="cov9" title="221">if sb.Len() &gt; 0 </span><span class="cov8" title="120">{
+                <span class="cov9" title="229">if sb.Len() &gt; 0 </span><span class="cov8" title="120">{
                         sb.WriteString(" &amp; ")
                 }</span>
-                <span class="cov9" title="221">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov8" title="162">{
+                <span class="cov9" title="229">if _, ok := q.withoutSynonyms[word]; ok </span><span class="cov8" title="170">{
                         sb.WriteString(renderedWord)
                         sb.WriteString(wildcard)
                 }</span> else<span class="cov7" title="59"> if synonyms, ok := q.withSynonyms[word]; ok </span><span class="cov7" title="59">{
@@ -14539,10 +14575,10 @@ func (q *SearchQuery) toString(useWildcard bool, useSynonyms bool) string <span 
                         <span class="cov7" title="59">sb.WriteByte(')')</span>
                 }
         }
-        <span class="cov8" title="104">return sb.String()</span>
+        <span class="cov8" title="112">return sb.String()</span>
 }
 
-func renderWord(word string) string <span class="cov10" title="348">{
+func renderWord(word string) string <span class="cov10" title="356">{
         // remove &amp; from search input since it's an AND operator (in some datastores, like Postgres FTS)
         renderedWord := strings.ReplaceAll(word, "&amp;", "")
         // handle ' in search input since it can break Postgres to_tsquery
@@ -14551,10 +14587,10 @@ func renderWord(word string) string <span class="cov10" title="348">{
                 return ""
         }</span>
         // quote words with embedded apostrophes; escape the apostrophes for to_tsquery
-        <span class="cov9" title="341">if strings.Contains(renderedWord, "'") </span><span class="cov4" title="9">{
+        <span class="cov9" title="349">if strings.Contains(renderedWord, "'") </span><span class="cov4" title="9">{
                 return "'" + strings.ReplaceAll(renderedWord, "'", "''") + "'"
         }</span>
-        <span class="cov9" title="332">return renderedWord</span>
+        <span class="cov9" title="340">return renderedWord</span>
 }
 </pre>
 		
@@ -15820,7 +15856,7 @@ func newJSONSearchResults(e *engine.Engine) *jsonSearchResults <span class="cov1
 
 // GeoJSON.
 func (jsr *jsonSearchResults) asGeoJSON(w http.ResponseWriter, r *http.Request, baseURL url.URL,
-        fc *domain.FeatureCollection) <span class="cov7" title="23">{
+        fc *domain.FeatureCollection) <span class="cov7" title="27">{
 
         fc.Timestamp = now().Format(time.RFC3339)
         fc.Links = createLinks(baseURL, *r.URL)
@@ -15839,14 +15875,14 @@ func (jsr *jsonSearchResults) asJSONFG(w http.ResponseWriter, r *http.Request, b
         jsr.serve(&amp;fgFC, engine.MediaTypeJSONFG, r, w)
 }</span>
 
-func (jsr *jsonSearchResults) serve(input any, contentType string, r *http.Request, w http.ResponseWriter) <span class="cov7" title="24">{
+func (jsr *jsonSearchResults) serve(input any, contentType string, r *http.Request, w http.ResponseWriter) <span class="cov7" title="28">{
         jsr.engine.Serve(w, r,
                 engine.ServeJSON(input),
                 engine.ServeValidation(false /* performed earlier */, jsr.validateResponse),
                 engine.ServeContentType(contentType))
 }</span>
 
-func createLinks(baseURL url.URL, requestURL url.URL) []domain.Link <span class="cov7" title="24">{
+func createLinks(baseURL url.URL, requestURL url.URL) []domain.Link <span class="cov7" title="28">{
         links := make([]domain.Link, 0, 3)
 
         links = append(links, domain.Link{
@@ -15870,7 +15906,7 @@ func createLinks(baseURL url.URL, requestURL url.URL) []domain.Link <span class=
         return links
 }</span>
 
-func toSelfURL(baseURL url.URL, requestURL url.URL, format string) string <span class="cov10" title="72">{
+func toSelfURL(baseURL url.URL, requestURL url.URL, format string) string <span class="cov10" title="84">{
         href := baseURL.JoinPath("search")
         query := requestURL.Query()
         query.Set(engine.FormatParam, format)
@@ -15963,8 +15999,8 @@ func NewSearch(e *engine.Engine, datasources map[features.DatasourceKey]ds.Datas
 }
 
 // Search autosuggest locations based on user input
-func (s *Search) Search() http.HandlerFunc <span class="cov7" title="32">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov7" title="31">{
+func (s *Search) Search() http.HandlerFunc <span class="cov7" title="36">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov6" title="35">{
                 format := s.engine.CN.NegotiateFormat(r)
                 switch format </span>{
                 case engine.FormatHTML:<span class="cov1" title="1">
@@ -15973,7 +16009,7 @@ func (s *Search) Search() http.HandlerFunc <span class="cov7" title="32">{
                 case engine.FormatMarkdown:<span class="cov1" title="1">
                         s.searchAsMarkdown(w, r)
                         return</span>
-                case engine.FormatJSON, engine.FormatGeoJSON, engine.FormatJSONFG:<span class="cov7" title="29">
+                case engine.FormatJSON, engine.FormatGeoJSON, engine.FormatJSONFG:<span class="cov6" title="33">
                         s.searchAsJSON(w, r, format)
                         return</span>
                 }
@@ -16002,18 +16038,18 @@ func (s *Search) searchAsMarkdown(w http.ResponseWriter, r *http.Request) <span 
 }</span>
 
 // searchAsJSON the actual search endpoint, handle requests like "/search?q=foo&amp;mycollection[version]=1".
-func (s *Search) searchAsJSON(w http.ResponseWriter, r *http.Request, format string) <span class="cov7" title="29">{
+func (s *Search) searchAsJSON(w http.ResponseWriter, r *http.Request, format string) <span class="cov6" title="33">{
         // Validate
         if err := s.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov1" title="1">{
                 engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
                 return
         }</span>
-        <span class="cov6" title="28">collections, searchTerms, outputSRID, contentCrs, bbox, bboxSRID, limit, err := parseQueryParams(r.URL.Query())
+        <span class="cov6" title="32">collections, searchTerms, outputSRID, contentCrs, bbox, bboxSRID, limit, err := parseQueryParams(r.URL.Query())
         if err != nil </span><span class="cov3" title="4">{
                 engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
                 return
         }</span>
-        <span class="cov6" title="24">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
+        <span class="cov6" title="28">w.Header().Add(engine.HeaderContentCrs, contentCrs.ToLink())
 
         // Query expansion
         searchQuery, err := s.queryExpansion.Expand(r.Context(), searchTerms)
@@ -16023,26 +16059,28 @@ func (s *Search) searchAsJSON(w http.ResponseWriter, r *http.Request, format str
         }</span>
 
         // Perform actual search
-        <span class="cov6" title="24">fc, err := s.datasource.SearchFeaturesAcrossCollections(r.Context(), ds.FeaturesSearchCriteria{
-                SearchQuery: *searchQuery,
-                Settings:    s.engine.Config.OgcAPI.FeaturesSearch.SearchSettings,
-                Limit:       limit,
-                InputSRID:   bboxSRID,
-                OutputSRID:  outputSRID,
-                Bbox:        bbox,
-        }, s.axisOrderBySRID[outputSRID.GetOrDefault()], collections)
+        <span class="cov6" title="28">fc, err := s.datasource.SearchFeaturesAcrossCollections(r.Context(), ds.FeaturesSearchCriteria{
+                SearchQuery:     *searchQuery,
+                Settings:        s.engine.Config.OgcAPI.FeaturesSearch.SearchSettings,
+                Limit:           limit,
+                InputSRID:       bboxSRID,
+                InputAxisOrder:  s.axisOrderBySRID[bboxSRID.GetOrDefault()],
+                OutputSRID:      outputSRID,
+                OutputAxisOrder: s.axisOrderBySRID[outputSRID.GetOrDefault()],
+                Bbox:            bbox,
+        }, collections)
         if err != nil </span><span class="cov0" title="0">{
                 handleQueryError(w, err)
                 return
         }</span>
-        <span class="cov6" title="24">if err = s.enrichFeaturesWithHref(fc, contentCrs); err != nil </span><span class="cov0" title="0">{
+        <span class="cov6" title="28">if err = s.enrichFeaturesWithHref(fc, contentCrs); err != nil </span><span class="cov0" title="0">{
                 engine.RenderProblem(engine.ProblemServerError, w, err.Error())
                 return
         }</span>
 
         // Output
-        <span class="cov6" title="24">switch format </span>{
-        case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov6" title="23">
+        <span class="cov6" title="28">switch format </span>{
+        case engine.FormatGeoJSON, engine.FormatJSON:<span class="cov6" title="27">
                 s.json.asGeoJSON(w, r, *s.engine.Config.BaseURL.URL, fc)</span>
         case engine.FormatJSONFG:<span class="cov1" title="1">
                 s.json.asJSONFG(w, r, *s.engine.Config.BaseURL.URL, fc, contentCrs)</span>
@@ -16052,42 +16090,42 @@ func (s *Search) searchAsJSON(w http.ResponseWriter, r *http.Request, format str
         }
 }
 
-func (s *Search) enrichFeaturesWithHref(fc *fd.FeatureCollection, contentCrs fd.ContentCrs) error <span class="cov6" title="24">{
-        for _, feat := range fc.Features </span><span class="cov9" title="150">{
+func (s *Search) enrichFeaturesWithHref(fc *fd.FeatureCollection, contentCrs fd.ContentCrs) error <span class="cov6" title="28">{
+        for _, feat := range fc.Features </span><span class="cov9" title="206">{
                 collectionID := feat.Properties.Value(propCollectionID)
                 if collectionID == "" </span><span class="cov0" title="0">{
                         return fmt.Errorf("collection reference not found in feature %s", feat.ID)
                 }</span>
-                <span class="cov9" title="150">var collection *config.FeaturesSearchCollection
-                for _, coll := range s.engine.Config.OgcAPI.FeaturesSearch.Collections </span><span class="cov10" title="153">{
-                        if collectionID == coll.GetID() </span><span class="cov9" title="150">{
+                <span class="cov9" title="206">var collection *config.FeaturesSearchCollection
+                for _, coll := range s.engine.Config.OgcAPI.FeaturesSearch.Collections </span><span class="cov10" title="209">{
+                        if collectionID == coll.GetID() </span><span class="cov9" title="206">{
                                 collection = &amp;coll
                                 break</span>
                         }
                 }
-                <span class="cov9" title="150">if collection == nil </span><span class="cov0" title="0">{
+                <span class="cov9" title="206">if collection == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov9" title="150">for _, ogcColl := range collection.CollectionRefs </span><span class="cov9" title="150">{
+                <span class="cov9" title="206">for _, ogcColl := range collection.CollectionRefs </span><span class="cov9" title="206">{
                         geomType := feat.Properties.Value(propGeomType)
                         if geomType == "" </span><span class="cov0" title="0">{
                                 return fmt.Errorf("geometry type not found in feature %s", feat.ID)
                         }</span>
-                        <span class="cov9" title="150">if strings.EqualFold(ogcColl.GeometryType, geomType.(string)) </span><span class="cov9" title="150">{
+                        <span class="cov9" title="206">if strings.EqualFold(ogcColl.GeometryType, geomType.(string)) </span><span class="cov9" title="206">{
                                 href, err := s.makeHref(ogcColl, feat, contentCrs)
                                 if err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
                                 // add href to feature (in line with OGC API Features part 5).
-                                <span class="cov9" title="150">feat.Properties.Set(propHref, []string{href})</span>
+                                <span class="cov9" title="206">feat.Properties.Set(propHref, []string{href})</span>
                         }
                 }
         }
-        <span class="cov6" title="24">return nil</span>
+        <span class="cov6" title="28">return nil</span>
 }
 
 func (s *Search) makeHref(ogcColl config.RelatedOGCAPIFeaturesCollection,
-        feat *fd.Feature, contentCrs fd.ContentCrs) (string, error) <span class="cov9" title="150">{
+        feat *fd.Feature, contentCrs fd.ContentCrs) (string, error) <span class="cov9" title="206">{
 
         result, err := url.JoinPath(ogcColl.CollectionURL(s.engine.Config.BaseURL), feat.ID)
         if err != nil </span><span class="cov0" title="0">{
@@ -16095,11 +16133,11 @@ func (s *Search) makeHref(ogcColl config.RelatedOGCAPIFeaturesCollection,
         }</span>
 
         // add query params
-        <span class="cov9" title="150">result += "?f=" + engine.FormatJSON
-        if contentCrs != "" &amp;&amp; !contentCrs.IsWGS84() </span><span class="cov8" title="75">{
+        <span class="cov9" title="206">result += "?f=" + engine.FormatJSON
+        if contentCrs != "" &amp;&amp; !contentCrs.IsWGS84() </span><span class="cov9" title="117">{
                 result += fmt.Sprintf("&amp;crs=%s", contentCrs)
         }</span>
-        <span class="cov9" title="150">return result, nil</span>
+        <span class="cov9" title="206">return result, nil</span>
 }
 
 // log error but send a generic message to the client to prevent possible information leakage from datasource.
@@ -16169,7 +16207,7 @@ func NewQueryExpansion(rewritesFile, synonymsFile string, maxSynonyms int) (*Que
 }</span>
 
 // Expand Perform query expansion, see https://en.wikipedia.org/wiki/Query_expansion
-func (s QueryExpansion) Expand(ctx context.Context, searchTerms string) (*domain.SearchQuery, error) <span class="cov5" title="61">{
+func (s QueryExpansion) Expand(ctx context.Context, searchTerms string) (*domain.SearchQuery, error) <span class="cov5" title="65">{
         expandCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
         defer cancel()
 
@@ -16177,47 +16215,47 @@ func (s QueryExpansion) Expand(ctx context.Context, searchTerms string) (*domain
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="61">words, wordsWithoutSynonyms, wordsWithSynonyms, err := expandSynonyms(expandCtx, rewritten, s.synonyms, s.maxSynonyms)
+        <span class="cov5" title="65">words, wordsWithoutSynonyms, wordsWithSynonyms, err := expandSynonyms(expandCtx, rewritten, s.synonyms, s.maxSynonyms)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov5" title="61">return domain.NewSearchQuery(words, wordsWithoutSynonyms, wordsWithSynonyms), expandCtx.Err()</span>
+        <span class="cov5" title="65">return domain.NewSearchQuery(words, wordsWithoutSynonyms, wordsWithSynonyms), expandCtx.Err()</span>
 }
 
-func performRewrites(ctx context.Context, input string, rewrites []rewrite) (string, error) <span class="cov5" title="61">{
-        for _, r := range rewrites </span><span class="cov7" title="427">{
-                if r.regex != nil </span><span class="cov5" title="61">{
+func performRewrites(ctx context.Context, input string, rewrites []rewrite) (string, error) <span class="cov5" title="65">{
+        for _, r := range rewrites </span><span class="cov7" title="455">{
+                if r.regex != nil </span><span class="cov5" title="65">{
                         input = r.regex.ReplaceAllString(input, r.original)
-                }</span> else<span class="cov7" title="366"> {
+                }</span> else<span class="cov7" title="390"> {
                         input = strings.ReplaceAll(input, r.alternative, r.original)
                 }</span>
         }
-        <span class="cov5" title="61">return input, ctx.Err()</span>
+        <span class="cov5" title="65">return input, ctx.Err()</span>
 }
 
 func expandSynonyms(ctx context.Context, input string, mapping map[string][]string,
-        maxSynonyms int) ([]string, map[string]struct{}, map[string][]string, error) <span class="cov5" title="61">{
+        maxSynonyms int) ([]string, map[string]struct{}, map[string][]string, error) <span class="cov5" title="65">{
 
         words := uniqueSlice(strings.Fields(input))
 
         wordsWithSynonyms := make(map[string][]string)
-        for _, word := range words </span><span class="cov6" title="144">{
+        for _, word := range words </span><span class="cov6" title="148">{
                 variants := []string{word}
                 maxSynonymsReached := false
 
-                for i := 0; i &lt; len(variants) &amp;&amp; !maxSynonymsReached; i++ </span><span class="cov6" title="244">{
+                for i := 0; i &lt; len(variants) &amp;&amp; !maxSynonymsReached; i++ </span><span class="cov6" title="248">{
                         existingVariant := variants[i]
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1080">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="581">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1131">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="671">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="499">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="460">return positions[i].start &lt; positions[j].start</span>
                         })
 
-                        <span class="cov6" title="244">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
+                        <span class="cov6" title="248">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
                                 if err := ctx.Err(); err != nil </span><span class="cov0" title="0">{
                                         return nil, nil, nil, err // timeout encountered
                                 }</span>
@@ -16235,27 +16273,27 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                 }
         }
 
-        <span class="cov5" title="61">wordsWithoutSynonyms := make(map[string]struct{})
-        for _, word := range words </span><span class="cov6" title="144">{
+        <span class="cov5" title="65">wordsWithoutSynonyms := make(map[string]struct{})
+        for _, word := range words </span><span class="cov6" title="148">{
                 if _, ok := wordsWithSynonyms[word]; ok </span><span class="cov4" title="42">{
                         continue</span>
                 }
-                <span class="cov5" title="102">wordsWithoutSynonyms[word] = struct{}{}</span>
+                <span class="cov5" title="106">wordsWithoutSynonyms[word] = struct{}{}</span>
         }
-        <span class="cov5" title="61">return words, wordsWithoutSynonyms, wordsWithSynonyms, ctx.Err()</span>
+        <span class="cov5" title="65">return words, wordsWithoutSynonyms, wordsWithSynonyms, ctx.Err()</span>
 }
 
 // replaces all duplicates in a slice (note: slices.compact() only replaces consecutive duplicates).
-func uniqueSlice(s []string) []string <span class="cov5" title="61">{
+func uniqueSlice(s []string) []string <span class="cov5" title="65">{
         var results []string
         seen := make(map[string]bool)
-        for _, entry := range s </span><span class="cov6" title="148">{
-                if !seen[entry] </span><span class="cov6" title="144">{
+        for _, entry := range s </span><span class="cov6" title="152">{
+                if !seen[entry] </span><span class="cov6" title="148">{
                         seen[entry] = true
                         results = append(results, entry)
                 }</span>
         }
-        <span class="cov5" title="61">return results</span>
+        <span class="cov5" title="65">return results</span>
 }
 
 // position is a substring match in the given search term
@@ -16273,13 +16311,13 @@ func (p position) replace(input string) string <span class="cov7" title="408">{
         return input[:p.start] + p.alternative + input[p.end():]
 }</span>
 
-func mapPositions(input string, mapping map[string][]string) []position <span class="cov6" title="244">{
+func mapPositions(input string, mapping map[string][]string) []position <span class="cov6" title="248">{
         var results []position
 
-        for original, alternatives := range mapping </span><span class="cov9" title="5856">{
-                for i := 0; i &lt; len(input); </span><span class="cov10" title="6158">{
+        for original, alternatives := range mapping </span><span class="cov9" title="5952">{
+                for i := 0; i &lt; len(input); </span><span class="cov10" title="6254">{
                         originalPos := strings.Index(input[i:], original)
-                        if originalPos == -1 </span><span class="cov9" title="5856">{
+                        if originalPos == -1 </span><span class="cov9" title="5952">{
                                 break</span>
                         }
 
@@ -16293,17 +16331,17 @@ func mapPositions(input string, mapping map[string][]string) []position <span cl
                         <span class="cov6" title="302">i += originalPos + 1</span>
                 }
         }
-        <span class="cov6" title="244">return results</span>
+        <span class="cov6" title="248">return results</span>
 }
 
-func generateNewVariants(input string, positions []position) []string <span class="cov6" title="244">{
+func generateNewVariants(input string, positions []position) []string <span class="cov6" title="248">{
         var results []string
         for _, pos := range positions </span><span class="cov7" title="615">{
                 if !hasOverlap(pos, positions) </span><span class="cov7" title="408">{
                         results = append(results, pos.replace(input))
                 }</span>
         }
-        <span class="cov6" title="244">return results</span>
+        <span class="cov6" title="248">return results</span>
 }
 
 // We need to check for overlapping synonyms for situations like:
@@ -16481,13 +16519,13 @@ var (
 )
 
 func parseQueryParams(query url.Values) (collections d.CollectionsWithParams, searchTerms string,
-        outputSRID fd.SRID, contentCrs fd.ContentCrs, bbox *geom.Bounds, bboxSRID fd.SRID, limit int, err error) <span class="cov7" title="28">{
+        outputSRID fd.SRID, contentCrs fd.ContentCrs, bbox *geom.Bounds, bboxSRID fd.SRID, limit int, err error) <span class="cov7" title="32">{
 
         err = validateNoUnknownParams(query)
         if err != nil </span><span class="cov2" title="2">{
                 return
         }</span>
-        <span class="cov7" title="26">searchTerms, searchTermErr := parseSearchTerms(query)
+        <span class="cov7" title="30">searchTerms, searchTermErr := parseSearchTerms(query)
         collections, collErr := parseCollections(query)
         outputSRID, outputSRIDErr := features.ParseCrsToSRID(query, features.CrsParam)
         contentCrs = features.ParseCrsToContentCrs(query)
@@ -16502,60 +16540,60 @@ func parseQueryParams(query url.Values) (collections d.CollectionsWithParams, se
 }
 
 // Parse collections as "deep object" params, e.g. collectionName[prop1]=value1&amp;collectionName[prop2]=value2&amp;....
-func parseCollections(query url.Values) (d.CollectionsWithParams, error) <span class="cov7" title="26">{
+func parseCollections(query url.Values) (d.CollectionsWithParams, error) <span class="cov7" title="30">{
         deepObjectParams := make(d.CollectionsWithParams, len(query))
-        for key, values := range query </span><span class="cov9" title="101">{
-                if strings.Contains(key, "[") </span><span class="cov8" title="47">{
+        for key, values := range query </span><span class="cov9" title="125">{
+                if strings.Contains(key, "[") </span><span class="cov8" title="51">{
                         // Extract deepObject parameters
                         parts := strings.SplitN(key, "[", 2)
                         mainKey := parts[0]
                         subKey := strings.TrimSuffix(parts[1], "]")
 
-                        if _, exists := deepObjectParams[mainKey]; !exists </span><span class="cov7" title="26">{
+                        if _, exists := deepObjectParams[mainKey]; !exists </span><span class="cov7" title="30">{
                                 deepObjectParams[mainKey] = make(map[string]string)
                         }</span>
-                        <span class="cov8" title="47">deepObjectParams[mainKey][subKey] = values[0]</span>
+                        <span class="cov8" title="51">deepObjectParams[mainKey][subKey] = values[0]</span>
                 }
         }
-        <span class="cov7" title="26">errMsg := "specify at least one collection and version. For example: 'foo[version]=1' where 'foo' is the collection and '1' the version"
+        <span class="cov7" title="30">errMsg := "specify at least one collection and version. For example: 'foo[version]=1' where 'foo' is the collection and '1' the version"
         if len(deepObjectParams) == 0 </span><span class="cov1" title="1">{
                 return nil, fmt.Errorf("no collection(s) specified in request, %s", errMsg)
         }</span>
-        <span class="cov7" title="25">for name := range deepObjectParams </span><span class="cov7" title="26">{
+        <span class="cov7" title="29">for name := range deepObjectParams </span><span class="cov7" title="30">{
                 if version, ok := deepObjectParams[name][d.VersionParam]; !ok || version == "" </span><span class="cov0" title="0">{
                         return nil, fmt.Errorf("no version specified in request for collection %s, %s", name, errMsg)
                 }</span>
         }
-        <span class="cov7" title="25">return deepObjectParams, nil</span>
+        <span class="cov7" title="29">return deepObjectParams, nil</span>
 }
 
-func parseSearchTerms(query url.Values) (string, error) <span class="cov8" title="38">{
+func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title="42">{
         searchTerms := searchDiscardCharactersRegex.ReplaceAllLiteralString(strings.TrimSpace(strings.ToLower(query.Get(queryParam))), " ")
         if searchTerms == "" </span><span class="cov0" title="0">{
                 return "", fmt.Errorf("no search terms provided, '%s' query parameter is required", queryParam)
         }</span>
-        <span class="cov8" title="38">if searchOperatorsRegex.MatchString(searchTerms) </span><span class="cov4" title="5">{
+        <span class="cov7" title="42">if searchOperatorsRegex.MatchString(searchTerms) </span><span class="cov3" title="5">{
                 return "", errors.New("provided search terms contain one ore more boolean operators which aren't allowed")
         }</span>
         // find other invalid characters, report first character found
-        <span class="cov7" title="33">if invalidCharacter := searchInvalidCharactersRegex.FindString(searchTerms); invalidCharacter != "" </span><span class="cov4" title="6">{
+        <span class="cov7" title="37">if invalidCharacter := searchInvalidCharactersRegex.FindString(searchTerms); invalidCharacter != "" </span><span class="cov4" title="6">{
                 invalidRune, _ := utf8.DecodeRuneInString(invalidCharacter)
                 return "", fmt.Errorf("provided search terms contain invalid character %q", invalidRune)
         }</span>
-        <span class="cov7" title="27">return searchTerms, nil</span>
+        <span class="cov7" title="31">return searchTerms, nil</span>
 }
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
-func validateNoUnknownParams(query url.Values) error <span class="cov7" title="28">{
-        for param := range query </span><span class="cov10" title="104">{
-                if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="47">{
+func validateNoUnknownParams(query url.Values) error <span class="cov7" title="32">{
+        for param := range query </span><span class="cov10" title="128">{
+                if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="51">{
                         continue</span>
                 }
-                <span class="cov8" title="57">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov9" title="77">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
-        <span class="cov7" title="26">return nil</span>
+        <span class="cov7" title="30">return nil</span>
 }
 </pre>
 		
