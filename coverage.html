@@ -2900,7 +2900,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1964">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1961">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2923,7 +2923,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1403">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1400">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -3319,7 +3319,7 @@ import (
 
 const (
         FormatParam   = "f"
-        languageParam = "lang"
+        LanguageParam = "lang"
 
         MediaTypeJSON          = "application/json"
         MediaTypeXML           = "application/xml"
@@ -3522,8 +3522,8 @@ func (cn *ContentNegotiation) getFormatFromAcceptHeader(req *http.Request) strin
 func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, req *http.Request) language.Tag <span class="cov6" title="157">{
         var requestedLanguage = language.Und
         queryParams := req.URL.Query()
-        if queryParams.Get(languageParam) != "" </span><span class="cov1" title="2">{
-                lang := queryParams.Get(languageParam)
+        if queryParams.Get(LanguageParam) != "" </span><span class="cov1" title="2">{
+                lang := queryParams.Get(LanguageParam)
                 accepted, _, err := language.ParseAcceptLanguage(lang)
                 if err != nil </span><span class="cov0" title="0">{
                         return requestedLanguage
@@ -3538,7 +3538,7 @@ func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, r
                 setLanguageCookie(w, lang)
 
                 // remove ?lang= parameter, to prepare for rewrite
-                queryParams.Del(languageParam)
+                queryParams.Del(LanguageParam)
                 req.URL.RawQuery = queryParams.Encode()</span>
         }
 
@@ -3547,7 +3547,7 @@ func (cn *ContentNegotiation) getLanguageFromQueryParam(w http.ResponseWriter, r
 
 func setLanguageCookie(w http.ResponseWriter, lang string) <span class="cov1" title="2">{
         cookie := &amp;http.Cookie{
-                Name:     languageParam,
+                Name:     LanguageParam,
                 Value:    lang,
                 Path:     "/",
                 MaxAge:   config.CookieMaxAge,
@@ -3559,7 +3559,7 @@ func setLanguageCookie(w http.ResponseWriter, lang string) <span class="cov1" ti
 
 func (cn *ContentNegotiation) getLanguageFromCookie(req *http.Request) language.Tag <span class="cov6" title="155">{
         var requestedLanguage = language.Und
-        cookie, err := req.Cookie(languageParam)
+        cookie, err := req.Cookie(LanguageParam)
         if err != nil </span><span class="cov6" title="151">{
                 return requestedLanguage
         }</span>
@@ -7414,7 +7414,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="132">{
+        for _, q := range l.queryables </span><span class="cov8" title="157">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7767,7 +7767,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="147">{
+        for _, q := range l.queryables </span><span class="cov8" title="120">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7952,7 +7952,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="9">{
+        for _, q := range l.queryables </span><span class="cov4" title="14">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -13636,7 +13636,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1160">{
+                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1203">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="388">result[collectionID] = filters</span>
@@ -13739,14 +13739,14 @@ const (
 //
 //nolint:dupl
 func (f *Features) Queryables() http.HandlerFunc <span class="cov7" title="247">{
-        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov4" title="12">{
+        return func(w http.ResponseWriter, r *http.Request) </span><span class="cov3" title="12">{
                 if err := f.engine.OpenAPI.ValidateRequest(r); err != nil </span><span class="cov0" title="0">{
                         engine.RenderProblem(engine.ProblemBadRequest, w, err.Error())
 
                         return
                 }</span>
 
-                <span class="cov4" title="12">collectionID := chi.URLParam(r, "collectionId")
+                <span class="cov3" title="12">collectionID := chi.URLParam(r, "collectionId")
                 collection, ok := f.configuredCollections[collectionID]
                 if !ok </span><span class="cov0" title="0">{
                         handleCollectionNotFound(w, collectionID)
@@ -13754,7 +13754,7 @@ func (f *Features) Queryables() http.HandlerFunc <span class="cov7" title="247">
                         return
                 }</span>
 
-                <span class="cov4" title="12">var key engine.TemplateKey
+                <span class="cov3" title="12">var key engine.TemplateKey
                 format := f.engine.CN.NegotiateFormat(r)
                 switch format </span>{
                 case engine.FormatHTML:<span class="cov1" title="2">
@@ -13778,7 +13778,7 @@ func (f *Features) Queryables() http.HandlerFunc <span class="cov7" title="247">
 
                         return</span>
                 }
-                <span class="cov4" title="12">f.engine.Serve(w, r, engine.ServeTemplate(key))</span>
+                <span class="cov3" title="12">f.engine.Serve(w, r, engine.ServeTemplate(key))</span>
         }
 }
 
@@ -13821,7 +13821,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="372">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1602">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1767">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14041,31 +14041,34 @@ var (
         // don't include these params in checksum.
         checksumExcludedParams = []string{
                 engine.FormatParam,
+                engine.LanguageParam,
                 cursorParam,
         }
 
         // request for /items should only accept these params (+ filters)
         // defined as a set for fast lookup.
         featuresKnownParams = map[string]struct{}{
-                engine.FormatParam: {},
-                LimitParam:         {},
-                cursorParam:        {},
-                CrsParam:           {},
-                dateTimeParam:      {},
-                BboxParam:          {},
-                BboxCrsParam:       {},
-                filterParam:        {},
-                filterCrsParam:     {},
-                filterLangParam:    {},
-                profileParam:       {},
+                engine.FormatParam:   {},
+                engine.LanguageParam: {},
+                LimitParam:           {},
+                cursorParam:          {},
+                CrsParam:             {},
+                dateTimeParam:        {},
+                BboxParam:            {},
+                BboxCrsParam:         {},
+                filterParam:          {},
+                filterCrsParam:       {},
+                filterLangParam:      {},
+                profileParam:         {},
         }
 
         // request for /item/{id} should only accept these params
         // defined as a set for fast lookup.
         featureKnownParams = map[string]struct{}{
-                engine.FormatParam: {},
-                CrsParam:           {},
-                profileParam:       {},
+                engine.FormatParam:   {},
+                engine.LanguageParam: {},
+                CrsParam:             {},
+                profileParam:         {},
         }
 )
 
@@ -14118,7 +14121,7 @@ func (fc featureCollectionURL) checksum() []byte <span class="cov7" title="137">
         <span class="cov7" title="137">sort.Strings(sortedQueryParams) // sort keys
 OUTER:
         for _, k := range sortedQueryParams </span><span class="cov8" title="342">{
-                for _, skip := range checksumExcludedParams </span><span class="cov9" title="547">{
+                for _, skip := range checksumExcludedParams </span><span class="cov9" title="752">{
                         if k == skip </span><span class="cov7" title="147">{
                                 continue OUTER</span>
                         }
@@ -16247,11 +16250,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1091">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="565">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1021">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="494">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="526">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="527">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="248">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16510,6 +16513,7 @@ var (
         searchKnownParams = map[string]struct{}{
                 queryParam:            {},
                 engine.FormatParam:    {},
+                engine.LanguageParam:  {},
                 features.LimitParam:   {},
                 features.CrsParam:     {},
                 features.BboxParam:    {},
