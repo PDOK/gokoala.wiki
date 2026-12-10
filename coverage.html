@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/PDOK/gokoala/internal/engine/template.go (93.8%)</option>
 				
-				<option value="file28">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (98.4%)</option>
+				<option value="file28">github.com/PDOK/gokoala/internal/engine/templatefuncs.go (100.0%)</option>
 				
 				<option value="file29">github.com/PDOK/gokoala/internal/engine/themes.go (75.0%)</option>
 				
@@ -2900,7 +2900,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1962">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1965">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2923,7 +2923,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1402">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1405">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -5252,6 +5252,7 @@ import (
         "strings"
         texttemplate "text/template"
         "time"
+        "unicode/utf8"
 
         "github.com/docker/go-units"
 
@@ -5332,20 +5333,23 @@ func unmarkdown(s *string) string <span class="cov6" title="3461">{
         return withoutLinebreaks</span>
 }
 
-// truncateText truncate text to avoid overly long text on overview pages.
-func truncateText(s *string, limit int) *string <span class="cov4" title="217">{
-        if s == nil </span><span class="cov0" title="0">{
+// truncateText limits the prefix to the given byte budget before appending an ellipsis.
+func truncateText(s *string, limit int) *string <span class="cov4" title="220">{
+        limit = max(0, limit)
+        if s == nil || len(*s) &lt;= limit </span><span class="cov4" title="212">{
                 return s
         }</span>
-        <span class="cov4" title="217">if len(*s) &gt; limit </span><span class="cov2" title="5">{
-                // truncate at last space or newline before given character limit
-                cutoff := strings.LastIndexAny((*s)[:limit], " \n")
-                t := (*s)[:cutoff] + "..."
 
-                return &amp;t
-        }</span>
-
-        <span class="cov4" title="212">return s</span>
+        <span class="cov2" title="8">cutoff := strings.LastIndexAny((*s)[:limit], " \n")
+        if cutoff == -1 </span><span class="cov1" title="3">{
+                // With no word boundary, cut at a UTF-8 boundary instead.
+                cutoff = limit
+                for cutoff &gt; 0 &amp;&amp; !utf8.RuneStart((*s)[cutoff]) </span><span class="cov1" title="1">{
+                        cutoff--
+                }</span>
+        }
+        <span class="cov2" title="8">t := (*s)[:cutoff] + "..."
+        return &amp;t</span>
 }
 
 // truncateSlice truncate text separated by commas to avoid overly long text on overview pages.
@@ -6489,20 +6493,20 @@ func (cl *CommonListener) isAllQueryablesAllowed() bool <span class="cov7" title
 // For the feature ID property, it returns the corresponding datasource field name if available.
 func (cl *CommonListener) isQueryable(name string) (string, bool) <span class="cov8" title="858">{
         if name == domain.FeatureIDPropertyName </span><span class="cov3" title="8">{
-                for _, q := range cl.queryables </span><span class="cov3" title="12">{
+                for _, q := range cl.queryables </span><span class="cov3" title="11">{
                         if q.IsExternalFid || q.IsFid </span><span class="cov2" title="6">{
                                 return q.Name, true
                         }</span>
                 }
         }
-        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1708">{
+        <span class="cov8" title="852">for _, q := range cl.queryables </span><span class="cov9" title="1730">{
                 if name == q.Name </span><span class="cov7" title="396">{
                         if q.IsFid || q.IsExternalFid </span><span class="cov1" title="1">{
                                 return name, false
                         }</span>
                         <span class="cov7" title="395">return name, true</span>
                 }
-                <span class="cov8" title="1312">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="1334">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return name, true
                 }</span>
         }
@@ -7414,7 +7418,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="144">{
+        for _, q := range l.queryables </span><span class="cov8" title="149">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7767,7 +7771,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="117">{
+        for _, q := range l.queryables </span><span class="cov8" title="127">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7952,7 +7956,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov5" title="17">{
+        for _, q := range l.queryables </span><span class="cov4" title="14">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -9996,17 +10000,17 @@ func NewCache() *PreparedStatementCache <span class="cov10" title="234">{
 // Lookup gets a prepared statement from the cache for the given query, or creates a new one and adds it to the cache.
 func (c *PreparedStatementCache) Lookup(ctx context.Context, db *sqlx.DB, query string) (*sqlx.NamedStmt, error) <span class="cov9" title="133">{
         cachedStmt, ok := c.cache.Get(query)
-        if !ok </span><span class="cov8" title="86">{
+        if !ok </span><span class="cov8" title="85">{
                 stmt, err := db.PrepareNamedContext(ctx, query)
                 if err != nil </span><span class="cov2" title="2">{
                         return nil, err
                 }</span>
-                <span class="cov8" title="84">c.cache.Add(query, stmt)
+                <span class="cov8" title="83">c.cache.Add(query, stmt)
 
                 return stmt, nil</span>
         }
 
-        <span class="cov7" title="47">return cachedStmt, nil</span>
+        <span class="cov7" title="48">return cachedStmt, nil</span>
 }
 
 // Close purges the cache, and closes remaining prepared statements.
@@ -13636,7 +13640,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1171">{
+                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1257">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="388">result[collectionID] = filters</span>
@@ -13821,7 +13825,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="372">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1622">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1659">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14169,7 +14173,7 @@ func (fc featureCollectionURL) toPrevNextURL(collectionID string, cursor d.Encod
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (fc featureCollectionURL) validateNoUnknownParams() error <span class="cov7" title="184">{
-        for param := range fc.params </span><span class="cov8" title="426">{
+        for param := range fc.params </span><span class="cov8" title="428">{
                 if _, ok := featuresKnownParams[param]; !ok </span><span class="cov5" title="36">{
                         if _, configured := fc.configuredPropertyFilters[param]; !configured </span><span class="cov3" title="6">{
                                 return fmt.Errorf("unknown query parameter(s) found: %s", param)
@@ -14224,7 +14228,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="29">{
-        for param := range f.params </span><span class="cov5" title="36">{
+        for param := range f.params </span><span class="cov5" title="35">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -16250,11 +16254,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1070">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="538">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1106">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="661">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="532">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="445">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="248">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16588,11 +16592,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="32">{
-        for param := range query </span><span class="cov10" title="129">{
+        for param := range query </span><span class="cov10" title="128">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="51">{
                         continue</span>
                 }
-                <span class="cov9" title="78">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov9" title="77">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
