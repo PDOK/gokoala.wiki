@@ -189,7 +189,7 @@
 				
 				<option value="file66">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/asserts.go (78.0%)</option>
 				
-				<option value="file67">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/driver.go (75.8%)</option>
+				<option value="file67">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/driver.go (80.0%)</option>
 				
 				<option value="file68">github.com/PDOK/gokoala/internal/ogc/features/datasources/postgres/metadata.go (83.8%)</option>
 				
@@ -2900,7 +2900,7 @@ var AllTileProjections = map[string]string{
 
 // HasProjection true when the given projection is supported for this dataset.
 func (o *OgcAPITiles) HasProjection(srs string) bool <span class="cov9" title="1175">{
-        for _, projection := range o.GetProjections() </span><span class="cov9" title="1956">{
+        for _, projection := range o.GetProjections() </span><span class="cov9" title="1958">{
                 if projection.Srs == srs </span><span class="cov8" title="821">{
                         return true
                 }</span>
@@ -2923,7 +2923,7 @@ func (o *OgcAPITiles) GetProjections() []SupportedSrs <span class="cov9" title="
                 }</span>
         }
         <span class="cov9" title="1252">result := util.Keys(supportedSrsSet)
-        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1404">{
+        sort.Slice(result, func(i, j int) bool </span><span class="cov9" title="1401">{
                 return len(result[i].Srs) &gt; len(result[j].Srs)
         }</span>)
 
@@ -6493,20 +6493,20 @@ func (cl *CommonListener) isAllQueryablesAllowed() bool <span class="cov7" title
 // For the feature ID property, it returns the corresponding datasource field name if available.
 func (cl *CommonListener) isQueryable(name string) (string, bool) <span class="cov8" title="867">{
         if name == domain.FeatureIDPropertyName </span><span class="cov3" title="8">{
-                for _, q := range cl.queryables </span><span class="cov3" title="12">{
+                for _, q := range cl.queryables </span><span class="cov3" title="10">{
                         if q.IsExternalFid || q.IsFid </span><span class="cov2" title="6">{
                                 return q.Name, true
                         }</span>
                 }
         }
-        <span class="cov8" title="861">for _, q := range cl.queryables </span><span class="cov9" title="1728">{
+        <span class="cov8" title="861">for _, q := range cl.queryables </span><span class="cov9" title="1696">{
                 if name == q.Name </span><span class="cov7" title="405">{
                         if q.IsFid || q.IsExternalFid </span><span class="cov1" title="1">{
                                 return name, false
                         }</span>
                         <span class="cov7" title="404">return name, true</span>
                 }
-                <span class="cov8" title="1323">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
+                <span class="cov8" title="1291">if name == domain.GeomPropertyName &amp;&amp; q.IsPrimaryGeometry </span><span class="cov6" title="119">{
                         return name, true
                 }</span>
         }
@@ -7418,7 +7418,7 @@ func (l *GeoPackageListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCo
         }</span>
 
         <span class="cov7" title="81">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="132">{
+        for _, q := range l.queryables </span><span class="cov8" title="124">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="80">{
                         geomColumn = q.Name
                         break</span>
@@ -7772,7 +7772,7 @@ func (l *PostgresListener) ExitSpatialPredicate(ctx *parser.SpatialPredicateCont
         }</span>
 
         <span class="cov7" title="77">var geomColumn string
-        for _, q := range l.queryables </span><span class="cov8" title="138">{
+        for _, q := range l.queryables </span><span class="cov8" title="122">{
                 if q.IsPrimaryGeometry </span><span class="cov7" title="76">{
                         geomColumn = q.Name
                         break</span>
@@ -7957,7 +7957,7 @@ func (l *PostgresListener) ExitBooleanLiteral(ctx *parser.BooleanLiteralContext)
 
 func (l *PostgresListener) isNumericColumn(column string) bool <span class="cov3" title="4">{
         name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov4" title="14">{
+        for _, q := range l.queryables </span><span class="cov3" title="7">{
                 if q.Name == name </span><span class="cov1" title="1">{
                         return q.IsNumeric()
                 }</span>
@@ -7975,8 +7975,8 @@ func (l *PostgresListener) isIntegerComparison(column string, namedParam string)
                 return false
         }</span>
         <span class="cov7" title="67">name := strings.Trim(column, "\"")
-        for _, q := range l.queryables </span><span class="cov8" title="170">{
-                if q.Name != name </span><span class="cov8" title="133">{
+        for _, q := range l.queryables </span><span class="cov8" title="172">{
+                if q.Name != name </span><span class="cov8" title="135">{
                         continue</span>
                 }
                 <span class="cov6" title="37">switch strings.ToLower(strings.ReplaceAll(q.Type, " ", "")) </span>{
@@ -10235,83 +10235,105 @@ import (
 var postgresExtensions = []string{"unaccent"}
 
 // InitConnectionPool initializes a connection pool for the given connection string and runs setup queries.
-func InitConnectionPool(ctx context.Context, connectionString string) (*pgxpool.Pool, error) <span class="cov8" title="99">{
-        pool, err := newReadOnlyConnectionPool(ctx, connectionString)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
+func InitConnectionPool(ctx context.Context, connectionString string) (*pgxpool.Pool, error) <span class="cov8" title="103">{
         // only for setup purposes, we want client requests to use the read-only connection pool!
-        <span class="cov8" title="99">conn, err := newWriteableConnection(ctx, connectionString)
+        conn, err := newWriteableConnection(ctx, connectionString)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="99">defer conn.Close(ctx)
+        <span class="cov8" title="103">defer conn.Close(ctx)
 
         // create extensions if they don't exist
-        for _, ext := range postgresExtensions </span><span class="cov8" title="99">{
-                _, err = conn.Exec(ctx, `create extension if not exists `+ext+`;`)
+        for _, ext := range postgresExtensions </span><span class="cov8" title="103">{
+                var exists bool
+                err = conn.QueryRow(ctx, `select exists (select 1 from pg_extension where extname = $1)`, ext).Scan(&amp;exists)
                 if err != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("error creating %s extension: %w", ext, err)
+                        return nil, fmt.Errorf("checking PostgreSQL extension %q: %w", ext, err)
                 }</span>
+                <span class="cov8" title="103">if !exists </span><span class="cov2" title="2">{
+                        _, err = conn.Exec(ctx, `create extension if not exists `+ext+`;`)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, fmt.Errorf(
+                                        "required PostgreSQL extension %q is missing and could not be created; "+
+                                                "install it beforehand or grant the connection role permission to create extensions: %w",
+                                        ext, err,
+                                )
+                        }</span>
+                }
         }
 
         // create collations (to support ACCENTI/CASEI cql operators) if they don't exist
-        <span class="cov8" title="99">collations := map[string]string{
+        <span class="cov8" title="103">collations := map[string]string{
                 common.IgnoreCaseCollation:          "und-u-ks-level2",
                 common.IgnoreAccentCollation:        "und-u-ks-level1-kc-true",
                 common.IgnoreAccentAndCaseCollation: "und-u-ks-level1",
         }
-        for collation, locale := range collations </span><span class="cov10" title="297">{
-                _, err = conn.Exec(ctx, fmt.Sprintf(
-                        `create collation if not exists %s (provider = icu, locale = '%s', deterministic = false);`,
-                        collation, locale))
+        for collation, locale := range collations </span><span class="cov10" title="307">{
+                var exists bool
+                err = conn.QueryRow(ctx, `select exists (
+                        select 1
+                        from pg_catalog.pg_collation c
+                        where c.collname = lower($1)
+                          and pg_catalog.pg_collation_is_visible(c.oid)
+                )`, collation).Scan(&amp;exists)
                 if err != nil </span><span class="cov0" title="0">{
-                        return nil, err
+                        return nil, fmt.Errorf("checking PostgreSQL collation %q: %w", collation, err)
                 }</span>
+                <span class="cov10" title="307">if !exists </span><span class="cov6" title="37">{
+                        _, err = conn.Exec(ctx, fmt.Sprintf(
+                                `create collation if not exists %s (provider = icu, locale = '%s', deterministic = false);`,
+                                collation, locale))
+                        if err != nil </span><span class="cov1" title="1">{
+                                return nil, fmt.Errorf(
+                                        "required PostgreSQL collation %q is missing and could not be created; "+
+                                                "create it beforehand or grant the connection role permission to create collations: %w",
+                                        collation, err,
+                                )
+                        }</span>
+                }
         }
 
-        <span class="cov8" title="99">return pool, nil</span>
+        <span class="cov8" title="102">return newReadOnlyConnectionPool(ctx, connectionString)</span>
 }
 
 // newReadOnlyConnectionPool creates a connection pool for the given connection string with read-only connections.
-func newReadOnlyConnectionPool(ctx context.Context, connectionString string) (*pgxpool.Pool, error) <span class="cov8" title="99">{
+func newReadOnlyConnectionPool(ctx context.Context, connectionString string) (*pgxpool.Pool, error) <span class="cov8" title="102">{
         pgxConfig, err := pgxpool.ParseConfig(connectionString)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("unable to parse database config: %w", err)
         }</span>
 
         // enable SQL logging when appropriate environment variable (LOG_SQL=true) is set
-        <span class="cov8" title="99">if sl := NewSQLLogFromEnv(); sl.LogSQL </span><span class="cov0" title="0">{
+        <span class="cov8" title="102">if sl := NewSQLLogFromEnv(); sl.LogSQL </span><span class="cov0" title="0">{
                 pgxConfig.ConnConfig.Tracer = sl.Tracer
         }</span>
 
         // set connection to read-only for safety since we (should) never write to Postgres.
-        <span class="cov8" title="99">pgxConfig.ConnConfig.RuntimeParams["default_transaction_read_only"] = "on"
+        <span class="cov8" title="102">pgxConfig.ConnConfig.RuntimeParams["default_transaction_read_only"] = "on"
 
-        pgxConfig.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error </span><span class="cov8" title="99">{
+        pgxConfig.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error </span><span class="cov8" title="101">{
                 // add support for github.com/google/uuid &lt;-&gt; PostGIS conversions
                 pgxuuid.Register(conn.TypeMap())
                 // add support for Go &lt;-&gt; PostGIS conversions
                 return pgxgeom.Register(ctx, conn)
         }</span>
 
-        <span class="cov8" title="99">return pgxpool.NewWithConfig(ctx, pgxConfig)</span>
+        <span class="cov8" title="102">return pgxpool.NewWithConfig(ctx, pgxConfig)</span>
 }
 
 // newWriteableConnection only use this for setup purposes!
-func newWriteableConnection(ctx context.Context, connectionString string) (*pgx.Conn, error) <span class="cov8" title="99">{
+func newWriteableConnection(ctx context.Context, connectionString string) (*pgx.Conn, error) <span class="cov8" title="103">{
         pgxConfig, err := pgx.ParseConfig(connectionString)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("unable to parse database config: %w", err)
         }</span>
 
         // enable SQL logging when appropriate environment variable (LOG_SQL=true) is set
-        <span class="cov8" title="99">if sl := NewSQLLogFromEnv(); sl.LogSQL </span><span class="cov0" title="0">{
+        <span class="cov8" title="103">if sl := NewSQLLogFromEnv(); sl.LogSQL </span><span class="cov0" title="0">{
                 pgxConfig.Tracer = sl.Tracer
         }</span>
 
-        <span class="cov8" title="99">return pgx.ConnectConfig(ctx, pgxConfig)</span>
+        <span class="cov8" title="103">return pgx.ConnectConfig(ctx, pgxConfig)</span>
 }
 </pre>
 		
@@ -11197,7 +11219,7 @@ type SQLLog struct {
 }
 
 // NewSQLLogFromEnv build a SQLLog based on the `LOG_SQL` environment variable.
-func NewSQLLogFromEnv() *SQLLog <span class="cov10" title="201">{
+func NewSQLLogFromEnv() *SQLLog <span class="cov10" title="208">{
         var err error
         logSQL := false
         var tracer *tracelog.TraceLog
@@ -11214,7 +11236,7 @@ func NewSQLLogFromEnv() *SQLLog <span class="cov10" title="201">{
                 }</span>
         }
 
-        <span class="cov10" title="201">return &amp;SQLLog{LogSQL: logSQL, Tracer: tracer}</span>
+        <span class="cov10" title="208">return &amp;SQLLog{LogSQL: logSQL, Tracer: tracer}</span>
 }
 
 func (s *stdoutLogger) Log(_ context.Context, level tracelog.LogLevel, msg string, data map[string]any) <span class="cov0" title="0">{
@@ -13668,7 +13690,7 @@ func toOpenAPIFilters(queryablesByCollection map[string]domain.Queryables) map[s
                                 IsFidOrExternalFid: queryable.IsFid || queryable.IsExternalFid,
                         })</span>
                 }
-                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1257">{
+                <span class="cov8" title="388">slices.SortFunc(filters, func(a, b OpenAPIPropertyFilter) int </span><span class="cov10" title="1162">{
                         return strings.Compare(a.Name, b.Name)
                 }</span>)
                 <span class="cov8" title="388">result[collectionID] = filters</span>
@@ -13853,7 +13875,7 @@ func renderQueryables(e *engine.Engine, queryablesByCollection map[string]domain
 
                 if !collection.HasSpecificOrder() </span><span class="cov8" title="372">{
                         // stable field order
-                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1668">{
+                        slices.SortFunc(queryableFields, func(a, b domain.Field) int </span><span class="cov10" title="1691">{
                                 return strings.Compare(a.Name, b.Name)
                         }</span>)
                 }
@@ -14256,7 +14278,7 @@ func (f featureURL) toCollectionURL(collectionID string, format string) string <
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func (f featureURL) validateNoUnknownParams() error <span class="cov5" title="29">{
-        for param := range f.params </span><span class="cov5" title="36">{
+        for param := range f.params </span><span class="cov5" title="35">{
                 if _, ok := featureKnownParams[param]; !ok </span><span class="cov1" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
@@ -14384,7 +14406,7 @@ func parsePropertyFilters(configuredPropertyFilters map[string]d.QueryableWithAl
         params url.Values, cqlConfig config.CQL) (map[string]string, error) <span class="cov7" title="178">{
 
         propertyFilters := make(map[string]string)
-        for name := range configuredPropertyFilters </span><span class="cov9" title="673">{
+        for name := range configuredPropertyFilters </span><span class="cov9" title="674">{
                 pf := params.Get(name)
                 if pf != "" </span><span class="cov5" title="30">{
                         if len(pf) &gt; propertyFilterMaxLength </span><span class="cov1" title="1">{
@@ -16282,11 +16304,11 @@ func expandSynonyms(ctx context.Context, input string, mapping map[string][]stri
                         positions := mapPositions(existingVariant, mapping)
 
                         // sort by longest length, when equal by smallest start position
-                        sort.Slice(positions, func(i, j int) bool </span><span class="cov7" title="883">{
-                                if positions[i].length != positions[j].length </span><span class="cov7" title="477">{
+                        sort.Slice(positions, func(i, j int) bool </span><span class="cov8" title="1123">{
+                                if positions[i].length != positions[j].length </span><span class="cov7" title="587">{
                                         return positions[i].length &gt; positions[j].length
                                 }</span>
-                                <span class="cov7" title="406">return positions[i].start &lt; positions[j].start</span>
+                                <span class="cov7" title="536">return positions[i].start &lt; positions[j].start</span>
                         })
 
                         <span class="cov6" title="248">for _, newVariant := range generateNewVariants(existingVariant, positions) </span><span class="cov7" title="406">{
@@ -16620,11 +16642,11 @@ func parseSearchTerms(query url.Values) (string, error) <span class="cov7" title
 
 // implements req 7.6 (https://docs.ogc.org/is/17-069r4/17-069r4.html#query_parameters)
 func validateNoUnknownParams(query url.Values) error <span class="cov7" title="32">{
-        for param := range query </span><span class="cov10" title="128">{
+        for param := range query </span><span class="cov10" title="129">{
                 if deepObjectParamRegex.MatchString(param) </span><span class="cov8" title="51">{
                         continue</span>
                 }
-                <span class="cov9" title="77">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
+                <span class="cov9" title="78">if _, ok := searchKnownParams[param]; !ok </span><span class="cov2" title="2">{
                         return fmt.Errorf("unknown query parameter(s) found: %s", param)
                 }</span>
         }
